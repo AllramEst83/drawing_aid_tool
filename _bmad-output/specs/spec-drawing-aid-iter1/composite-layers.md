@@ -23,13 +23,14 @@ A scene shows 1–6 images as free layers on one canvas. This replaces the scene
 | Action | Behaviour |
 | --- | --- |
 | Show (library) | Replaces the scene with one layer, same as before |
-| Add to canvas (library) | Adds a layer on top, fitted to half the composite frame, offset so it doesn't hide the layer below |
-| Tap a layer on the preview | Selects it: phone-only outline and handles; gestures move, scale and rotate that layer |
-| Tap empty area / Done | Clears the selection; gestures move the whole view (CAP-5) |
-| Layers panel (Image tab) | Thumbnail list: drag to reorder, show/hide, mirror, crop, rotate ±90°, remove |
+| Add to canvas (library long-press menu, or "Add to canvas" in the Image tab) | Adds a layer on top, fitted to half the composite frame, offset so it doesn't hide the layer below; a second image is selected at once |
+| Tap a layer on the preview, or its row in the Image tab | Selects it (two or more layers): yellow outline on the phone only; one finger drags it, two fingers resize and turn it |
+| "Done", or a tap on empty space | Clears the selection; gestures move the whole view (CAP-5) |
+| Layers list (Image tab, two or more layers) | Top layer first: show/hide, mirror, turn 90°, crop (whole image, 1:1, 4:3, 3:2, 16:9), bring forward / send back, remove |
 
-- Live layer gestures use the hot path: `layer.live` (hot frame) while dragging, `layer.set` (revisioned request) on release. The latency budget is the same as CAP-5.
-- New requests: `layer.add`, `layer.set`, `layer.remove`, `layer.reorder` (any role) → `scene.layers` event with the full layer list. Each release or discrete change is one undo step.
+- While a layer is dragged the composite frame stays fixed, so the picture does not re-fit under the finger. It updates when the finger lifts.
+- Live layer gestures use the hot path: `layer.live` (hot frame) while dragging, `layer.set` (revisioned request) on release, with the rotation snapped to right angles within 3°. The latency budget is the same as CAP-5.
+- Requests: `layer.add`, `layer.set`, `layer.remove`, `layer.reorder` (any role) → `scene.layers` event with the full layer list. Each release or discrete change is one undo step.
 
 ## Elsewhere
 

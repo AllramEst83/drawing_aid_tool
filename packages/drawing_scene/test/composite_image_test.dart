@@ -83,10 +83,7 @@ void main() {
       final base = Layer.fit('L1', 'a', 20, 10).copyWith(flipH: true);
       final r = CompositeRenderer();
       r.update(
-        layers: [
-          base,
-          Layer.fit('L2', 'b', 5, 5).copyWith(visible: false),
-        ],
+        layers: [base, Layer.fit('L2', 'b', 5, 5).copyWith(visible: false)],
         images: {'a': two, 'b': hidden},
       );
       final out = r.image!;
@@ -114,9 +111,7 @@ void main() {
     });
   });
 
-  testWidgets('density follows the sharpest layer and the edge cap', (
-    t,
-  ) async {
+  testWidgets('density follows the sharpest layer and the edge cap', (t) async {
     await t.runAsync(() async {
       final a = await solid(2000, 1000, 0xFFFFFFFF);
       final layers = [Layer.fit('L1', 'a', 4000, 2000)];

@@ -44,16 +44,8 @@ Rect? compositeFrame(List<Layer> layers) {
 /// Scale and centre of a new layer of [iw] x [ih] pixels placed on a composite
 /// whose frame is [frame]: it fits in half the frame, offset by [index] steps
 /// so it does not hide the layer below. Returns `(x, y, scale)`.
-(double, double, double) placeNewLayer(
-  Rect frame,
-  int iw,
-  int ih,
-  int index,
-) {
-  final fit = math.min(
-    frame.width / 2 / iw,
-    frame.height / 2 / ih,
-  );
+(double, double, double) placeNewLayer(Rect frame, int iw, int ih, int index) {
+  final fit = math.min(frame.width / 2 / iw, frame.height / 2 / ih);
   final step = math.min(frame.width, frame.height) * 0.08;
   final w = iw * fit;
   final h = ih * fit;
@@ -68,7 +60,7 @@ Rect? compositeFrame(List<Layer> layers) {
 /// The first id `L<n>` not used by [layers].
 String nextLayerId(List<Layer> layers) {
   final used = {for (final l in layers) l.id};
-  for (var i = 1;; i++) {
+  for (var i = 1; ; i++) {
     final id = 'L$i';
     if (!used.contains(id)) return id;
   }

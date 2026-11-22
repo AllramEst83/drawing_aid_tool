@@ -14,7 +14,9 @@ void main() {
       final one = Scene(imageId: 'a');
       expect(one.layers.single.imageId, 'a');
       expect(one.imageId, 'a');
-      final two = Scene(layers: [fit('L1', 'a', 400, 300), fit('L2', 'b', 10, 10)]);
+      final two = Scene(
+        layers: [fit('L1', 'a', 400, 300), fit('L2', 'b', 10, 10)],
+      );
       expect(two.imageId, 'a');
     });
 
@@ -70,11 +72,7 @@ void main() {
       expect(snap.showsImage('c'), isFalse);
       expect(
         snap,
-        isNot(
-          SceneSnapshot.of(
-            a.copyWith(layers: [fit('L1', 'a', 4, 3)]),
-          ),
-        ),
+        isNot(SceneSnapshot.of(a.copyWith(layers: [fit('L1', 'a', 4, 3)]))),
       );
       final h = SceneHistory()..push(snap, 'x');
       expect(h.purgeImage('b'), isTrue);
@@ -89,19 +87,19 @@ void main() {
       expect(compositeFrame([l]), const Rect.fromLTWH(0, 0, 400, 300));
     });
 
-    test('moved, scaled, rotated, cropped or flipped layers are composites', () {
-      final l = fit('L1', 'a', 400, 300);
-      expect(isDirectScene([l.copyWith(x: 1)]), isFalse);
-      expect(isDirectScene([l.copyWith(scale: 2)]), isFalse);
-      expect(isDirectScene([l.copyWith(rot: 90)]), isFalse);
-      expect(isDirectScene([l.copyWith(flipH: true)]), isFalse);
-      expect(
-        isDirectScene([l.copyWith(crop: const Crop(w: 0.5))]),
-        isFalse,
-      );
-      expect(isDirectScene([l, fit('L2', 'b', 4, 4)]), isFalse);
-      expect(isDirectScene([l.copyWith(visible: false)]), isFalse);
-    });
+    test(
+      'moved, scaled, rotated, cropped or flipped layers are composites',
+      () {
+        final l = fit('L1', 'a', 400, 300);
+        expect(isDirectScene([l.copyWith(x: 1)]), isFalse);
+        expect(isDirectScene([l.copyWith(scale: 2)]), isFalse);
+        expect(isDirectScene([l.copyWith(rot: 90)]), isFalse);
+        expect(isDirectScene([l.copyWith(flipH: true)]), isFalse);
+        expect(isDirectScene([l.copyWith(crop: const Crop(w: 0.5))]), isFalse);
+        expect(isDirectScene([l, fit('L2', 'b', 4, 4)]), isFalse);
+        expect(isDirectScene([l.copyWith(visible: false)]), isFalse);
+      },
+    );
 
     test('hidden layers do not count and an unsized base is direct', () {
       final l = fit('L1', 'a', 400, 300);
@@ -116,18 +114,18 @@ void main() {
     test('frame is the union of rotated bounds', () {
       final a = fit('L1', 'a', 400, 300);
       final b = fit('L2', 'b', 100, 100).copyWith(x: 500, y: 50, scale: 2);
-      expect(
-        compositeFrame([a, b]),
-        const Rect.fromLTRB(0, -50, 600, 300),
-      );
+      expect(compositeFrame([a, b]), const Rect.fromLTRB(0, -50, 600, 300));
       final r = a.copyWith(rot: 90);
       final bounds = layerBounds(r);
       expect(bounds.width, closeTo(300, 1e-9));
       expect(bounds.height, closeTo(400, 1e-9));
       expect(bounds.center, const Offset(200, 150));
-      final c = fit('L3', 'c', 100, 100).copyWith(
-        crop: const Crop(w: 0.5, h: 0.5),
-      );
+      final c = fit(
+        'L3',
+        'c',
+        100,
+        100,
+      ).copyWith(crop: const Crop(w: 0.5, h: 0.5));
       expect(c.size, const Size(50, 50));
     });
 

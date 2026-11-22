@@ -88,6 +88,16 @@ class _ScenePreviewState extends State<ScenePreview> {
   Map<String, dynamic> _handleBase = const {};
   Map<String, dynamic>? _handleMoved;
 
+  // Layer mode: gestures move the selected layer instead of the view.
+  bool _layerMode = false;
+  Layer? _startLayer;
+  List<Offset> _startCanvasPoints = const [];
+
+  /// A single finger that went down on a composite: a tap selects the layer
+  /// under it.
+  int? _selPointer;
+  Offset _selDown = Offset.zero;
+
   // Picker mode: the one finger moving the picker, and where the loupe is.
   int? _pickPointer;
   final ValueNotifier<Offset?> _loupe = ValueNotifier(null);
@@ -309,6 +319,7 @@ class _ScenePreviewState extends State<ScenePreview> {
       layers: layers,
       images: _layerImages,
       maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
+      frame: dragging ? compositeFrame(_c.scene.layers) : null,
     );
     final next = _renderer.image;
     if (identical(next, _image)) return;
@@ -366,6 +377,48 @@ class _ScenePreviewState extends State<ScenePreview> {
   void _rebase() {
     _startView = _c.view.value;
     _startPoints = _pointers.values.toList();
+    if (_layerMode) {
+      final id = _startLayer?.id;
+      _startLayer = _liveLayer(id) ?? _startLayer;
+      _startCanvasPoints = [for (final p in _pointers.values) ?_toCanvas(p)];
+    }
+  }
+
+  /// The composite frame of the layers the TV has committed.
+  Rect? get _frameNow => compositeFrame(_c.scene.layers);
+
+  /// The canvas-unit point under the screen point [p].
+  Offset? _toCanvas(Offset p) {
+    final frame = _frameNow;
+    if (frame == null || _canvas.isEmpty) return null;
+    return screenToCanvas(
+      view: _c.view.value,
+      frame: frame,
+      crop: _c.scene.crop,
+      screen: _canvas,
+      p: p,
+    );
+  }
+
+  Layer? _liveLayer(String? id) {
+    if (id == null) return null;
+    for (final l in _c.liveLayers.value) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  /// A tap on the composite: select the layer under the finger, or none.
+  void _selectAt(Offset at) {
+    final c = _toCanvas(at);
+    if (c == null) return;
+    final hit = hitLayer(_c.scene.layers, c);
+    if (hit?.id != _c.selectedLayer.value) {
+      _c.selectedLayer.value = hit?.id;
+      if (hit != null && widget.haptics) {
+        unawaited(HapticFeedback.selectionClick());
+      }
+    }
   }
 
   void _down(PointerDownEvent e) {
@@ -399,6 +452,13 @@ class _ScenePreviewState extends State<ScenePreview> {
       _gestureOrigin = _c.view.value;
       _atFit = _isFit(_gestureOrigin);
       _atRight = _isRight(_gestureOrigin);
+      _startLayer = _liveLayer(_c.selectedLayer.value);
+      _layerMode = _startLayer != null && !_c.placing.value;
+      final canSelect = _c.scene.layers.length > 1 && !_c.placing.value;
+      _selPointer = canSelect ? e.pointer : null;
+      _selDown = e.localPosition;
+    } else {
+      _selPointer = null;
     }
     _pointers[e.pointer] = e.localPosition;
     _rebase();
@@ -426,6 +486,10 @@ class _ScenePreviewState extends State<ScenePreview> {
         (e.localPosition - _tapDown).distance > 12) {
       _tapPointer = null;
     }
+    if (e.pointer == _selPointer &&
+        (e.localPosition - _selDown).distance > 12) {
+      _selPointer = null;
+    }
     _pointers[e.pointer] = e.localPosition;
     _moved = true;
     _latestDirty = true;
@@ -444,6 +508,21 @@ class _ScenePreviewState extends State<ScenePreview> {
     _latestDirty = false;
     final image = _image;
     if (image == null || _canvas.isEmpty) return _c.view.value;
+    if (_layerMode) {
+      final start = _startLayer;
+      if (start != null) {
+        final now = [for (final p in _pointers.values) ?_toCanvas(p)];
+        final moved = layerFromGesture(start, _startCanvasPoints, now);
+        if (live) {
+          _c.sendLayerLive(moved);
+        } else {
+          _c.liveLayers.value = [
+            for (final l in _c.liveLayers.value) l.id == moved.id ? moved : l,
+          ];
+        }
+      }
+      return _c.view.value;
+    }
     final next = viewFromGesture(
       _startView,
       croppedSize(
@@ -492,6 +571,10 @@ class _ScenePreviewState extends State<ScenePreview> {
       _tapPointer = null;
       _placeTap(_pointers[pointer]!);
     }
+    if (pointer == _selPointer) {
+      _selPointer = null;
+      if (!_moved) _selectAt(_pointers[pointer]!);
+    }
     _applyLatest(live: false);
     _pointers.remove(pointer);
     if (_pointers.isNotEmpty) {
@@ -500,9 +583,30 @@ class _ScenePreviewState extends State<ScenePreview> {
     }
     _c.gestureActive = false;
     _latestDirty = false;
+    final layerMode = _layerMode;
+    _layerMode = false;
     if (!_moved) return;
     _moved = false;
+    if (layerMode) {
+      _commitLayer();
+      return;
+    }
     unawaited(_c.setView(snapView(_c.view.value)));
+  }
+
+  /// The finger lifted after moving a layer: one undoable step on the TV.
+  void _commitLayer() {
+    final live = _liveLayer(_startLayer?.id);
+    if (live == null) return;
+    final rot = snapRotation(live.rot);
+    unawaited(
+      _c.setLayer(live.id, {
+        'x': live.x,
+        'y': live.y,
+        'scale': live.scale,
+        'rot': rot,
+      }),
+    );
   }
 
   /// A tap while placing: the point under the finger, when it is on the image.
@@ -525,7 +629,15 @@ class _ScenePreviewState extends State<ScenePreview> {
     _pointers.clear();
     _latestDirty = false;
     _c.gestureActive = false;
-    if (_moved) {
+    _selPointer = null;
+    final layerMode = _layerMode;
+    _layerMode = false;
+    if (_moved && layerMode) {
+      // Back to where the layer was, here and on the TV.
+      _moved = false;
+      final start = _startLayer;
+      if (start != null) _c.sendLayerLive(start);
+    } else if (_moved) {
       _moved = false;
       _c.view.value = _gestureOrigin;
       _c.sendLive(_gestureOrigin);
@@ -538,6 +650,29 @@ class _ScenePreviewState extends State<ScenePreview> {
     final imageSize = image == null
         ? const Size(1280, 720)
         : Size(image.width.toDouble(), image.height.toDouble());
+    return Stack(
+      children: [
+        _canvasBox(image, imageSize),
+        Positioned(
+          left: 8,
+          top: 8,
+          child: ValueListenableBuilder<String?>(
+            valueListenable: _c.selectedLayer,
+            builder: (context, id, _) => id == null
+                ? const SizedBox.shrink()
+                : FilledButton.tonalIcon(
+                    key: const ValueKey('layer-done'),
+                    onPressed: () => _c.selectedLayer.value = null,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Done'),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _canvasBox(ui.Image? image, Size imageSize) {
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Opacity(
@@ -582,6 +717,12 @@ class _ScenePreviewState extends State<ScenePreview> {
                               ),
                             ),
                     ),
+                    IgnorePointer(
+                      child: CustomPaint(
+                        key: const ValueKey('layer-outline'),
+                        painter: _LayerOutlinePainter(this),
+                      ),
+                    ),
                     Semantics(
                       label: 'Guide handles, drag to move a point',
                       child: IgnorePointer(
@@ -614,6 +755,62 @@ class _ScenePreviewState extends State<ScenePreview> {
       ),
     );
   }
+}
+
+/// The outline of the selected layer (phone only: the TV never shows it).
+class _LayerOutlinePainter extends CustomPainter {
+  _LayerOutlinePainter(this.state)
+    : super(
+        repaint: Listenable.merge([
+          state._c.selectedLayer,
+          state._c.liveLayers,
+          state._c.view,
+        ]),
+      );
+
+  final _ScenePreviewState state;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = state._c;
+    final layer = state._liveLayer(c.selectedLayer.value);
+    final frame = state._frameNow;
+    if (layer == null || frame == null || size.isEmpty || !layer.visible) {
+      return;
+    }
+    final pts = [
+      for (final p in layerCorners(layer))
+        canvasToScreen(
+          view: c.view.value,
+          frame: frame,
+          crop: c.scene.crop,
+          screen: size,
+          c: p,
+        ),
+    ];
+    final path = Path()..addPolygon(pts, true);
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = const Color(0xFF000000),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0xFFFFD54F),
+      );
+    for (final p in pts) {
+      canvas.drawCircle(p, 5, Paint()..color = const Color(0xFFFFD54F));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LayerOutlinePainter old) => false;
 }
 
 /// Round handles on the points of the guide being edited, and the points

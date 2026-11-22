@@ -530,6 +530,16 @@ class _LibrarySheetState extends State<LibrarySheet> {
                 title: Text(item.name, overflow: TextOverflow.ellipsis),
                 subtitle: Text('${item.w} x ${item.h}'),
               ),
+              if (_c.scene.imageId != null)
+                ListTile(
+                  key: const ValueKey('menu-add-to-canvas'),
+                  leading: const Icon(Icons.add_photo_alternate_outlined),
+                  title: const Text('Add to canvas'),
+                  subtitle: const Text(
+                    'Build a composite from several pictures',
+                  ),
+                  onTap: () => Navigator.pop(ctx, 'canvas'),
+                ),
               ListTile(
                 leading: const Icon(Icons.edit),
                 title: const Text('Rename'),
@@ -572,6 +582,14 @@ class _LibrarySheetState extends State<LibrarySheet> {
       ),
     );
     switch (action) {
+      case 'canvas':
+        final error = await _c.addToCanvas(item.id);
+        if (!mounted) return;
+        if (error != null) {
+          _toast(error);
+        } else {
+          widget.onShown?.call();
+        }
       case 'rename':
         await _rename(item);
       case 'favourite':

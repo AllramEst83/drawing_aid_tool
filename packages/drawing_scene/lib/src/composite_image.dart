@@ -98,6 +98,7 @@ class CompositeRenderer {
   List<Layer>? _layers;
   Map<String, ui.Image> _images = const {};
   int _maxEdge = kCompositeMaxEdge;
+  ui.Rect? _frameOverride;
 
   /// The image to show, or null when there is nothing to show yet.
   ui.Image? get image => _composite ?? _direct;
@@ -109,28 +110,35 @@ class CompositeRenderer {
   bool get isComposite => _composite != null;
 
   /// Brings the output up to date. Returns true when [image] changed.
+  ///
+  /// [frame] pins the composite frame (canvas units) instead of deriving it
+  /// from [layers]: while a layer is dragged the picture must not re-fit
+  /// under the finger.
   bool update({
     required List<Layer> layers,
     required Map<String, ui.Image> images,
     int maxEdge = kCompositeMaxEdge,
+    ui.Rect? frame,
   }) {
     if (_layers != null &&
         listEquals(_layers, layers) &&
         _maxEdge == maxEdge &&
+        _frameOverride == frame &&
         _sameImages(layers, images)) {
       return false;
     }
     _layers = List.of(layers);
     _images = Map.of(images);
     _maxEdge = maxEdge;
+    _frameOverride = frame;
     final before = image;
     final shown = shownLayers(layers);
-    final frame = compositeFrame(layers);
-    if (isDirectScene(layers)) {
+    final frameNow = frame ?? compositeFrame(layers);
+    if (frame == null && isDirectScene(layers)) {
       _drop();
       _direct = images[shown.first.imageId];
-    } else if (frame == null ||
-        !(frame.width > 0 && frame.height > 0) ||
+    } else if (frameNow == null ||
+        !(frameNow.width > 0 && frameNow.height > 0) ||
         !shown.any((l) => images.containsKey(l.imageId))) {
       _drop();
       _direct = null;
@@ -138,18 +146,18 @@ class CompositeRenderer {
       final ppu = compositeDensity(
         layers: layers,
         images: images,
-        frame: frame,
+        frame: frameNow,
         maxEdge: maxEdge,
       );
       final next = renderComposite(
         layers: layers,
         images: images,
-        frame: frame,
+        frame: frameNow,
         pixelsPerUnit: ppu,
       );
       _drop();
       _composite = next;
-      _frame = frame;
+      _frame = frameNow;
       _direct = null;
     }
     return !identical(before, image);

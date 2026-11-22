@@ -359,7 +359,9 @@ class _PhoneSettingsSheetState extends State<PhoneSettingsSheet> {
                   key: ValueKey('setting-upload-info'),
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.info_outline),
-                  title: Text('Images are sent at up to 4096 px, compressed at most once'),
+                  title: Text(
+                    'Images are sent at up to 4096 px, compressed at most once',
+                  ),
                   subtitle: Text(
                     'Location and camera details are always removed.',
                   ),

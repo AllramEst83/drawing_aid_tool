@@ -136,7 +136,14 @@ class PhoneAppController extends ChangeNotifier {
     final layersChanged = !listEquals(_scene.layers, next.layers);
     _scene = next;
     // New layers from the TV replace whatever was being dragged.
-    if (layersChanged) liveLayers.value = next.layers;
+    if (layersChanged) {
+      liveLayers.value = next.layers;
+      final sel = selectedLayer.value;
+      if (sel != null &&
+          (next.layers.length < 2 || !next.layers.any((l) => l.id == sel))) {
+        selectedLayer.value = null;
+      }
+    }
   }
 
   Scene _scene = const Scene();
@@ -152,6 +159,11 @@ class PhoneAppController extends ChangeNotifier {
   /// The layers as drawn on the phone: the scene's, with another phone's
   /// live drag applied. Only the composite listens.
   final ValueNotifier<List<Layer>> liveLayers = ValueNotifier(const []);
+
+  /// The layer the gestures move (phone only; the TV never sees it), or null
+  /// when gestures move the whole view.
+  final ValueNotifier<String?> selectedLayer = ValueNotifier(null);
+  int _layerSeq = 0;
 
   /// The guide whose editor is open (null when none). A custom-lines guide
   /// being edited shows endpoint handles on the preview.
@@ -1315,6 +1327,73 @@ class PhoneAppController extends ChangeNotifier {
     );
   }
 
+  // ---- Layers ----
+
+  /// Runs a layer request; null on success, else a message for the user.
+  Future<String?> _layerRequest(String type, Map<String, Object?> args) async {
+    try {
+      await _request(type, args);
+      return null;
+    } on HubError catch (e) {
+      return e.message ?? "Couldn't change the image. Try again.";
+    } catch (_) {
+      return "Couldn't change the image. Try again.";
+    }
+  }
+
+  /// Adds [imageId] to the composite. The TV places it; a second image is
+  /// selected so the next gesture moves it. Null on success, else why not.
+  Future<String?> addToCanvas(String imageId) async {
+    final before = {for (final l in scene.layers) l.id};
+    final error = await _layerRequest('layer.add', {'imageId': imageId});
+    if (error != null) return error;
+    final added = [
+      for (final l in scene.layers)
+        if (!before.contains(l.id)) l,
+    ];
+    if (before.isNotEmpty && added.isNotEmpty && scene.layers.length > 1) {
+      selectedLayer.value = added.last.id;
+    }
+    return null;
+  }
+
+  /// Sets fields of layer [id] on the TV (one undoable step).
+  Future<String?> setLayer(String id, Map<String, Object?> fields) async {
+    final error = await _layerRequest('layer.set', {'id': id, ...fields});
+    // A failed change must not leave the dragged picture behind.
+    if (error != null) liveLayers.value = scene.layers;
+    return error;
+  }
+
+  Future<String?> removeLayer(String id) =>
+      _layerRequest('layer.remove', {'id': id});
+
+  /// Moves layer [id] to position [to] (0 is the back).
+  Future<String?> reorderLayer(String id, int to) =>
+      _layerRequest('layer.reorder', {'id': id, 'to': to});
+
+  /// Shows [layer] moving here and on the TV: at most one per display frame
+  /// (the preview coalesces); never a history step.
+  void sendLayerLive(Layer layer) {
+    final list = liveLayers.value;
+    final i = list.indexWhere((l) => l.id == layer.id);
+    if (i >= 0) {
+      liveLayers.value = [
+        for (var k = 0; k < list.length; k++) k == i ? layer : list[k],
+      ];
+    }
+    _sendFrame('layer.live', {
+      'id': layer.id,
+      'seq': ++_layerSeq,
+      'x': layer.x,
+      'y': layer.y,
+      'scale': layer.scale,
+      'rot': layer.rot,
+      'flipH': layer.flipH,
+      'flipV': layer.flipV,
+    });
+  }
+
   // ---- Timer ----
 
   /// The TV's session timer.
@@ -1610,6 +1689,7 @@ class PhoneAppController extends ChangeNotifier {
     view.dispose();
     liveOverlays.dispose();
     liveLayers.dispose();
+    selectedLayer.dispose();
     editingGuide.dispose();
     placing.dispose();
     pendingPoints.dispose();

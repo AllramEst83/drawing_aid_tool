@@ -6,6 +6,7 @@ import '../library/library_sheet.dart';
 import '../phone_controller.dart';
 import '../scenes/scenes_sheet.dart';
 import '../theme/phone_theme.dart';
+import 'layers_section.dart';
 import 'tool_panel_registry.dart';
 
 /// The Image tab: open the library, add from the gallery or camera, watch the
@@ -33,8 +34,7 @@ class ImagePanel extends StatelessWidget {
 
   Future<void> _pickGallery(BuildContext context) async {
     try {
-      final files = await picker.pickMultiImage(
-      );
+      final files = await picker.pickMultiImage();
       if (files.isNotEmpty) {
         _c.uploader.add(files.map(PickedUploadSource.new));
       }
@@ -45,9 +45,7 @@ class ImagePanel extends StatelessWidget {
 
   Future<void> _pickCamera(BuildContext context) async {
     try {
-      final file = await picker.pickImage(
-        source: ImageSource.camera,
-      );
+      final file = await picker.pickImage(source: ImageSource.camera);
       if (file != null) _c.uploader.add([PickedUploadSource(file)]);
     } catch (_) {
       if (context.mounted) _toast(context, "Couldn't open the camera");
@@ -92,6 +90,7 @@ class ImagePanel extends StatelessWidget {
               ),
             ],
           ),
+          LayersSection(controller: _c, online: enabled),
           ListTile(
             key: const ValueKey('open-scenes'),
             contentPadding: EdgeInsets.zero,

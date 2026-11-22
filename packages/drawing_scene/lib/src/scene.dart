@@ -965,14 +965,8 @@ class Layer {
   const Layer.base(String imageId) : this(id: 'L1', imageId: imageId);
 
   /// A layer showing the whole image, upright, centred at its own size.
-  factory Layer.fit(String id, String imageId, int iw, int ih) => Layer(
-    id: id,
-    imageId: imageId,
-    iw: iw,
-    ih: ih,
-    x: iw / 2,
-    y: ih / 2,
-  );
+  factory Layer.fit(String id, String imageId, int iw, int ih) =>
+      Layer(id: id, imageId: imageId, iw: iw, ih: ih, x: iw / 2, y: ih / 2);
 
   final String id;
   final String imageId;
@@ -991,9 +985,8 @@ class Layer {
   bool get sized => iw > 0 && ih > 0;
 
   /// Size of the cropped layer in canvas units.
-  Size get size => sized
-      ? Size(iw * crop.w * scale, ih * crop.h * scale)
-      : Size.zero;
+  Size get size =>
+      sized ? Size(iw * crop.w * scale, ih * crop.h * scale) : Size.zero;
 
   /// True when the layer is the whole image, upright and unmoved: a scene with
   /// only such a layer renders its image directly.
@@ -1236,8 +1229,7 @@ class Scene {
   }) => Scene(
     layers: clearImage
         ? const []
-        : (layers ??
-              (imageId == null ? this.layers : [Layer.base(imageId)])),
+        : (layers ?? (imageId == null ? this.layers : [Layer.base(imageId)])),
     view: view ?? this.view,
     crop: crop ?? this.crop,
     overlays: overlays ?? this.overlays,

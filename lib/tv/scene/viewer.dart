@@ -268,6 +268,9 @@ class _TvViewerState extends State<TvViewer> {
       layers: layers,
       images: _layerImages,
       maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
+      frame: dragging
+          ? compositeFrame(widget.module.sceneState.value.layers)
+          : null,
     );
     final next = _renderer.image;
     if (identical(next, _image)) return;
