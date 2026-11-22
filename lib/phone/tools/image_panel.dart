@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../images/uploader.dart';
 import '../library/library_sheet.dart';
+import '../library/manage_sheet.dart';
 import '../phone_controller.dart';
 import '../scenes/scenes_sheet.dart';
 import '../theme/phone_theme.dart';
@@ -91,6 +92,17 @@ class ImagePanel extends StatelessWidget {
             ],
           ),
           LayersSection(controller: _c, online: enabled),
+          if (_c.isOwner)
+            ListTile(
+              key: const ValueKey('open-manage'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.storage_outlined),
+              title: const Text('Manage storage'),
+              subtitle: const Text('See what the TV holds and delete images'),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: enabled,
+              onTap: enabled ? () => showManageSheet(context, _c) : null,
+            ),
           ListTile(
             key: const ValueKey('open-scenes'),
             contentPadding: EdgeInsets.zero,

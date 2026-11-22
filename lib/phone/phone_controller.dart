@@ -1562,12 +1562,14 @@ class PhoneAppController extends ChangeNotifier {
     String? albumId,
     String? q,
     String? cursor,
+    String? sort,
   }) async {
     final r = await _request('library.list', {
       'view': view,
       'albumId': ?albumId,
       if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
       'cursor': ?cursor,
+      'sort': ?sort,
     });
     final raw = r['items'];
     final next = r['next'];
@@ -1603,6 +1605,22 @@ class PhoneAppController extends ChangeNotifier {
   Future<void> deleteImage(String id) async {
     await _request('library.delete', {'id': id});
   }
+
+  /// Deletes many images at once (owner). Returns the ids that were removed;
+  /// ones already gone are skipped.
+  Future<List<String>> deleteImages(List<String> ids) async {
+    final r = await _request('library.delete', {'ids': ids});
+    final deleted = r['deleted'];
+    return [
+      if (deleted is List)
+        for (final id in deleted)
+          if (id is String) id,
+    ];
+  }
+
+  /// How full the TV's library is.
+  Future<LibraryStats> libraryStats() async =>
+      LibraryStats.fromJson(await _request('library.stats', const {}));
 
   /// Creates an album and returns its id.
   Future<String> createAlbum(String name) async {
@@ -1783,6 +1801,9 @@ class LibraryItem {
     required this.w,
     required this.h,
     this.favourite = false,
+    this.bytes = 0,
+    this.onScreen = false,
+    this.scenes = 0,
   });
 
   factory LibraryItem.fromJson(Map<String, dynamic> j) => LibraryItem(
@@ -1791,6 +1812,9 @@ class LibraryItem {
     w: (j['w'] as num?)?.toInt() ?? 0,
     h: (j['h'] as num?)?.toInt() ?? 0,
     favourite: j['favourite'] == true,
+    bytes: (j['bytes'] as num?)?.toInt() ?? 0,
+    onScreen: j['onScreen'] == true,
+    scenes: (j['scenes'] as num?)?.toInt() ?? 0,
   );
 
   final String id;
@@ -1798,6 +1822,37 @@ class LibraryItem {
   final int w;
   final int h;
   final bool favourite;
+
+  /// Size on disk of the stored image (and its thumbnail and preview).
+  final int bytes;
+
+  /// The TV shows this image right now.
+  final bool onScreen;
+
+  /// How many named scenes use this image.
+  final int scenes;
+}
+
+/// What the TV's library holds and may hold.
+class LibraryStats {
+  const LibraryStats({
+    required this.count,
+    required this.bytes,
+    required this.maxCount,
+    required this.maxBytes,
+  });
+
+  factory LibraryStats.fromJson(Map<String, dynamic> j) => LibraryStats(
+    count: (j['count'] as num?)?.toInt() ?? 0,
+    bytes: (j['bytes'] as num?)?.toInt() ?? 0,
+    maxCount: (j['maxCount'] as num?)?.toInt() ?? 0,
+    maxBytes: (j['maxBytes'] as num?)?.toInt() ?? 0,
+  );
+
+  final int count;
+  final int bytes;
+  final int maxCount;
+  final int maxBytes;
 }
 
 class LibraryPage {

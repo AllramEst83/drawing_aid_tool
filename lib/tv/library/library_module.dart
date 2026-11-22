@@ -13,20 +13,31 @@ final _sha256Re = RegExp(r'^[0-9a-f]{64}$');
 /// Items per `library.list` page.
 const kLibraryPageSize = 60;
 
+/// Most images one `library.delete {ids}` removes.
+const int kMaxDeleteBatch = 200;
+
+/// How the scenes use library images: what the scene shows now and how many
+/// named scenes use each image.
+typedef ImageUsageLookup =
+    Future<Map<String, ({bool onScreen, int scenes})>> Function();
+
 /// TV image library (connection spec 7.5, 9).
 ///
 /// - snapshot: `{count}`
 /// - `image.exists {sha256}` -> `{id?}`
-/// - `library.list {view: recent|favourites|album, albumId?, q?, cursor?,
-///   limit?}` -> `{items:[{id,name,w,h,favourite}], next?}`
+/// - `library.list {view: recent|favourites|album, albumId?, q?, sort?:
+///   added|size|name, cursor?, limit?}` -> `{items:[{id,name,w,h,favourite,
+///   bytes,onScreen,scenes}], next?}` (`size` largest first, `name` A to Z;
+///   `onScreen` when the scene shows it, `scenes` the named scenes using it)
 /// - `library.rename {id,name}`, `library.favourite {id,on}`: event
 ///   `library.updated {id,name,favourite}`
 /// - `library.albums` -> `{albums:[{id,name,count}]}`; `album.create`,
 ///   `album.rename`, `album.delete`, `album.add`, `album.remove`: event
 ///   `library.albums.changed`
 /// - `library.stats` -> `{count,bytes,maxCount,maxBytes}`
-/// - `library.delete {id}` and `library.cleanup {}` (owner only): event
-///   `library.deleted {id}` per image. Cleanup never deletes the current
+/// - `library.delete {id}` or `{ids: [..]}` (up to [kMaxDeleteBatch]) and
+///   `library.cleanup {}` (owner only): event `library.deleted {id}` per
+///   image; `ids` skips unknown ones and replies `{deleted: [ids]}`. Cleanup never deletes the current
 ///   image, favourites or album members, and never runs unasked.
 /// - events `library.added {id, name, w, h}` and `library.full`
 class LibraryModule implements HubModule {
@@ -36,6 +47,7 @@ class LibraryModule implements HubModule {
     this.currentImageId,
     this.onImageDeleted,
     this.beforeCleanupDelete,
+    this.usage,
   }) {
     _sub = store.added.listen(_onAdded);
     _fullSub = store.full.listen((_) => _onFull());
@@ -49,6 +61,9 @@ class LibraryModule implements HubModule {
 
   /// Called after an image was deleted (the scene clears it when current).
   final Future<void> Function(String id)? onImageDeleted;
+
+  /// Which images the scene and the named scenes use (the manage view).
+  final ImageUsageLookup? usage;
 
   /// Test hook: runs after a cleanup candidate was picked, right before the
   /// protection re-check and the delete.
@@ -211,12 +226,22 @@ class LibraryModule implements HubModule {
       }
       limit = min(rawLimit, kLibraryPageSize);
     }
+    final sort = call.args['sort'] ?? 'added';
+    if (sort is! String || !const ['added', 'size', 'name'].contains(sort)) {
+      throw const HubError(HubErrorCode.invalid, 'Unknown sort');
+    }
     final rows = await db.listImages(
       view: view,
       albumId: albumId,
       q: rawQ as String?,
     );
+    if (sort == 'size') {
+      rows.sort((a, b) => b.bytes.compareTo(a.bytes));
+    } else if (sort == 'name') {
+      rows.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
     final page = rows.skip(offset).take(limit).toList();
+    final used = await _usage();
     final end = offset + page.length;
     return {
       'items': [
@@ -227,10 +252,21 @@ class LibraryModule implements HubModule {
             'w': r.w,
             'h': r.h,
             'favourite': r.favourite,
+            'bytes': r.bytes,
+            'onScreen': used[r.id]?.onScreen ?? false,
+            'scenes': used[r.id]?.scenes ?? 0,
           },
       ],
       if (end < rows.length) 'next': '$end',
     };
+  }
+
+  Future<Map<String, ({bool onScreen, int scenes})>> _usage() async {
+    try {
+      return await usage?.call() ?? const {};
+    } catch (_) {
+      return const {};
+    }
   }
 
   Future<Object?> _rename(HubCall call) async {
@@ -335,10 +371,31 @@ class LibraryModule implements HubModule {
   }
 
   Future<Object?> _delete(HubCall call) async {
+    final raw = call.args['ids'];
+    if (raw != null) {
+      if (raw is! List ||
+          raw.isEmpty ||
+          raw.length > kMaxDeleteBatch ||
+          raw.any((e) => e is! String || e.isEmpty)) {
+        throw const HubError(HubErrorCode.invalid, 'ids must be a list');
+      }
+      return {'deleted': await deleteImages(raw.cast<String>())};
+    }
     final imageId = _str(call, 'id');
     await _image(imageId);
     await _remove(imageId);
     return null;
+  }
+
+  /// Removes the images in [ids] that exist (the manage view, phone or TV):
+  /// one `library.deleted` event each. Returns the ids that were removed.
+  Future<List<String>> deleteImages(Iterable<String> ids) async {
+    final deleted = <String>[];
+    for (final id in ids.toSet()) {
+      if (await db.imageById(id) == null) continue;
+      if (await _remove(id)) deleted.add(id);
+    }
+    return deleted;
   }
 
   /// Removes every image (TV remote "Delete all images"): files, rows, scene

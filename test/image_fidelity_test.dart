@@ -9,8 +9,7 @@ import 'package:image/image.dart' as img;
 
 Uint8List _photo(int w, int h, {int quality = 90}) {
   final rnd = Random(5);
-  final im = img.Image(width: w, height: h)
-    ..clear(img.ColorRgb8(30, 60, 90));
+  final im = img.Image(width: w, height: h)..clear(img.ColorRgb8(30, 60, 90));
   for (var i = 0; i < 60; i++) {
     img.fillRect(
       im,
@@ -33,7 +32,10 @@ Uint8List _segment(int marker, List<int> payload) {
 /// an ICC profile segment and a fake gain-map image after the end marker.
 Uint8List _dirty(Uint8List jpeg) {
   final exif = _segment(0xE1, [...latin1.encode('Exif\u0000\u0000'), 1, 2, 3]);
-  final xmp = _segment(0xE1, latin1.encode('http://ns.adobe.com/xap/1.0/\u0000x'));
+  final xmp = _segment(
+    0xE1,
+    latin1.encode('http://ns.adobe.com/xap/1.0/\u0000x'),
+  );
   final com = _segment(0xFE, latin1.encode('shot at home'));
   final icc = _segment(0xE2, [...latin1.encode('ICC_PROFILE\u0000'), 1, 1, 9]);
   final mpf = _segment(0xE2, [...latin1.encode('MPF\u0000'), 7, 7]);

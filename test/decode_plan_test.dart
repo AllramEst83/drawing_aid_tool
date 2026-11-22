@@ -6,8 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _panel = Size(3840, 2160);
 
-Layer _fit(String id, String image, int w, int h) =>
-    Layer.fit(id, image, w, h);
+Layer _fit(String id, String image, int w, int h) => Layer.fit(id, image, w, h);
 
 int _bytes(Map<String, int> edges, Map<String, (int, int)> sizes) {
   var total = 0;
@@ -57,11 +56,12 @@ void main() {
   test('a layer that is half the frame needs half the pixels', () {
     final base = _fit('L1', 'a', 4000, 3000);
     // 2000x2000 image scaled to 0.75: 1500 canvas units wide.
-    final small = _fit('L2', 'b', 2000, 2000).copyWith(
-      x: 1000,
-      y: 1000,
-      scale: 0.75,
-    );
+    final small = _fit(
+      'L2',
+      'b',
+      2000,
+      2000,
+    ).copyWith(x: 1000, y: 1000, scale: 0.75);
     final plan = planDecodeEdges(
       layers: [base, small],
       crop: Crop.full,

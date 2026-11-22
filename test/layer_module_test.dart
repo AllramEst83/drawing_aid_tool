@@ -45,22 +45,28 @@ void main() {
     expect(compositeFrame(layers()), const Rect.fromLTWH(0, 0, 400, 300));
   });
 
-  test('add: event to all, fitted in half the frame, inside the frame', () async {
-    await a.request('image.select', {'imageId': 'img_a'});
-    final r = await a.request('layer.add', {'imageId': 'img_b'});
-    expect(r['t'], HubMsg.ok);
-    expect((r['result'] as Map)['id'], 'L2');
-    final ev = await b.expectEvent('scene.layers');
-    expect(((ev['data'] as Map)['layers'] as List).length, 2);
-    expect(layers().map((l) => l.id), ['L1', 'L2']);
-    final added = layers()[1];
-    expect(added.scale, closeTo(0.75, 1e-9)); // 150 / 200
-    final frame = compositeFrame(layers())!;
-    expect(frame, const Rect.fromLTWH(0, 0, 400, 300)); // unchanged
-    expect(frame.inflate(1e-6).contains(layerBounds(added).topLeft), isTrue);
-    expect(frame.inflate(1e-6).contains(layerBounds(added).bottomRight), isTrue);
-    expect(rig.scene!.current.imageId, 'img_a');
-  });
+  test(
+    'add: event to all, fitted in half the frame, inside the frame',
+    () async {
+      await a.request('image.select', {'imageId': 'img_a'});
+      final r = await a.request('layer.add', {'imageId': 'img_b'});
+      expect(r['t'], HubMsg.ok);
+      expect((r['result'] as Map)['id'], 'L2');
+      final ev = await b.expectEvent('scene.layers');
+      expect(((ev['data'] as Map)['layers'] as List).length, 2);
+      expect(layers().map((l) => l.id), ['L1', 'L2']);
+      final added = layers()[1];
+      expect(added.scale, closeTo(0.75, 1e-9)); // 150 / 200
+      final frame = compositeFrame(layers())!;
+      expect(frame, const Rect.fromLTWH(0, 0, 400, 300)); // unchanged
+      expect(frame.inflate(1e-6).contains(layerBounds(added).topLeft), isTrue);
+      expect(
+        frame.inflate(1e-6).contains(layerBounds(added).bottomRight),
+        isTrue,
+      );
+      expect(rig.scene!.current.imageId, 'img_a');
+    },
+  );
 
   test('add on an empty canvas shows the image as the base layer', () async {
     final r = await a.request('layer.add', {'imageId': 'img_b'});
@@ -127,11 +133,17 @@ void main() {
       {'id': 'L2', 'x': 1e9},
       {'id': 'L2', 'flipH': 1},
       {'id': 'L2', 'visible': 'yes'},
-      {'id': 'L2', 'crop': {'x': 0, 'y': 0, 'w': 0.01, 'h': 1}},
+      {
+        'id': 'L2',
+        'crop': {'x': 0, 'y': 0, 'w': 0.01, 'h': 1},
+      },
       {'id': 'L2', 'crop': 3},
     ]) {
-      expect((await a.request('layer.set', bad))['code'], HubErrorCode.invalid,
-          reason: '$bad');
+      expect(
+        (await a.request('layer.set', bad))['code'],
+        HubErrorCode.invalid,
+        reason: '$bad',
+      );
     }
     expect(
       (await a.request('layer.set', {'id': 'L9', 'x': 1}))['code'],
@@ -180,9 +192,10 @@ void main() {
       a.send('layer.live', {'id': 'L2', 'seq': i, 'x': 10.0 + i, 'y': 50});
     }
     await b.waitFor((m) => m['t'] == 'layer.live' && m['seq'] == 200);
-    expect([for (final m in liveFrames(b)) m['seq']], [
-      for (var i = 1; i <= 200; i++) i,
-    ]);
+    expect(
+      [for (final m in liveFrames(b)) m['seq']],
+      [for (var i = 1; i <= 200; i++) i],
+    );
     expect(liveFrames(a), isEmpty);
     expect(rig.counter.writes, writes);
     expect(rig.scene!.layersLive.value[1].x, 210);

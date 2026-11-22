@@ -21,6 +21,7 @@ LibraryModule wireLibraryAndScene({
     store: images,
     currentImageId: () => scene?.current.imageId,
     onImageDeleted: scene?.clearImage,
+    usage: scene?.imageUsage,
     beforeCleanupDelete: beforeCleanupDelete,
   );
   server.registerModule(library);

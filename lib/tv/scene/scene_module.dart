@@ -1238,10 +1238,12 @@ class SceneModule implements HubModule {
       out.add(
         info == null
             ? l
-            : Layer.fit(l.id, l.imageId, info.w, info.h).copyWith(
-                crop: l.crop,
-                visible: l.visible,
-              ),
+            : Layer.fit(
+                l.id,
+                l.imageId,
+                info.w,
+                info.h,
+              ).copyWith(crop: l.crop, visible: l.visible),
       );
     }
     return out;
@@ -1378,7 +1380,8 @@ class SceneModule implements HubModule {
         'A composite holds up to 6 images',
       );
     }
-    final frame = compositeFrame(base) ??
+    final frame =
+        compositeFrame(base) ??
         Rect.fromLTWH(0, 0, image.w.toDouble(), image.h.toDouble());
     final (x, y, scale) = placeNewLayer(frame, image.w, image.h, base.length);
     final layer = Layer(
@@ -1741,6 +1744,30 @@ class SceneModule implements HubModule {
       throw const HubError(HubErrorCode.invalid, 'The name has bad characters');
     }
     return name;
+  }
+
+  /// Which images the scene shows now and how many named scenes use each
+  /// (the manage view).
+  Future<Map<String, ({bool onScreen, int scenes})>> imageUsage() async {
+    final onScreen = {for (final l in _scene.layers) l.imageId};
+    final scenes = <String, int>{};
+    for (final row in await db.allSavedScenes()) {
+      try {
+        final ids = {
+          for (final l in SceneSnapshot.fromJson(jsonDecode(row.json)).layers)
+            l.imageId,
+        };
+        for (final id in ids) {
+          scenes[id] = (scenes[id] ?? 0) + 1;
+        }
+      } catch (_) {
+        // A damaged saved scene uses nothing.
+      }
+    }
+    return {
+      for (final id in {...onScreen, ...scenes.keys})
+        id: (onScreen: onScreen.contains(id), scenes: scenes[id] ?? 0),
+    };
   }
 
   bool _imageExists(String? imageId) =>

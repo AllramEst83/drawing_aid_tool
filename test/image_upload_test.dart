@@ -522,26 +522,30 @@ void main() {
   });
 
   group('phone preparation', () {
-    test('EXIF rotation applied, GPS stripped, one encode at 4000 px, JPEG', () async {
-      final src = _jpeg(3000, 4000, seed: 21, exif: true);
-      final input = img.decodeJpg(src)!;
-      expect(input.exif.gpsIfd.hasGPSLatitudeRef, isTrue);
-      expect(input.width, 4000); // the decoder applies EXIF orientation 6
+    test(
+      'EXIF rotation applied, GPS stripped, one encode at 4000 px, JPEG',
+      () async {
+        final src = _jpeg(3000, 4000, seed: 21, exif: true);
+        final input = img.decodeJpg(src)!;
+        expect(input.exif.gpsIfd.hasGPSLatitudeRef, isTrue);
+        expect(input.width, 4000); // the decoder applies EXIF orientation 6
 
-      final out = await prepareImage(src);
-      expect(out.mime, 'image/jpeg');
-      expect(out.width, 4000);
-      expect(out.height, 3000); // rotated upright, within the 4096 limit
-      expect(out.sha256, _sha(out.bytes));
-      final decoded = img.decodeJpg(out.bytes)!;
-      expect(decoded.width, 4000);
-      expect(decoded.height, 3000);
-      expect(decoded.exif.isEmpty, isTrue);
-      expect(
-        latin1.decode(out.bytes, allowInvalid: true).contains('Exif'),
-        isFalse,
-      );
-    }, timeout: const Timeout(Duration(minutes: 2)));
+        final out = await prepareImage(src);
+        expect(out.mime, 'image/jpeg');
+        expect(out.width, 4000);
+        expect(out.height, 3000); // rotated upright, within the 4096 limit
+        expect(out.sha256, _sha(out.bytes));
+        final decoded = img.decodeJpg(out.bytes)!;
+        expect(decoded.width, 4000);
+        expect(decoded.height, 3000);
+        expect(decoded.exif.isEmpty, isTrue);
+        expect(
+          latin1.decode(out.bytes, allowInvalid: true).contains('Exif'),
+          isFalse,
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
 
     test('PNG with transparency stays PNG and is capped at 4096', () async {
       final im = img.Image(width: 5000, height: 400, numChannels: 4)

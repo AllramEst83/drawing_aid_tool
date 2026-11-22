@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'manage_sheet.dart';
+
 import 'package:drawing_scene/drawing_scene.dart' show kTimerMaxPlaylist;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -777,6 +779,13 @@ class _LibrarySheetState extends State<LibrarySheet> {
               ),
             ),
           ),
+          if (_c.isOwner && !_picking)
+            IconButton(
+              key: const ValueKey('library-manage'),
+              tooltip: 'Manage storage',
+              icon: const Icon(Icons.storage_outlined),
+              onPressed: () => showManageSheet(context, _c),
+            ),
           if (widget.onAdd != null)
             IconButton.filledTonal(
               key: const ValueKey('library-add'),

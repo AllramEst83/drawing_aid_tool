@@ -91,7 +91,9 @@ void main() {
   ) async {
     await addImages(t, ['a', 'b']);
     final decoded = <String>[];
-    final img = (await t.runAsync(() => createTestImage(width: 10, height: 10)))!;
+    final img = (await t.runAsync(
+      () => createTestImage(width: 10, height: 10),
+    ))!;
     final imgB = (await t.runAsync(
       () => createTestImage(width: 10, height: 10),
     ))!;
@@ -128,7 +130,10 @@ void main() {
     expect(find.byType(FilteredImage), findsOneWidget);
     final shown = t.widget<FilteredImage>(find.byType(FilteredImage)).image;
     expect(identical(shown, img), isFalse); // a composite, not a layer image
-    expect(shown.width, shown.height); // square frame, drawn at the sharpest layer's density
+    expect(
+      shown.width,
+      shown.height,
+    ); // square frame, drawn at the sharpest layer's density
     // Removing the second layer goes back to the layer's own image.
     await t.runAsync(() async {
       await module.handlers['layer.remove']!.handler(

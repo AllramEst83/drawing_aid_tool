@@ -103,6 +103,10 @@ void main() {
 
   Future<void> openPanel(WidgetTester t, String item) async {
     await openDrawer(t);
+    // The drawer scrolls: with Images in it the last items sit below a 540 px
+    // screen until the D-pad reaches them.
+    await t.ensureVisible(find.text(item));
+    await t.pump();
     await t.tap(find.text(item));
     await t.pump();
     await t.pump();
@@ -117,6 +121,7 @@ void main() {
     for (final label in [
       'Pair a phone',
       'Connected phones',
+      'Images',
       'Settings',
       'Check for updates',
       'About',
@@ -178,6 +183,8 @@ void main() {
     expect(exits, 0);
     expect(advertiser.stopped, isFalse);
 
+    await t.ensureVisible(find.text('Exit app'));
+    await t.pump();
     await t.tap(find.text('Exit app'));
     await t.pumpAndSettle();
     await t.tap(find.text('Exit'));

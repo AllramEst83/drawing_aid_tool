@@ -9,11 +9,12 @@ import '../update/updater.dart';
 import 'about.dart';
 import 'check_updates.dart';
 import 'connected_phones.dart';
+import 'images_panel.dart';
 import 'remote_shortcuts_panel.dart';
 import 'settings_panel.dart';
 import 'tv_widgets.dart';
 
-enum _Panel { phones, settings, shortcuts, updates, about }
+enum _Panel { phones, images, settings, shortcuts, updates, about }
 
 /// Left-side drawer over the dimmed viewer. Opening and closing (Back, Menu)
 /// is owned by the caller; focus starts on the first item.
@@ -94,6 +95,10 @@ class TvDrawerState extends State<TvDrawer> {
 
   Widget _panelWidget(_Panel p) => switch (p) {
     _Panel.phones => ConnectedPhonesPanel(server: widget.server),
+    _Panel.images => ImagesPanel(
+      images: widget.images,
+      storage: widget.storage,
+    ),
     _Panel.settings => SettingsPanel(
       settings: widget.settings,
       server: widget.server,
@@ -197,6 +202,12 @@ class TvDrawerState extends State<TvDrawer> {
                                   Icons.devices,
                                   () => setState(() => _panel = _Panel.phones),
                                   selected: panel == _Panel.phones,
+                                ),
+                                _item(
+                                  'Images',
+                                  Icons.photo_library_outlined,
+                                  () => setState(() => _panel = _Panel.images),
+                                  selected: panel == _Panel.images,
                                 ),
                                 _item(
                                   'Settings',
