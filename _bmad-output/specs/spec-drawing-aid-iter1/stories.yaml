@@ -1,0 +1,35 @@
+- id: "1"
+  title: Rename the project to drawing_aid_tool
+  description: >-
+    Rename the Dart package to drawing_aid_tool and the app id, namespace and Kotlin package to com.codedbykay.drawing_aid_tool,
+    keep the visible title "Drawing Aid" and bump the protocol version (SPEC constraints Rename and protocol bump).
+- id: "2"
+  title: Verify and secure 4K output on the X90K
+  description: >-
+    Record the X90K surface size and Flutter view size × DPR; if the app renders at 1920×1080, add a native 4K output path for the
+    viewer (CAP-21, SPEC assumption on 4K output; image-fidelity.md §Verification).
+- id: "3"
+  title: Upload images without quality loss
+  description: >-
+    Pickers return originals; images over 4096 px are downscaled and encoded once at JPEG q95, upright JPEGs keep their pixels with
+    metadata removed byte-wise; default storage cap 3 GB and the phone settings upload row (CAP-3 amended; image-fidelity.md §Upload, §Storage).
+- id: "4"
+  title: Scene layers model and TV composite rendering
+  description: >-
+    Replace the scene imageId with up to 6 layers, add layer.add/set/live/remove/reorder with undo and named scenes, use the composite
+    frame for guides, fit and measuring, and render the composite in the shared package on phone and TV (CAP-20; composite-layers.md).
+- id: "5"
+  title: Phone composite editing
+  description: >-
+    "Add to canvas" in the library, tap-to-select layers with gestures on the selected layer, and the layers panel for order,
+    visibility, mirror, crop, rotate and remove (CAP-20; composite-layers.md §Interaction).
+- id: "6"
+  title: Per-layer decode within a memory budget
+  description: >-
+    The TV decodes each layer at its displayed size × zoom within a 160 MB budget, re-decodes after release without a flash, and
+    passes the test-chart and 30-minute 6-layer checks (CAP-21; image-fidelity.md §Decoding, §Verification).
+- id: "7"
+  title: Image management on phone and TV
+  description: >-
+    library.delete with ids[], library.list size/resolution/scene-usage fields, phone Manage mode with multi-select delete, and the
+    TV drawer's Images view with D-pad marking (CAP-22; image-management.md).

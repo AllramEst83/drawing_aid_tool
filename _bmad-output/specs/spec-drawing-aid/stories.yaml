@@ -1,0 +1,70 @@
+- id: "1"
+  title: Project skeleton and shared scene package
+  description: >-
+    Flutter project with main_phone.dart / main_tv.dart, app id com.codedbykay.drawing_poc, release keystore and the
+    copied test rig; shared package with the scene model, view math and overlay painter base (SPEC constraints, connection spec §2, §8).
+- id: "2"
+  title: Phone-TV connection, pairing and roles
+  description: >-
+    Port the Family Hub connection layer with _drawaid._tcp on 8771, QR/PIN pairing, devices instead of members, owner/controller
+    roles, reconnect and up to 8 phones, with the "TV app isn't open" offline message (CAP-1, CAP-2; connection spec §3–§5; phone-ux.md).
+- id: "3"
+  title: Image upload and TV image storage
+  description: >-
+    Phone picks from gallery, camera or share-to-app, strips metadata, downscales to 2560 px and uploads over authenticated HTTP;
+    TV stores the image, makes thumb/preview and broadcasts library.added (CAP-3; connection spec §7).
+- id: "4"
+  title: TV viewer with live zoom, pan, rotate and mirror
+  description: >-
+    TV shows the selected image and follows phone gestures through view.live / view.set with the hot-path rules, plus the
+    profiling overlay to measure finger-to-TV latency (CAP-5; connection spec §6).
+- id: "5"
+  title: Library browsing and management
+  description: >-
+    Recent, favourites, albums and name search on the phone; rename, owner delete and the storage cap with explicit cleanup (CAP-4).
+- id: "6"
+  title: TV drawer with updates and exit
+  description: >-
+    Drawer opened by Back/Menu with pairing, connected phones, about, check for updates via TvUpdater and serve_tv_update, and
+    confirmed exit (CAP-16, CAP-17; tv-ui.md).
+- id: "7"
+  title: TV settings
+  description: >-
+    All TV settings in settings.md §TV, including overscan calibration, persisted and applied without reinstall (CAP-18).
+- id: "8"
+  title: Phone main screen, onboarding and phone settings
+  description: >-
+    The single main screen with preview, toolbar tabs, active-tool chips and status, the first-run guide, lock mode and
+    settings.md §Phone (CAP-14, CAP-19; phone-ux.md).
+- id: "9"
+  title: Scene history and named scenes
+  description: >-
+    Undo/redo (depth 50, one step per release), save/load/delete named scenes, and restore the last scene on TV start (CAP-12).
+- id: "10"
+  title: Framing tools
+  description: >-
+    Crop with aspect presets, rotation snaps and ±90°, mirror H/V, fit/fill/reset and background colour (CAP-6; image-tools.md §View).
+- id: "11"
+  title: Composition overlays and paper grid
+  description: >-
+    Grid with paper-grid mode and cell labels, thirds, golden grid and spiral, diagonals, centre, custom lines, hide-all (CAP-7).
+- id: "12"
+  title: Measuring tools
+  description: >-
+    Angle, plumb/level line, proportion ruler and landmark pins as overlay kinds (CAP-8; image-tools.md §Measuring).
+- id: "13"
+  title: Value and colour filters
+  description: >-
+    GPU filters from image-tools.md §Values, hold-to-compare, side-by-side split and presets (CAP-9).
+- id: "14"
+  title: Colour and value picker with palette
+  description: >-
+    Phone-local loupe picker showing hex, RGB and value step 1–10, and the dominant palette of the image (CAP-10).
+- id: "15"
+  title: Timers and gesture-drawing playlists
+  description: >-
+    Stopwatch, gesture playlists that auto-advance on the TV, break reminder, synced countdown using the improved clock offset (CAP-11).
+- id: "16"
+  title: TV remote-only basics
+  description: >-
+    Viewer D-pad map from tv-ui.md: previous/next image, toggle grid, toggle greyscale, timer pause, reset view, with no phone connected (CAP-15).

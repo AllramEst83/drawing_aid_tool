@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and generate a keystore with:
+#   keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias drawing_poc
+storePassword=changeit
+keyPassword=changeit
+keyAlias=drawing_poc
+storeFile=upload-keystore.jks

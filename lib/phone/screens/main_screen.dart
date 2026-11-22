@@ -1,0 +1,651 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../lan/hub_client.dart';
+import '../images/share_intake.dart';
+import '../images/uploader.dart';
+import '../library/library_sheet.dart';
+import '../onboarding/coach_mark.dart';
+import '../phone_controller.dart';
+import '../picker/picker_panel.dart';
+import '../scene/scene_preview.dart';
+import '../settings/phone_settings.dart';
+import '../theme/phone_theme.dart';
+import '../tools/active_tool_chips.dart';
+import '../tools/register_tools.dart';
+import '../tools/tool_panel_registry.dart';
+import 'lock_screen.dart';
+import 'phone_settings_sheet.dart';
+
+/// The one screen of a paired phone: status and top bar, the live preview with
+/// its chips and coach mark, quick actions and the five-tab toolbar. Tool
+/// panels come from the [ToolPanelRegistry]; this screen has no tool logic.
+class MainScreen extends StatefulWidget {
+  const MainScreen({
+    super.key,
+    required this.controller,
+    this.settings,
+    this.registry,
+    this.shareIntake,
+    this.pairAnotherTv,
+  });
+
+  final PhoneAppController controller;
+
+  /// Phone settings; defaults apply when null (tests).
+  final PhoneSettingsController? settings;
+
+  /// Tool panels; the app's own set when null.
+  final ToolPanelRegistry? registry;
+
+  /// Replaces the Android share-to-app source (tests).
+  final ShareIntake? shareIntake;
+
+  /// Replaces the "Pair another TV" action (defaults to disconnecting so the
+  /// Connect screen shows).
+  final VoidCallback? pairAnotherTv;
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  late final ShareIntake _share = widget.shareIntake ?? ShareIntake();
+  late final ToolPanelRegistry _registry =
+      widget.registry ?? buildToolRegistry();
+  late final PhoneSettingsController _settings =
+      widget.settings ?? PhoneSettingsController();
+  StreamSubscription<String>? _toastSub;
+  bool _locked = false;
+  bool _coachVisible = false;
+  String? _label;
+  String? _labelHub;
+
+  PhoneAppController get _c => widget.controller;
+  HubClient get _client => _c.client;
+
+  @override
+  void initState() {
+    super.initState();
+    _share.onShared = () => unawaited(_checkShared());
+    _share.listen();
+    _c.uploader.addListener(_onUploads);
+    _toastSub = _c.toasts.listen(_toast);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkShared());
+  }
+
+  @override
+  void dispose() {
+    _toastSub?.cancel();
+    _c.uploader.removeListener(_onUploads);
+    _share.onShared = null;
+    _share.stop();
+    super.dispose();
+  }
+
+  bool _fullDialogOpen = false;
+  bool _fullShownForBatch = false;
+
+  /// The "Library full" dialog is for the phone whose own upload was refused,
+  /// once per batch (not for every refused image, not for other phones).
+  void _onUploads() {
+    final refused = _c.uploader.items.any(
+      (i) => i.status == UploadStatus.failed && i.libraryFull,
+    );
+    if (!refused) {
+      _fullShownForBatch = false;
+      return;
+    }
+    if (_fullShownForBatch || _fullDialogOpen || !mounted) return;
+    _fullShownForBatch = true;
+    _fullDialogOpen = true;
+    unawaited(
+      showLibraryFullDialog(
+        context,
+        _c,
+      ).whenComplete(() => _fullDialogOpen = false),
+    );
+  }
+
+  /// Images shared from another app wait for the user's confirmation.
+  Future<void> _checkShared() async {
+    final shared = await _share.takePending();
+    if (shared.isEmpty) return;
+    if (!mounted) {
+      for (final s in shared) {
+        await s.release();
+      }
+      return;
+    }
+    final tv = _label ?? _client.state.value.hubName ?? 'the TV';
+    final n = shared.length;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Send $n ${n == 1 ? 'image' : 'images'} to $tv?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      _c.uploader.add(shared);
+    } else {
+      // Cancelled or dismissed: drop the private cache copies.
+      for (final s in shared) {
+        await s.release();
+      }
+    }
+  }
+
+  void _toast(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// The local label of the active TV, if the user gave it one.
+  Future<void> _refreshLabel() async {
+    final id = _client.state.value.hubId;
+    _labelHub = id;
+    await Future<void>.value(); // Never setState inside a build.
+    String? label;
+    if (id != null) {
+      try {
+        final p = await _client.tokenStore.getPairing(id);
+        label = p?.displayName;
+      } catch (_) {}
+    }
+    if (!mounted || _labelHub != id) return;
+    if (label != _label) setState(() => _label = label);
+  }
+
+  void _dismissCoach() {
+    if (!_coachVisible) return;
+    setState(() => _coachVisible = false);
+    _settings.markCoachSeen();
+  }
+
+  bool _online(HubClientState st) => st.phase == HubConnectionPhase.connected;
+
+  void _openPanel(ToolTab tab) {
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (ctx) => _PanelSheet(
+          tab: tab,
+          registry: _registry,
+          controller: _c,
+          settings: _settings,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSettings() async {
+    await showPhoneSettingsSheet(
+      context,
+      controller: _c,
+      settings: _settings,
+      pairAnotherTv: widget.pairAnotherTv,
+    );
+    unawaited(_refreshLabel());
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_c, _settings, _c.picker]),
+    builder: (context, _) {
+      final st = _client.state.value;
+      if (st.hubId != _labelHub) {
+        _label = null; // Never show the previous TV's name.
+        unawaited(_refreshLabel());
+      }
+      final online = _online(st);
+      if (_locked) {
+        return LockScreen(
+          controller: _c,
+          online: online,
+          onUnlock: () => setState(() => _locked = false),
+        );
+      }
+      final s = _settings.value;
+      if (!s.coachSeen && s.guideSeen && !_coachVisible) {
+        // Shown once: recorded as seen the moment it first appears.
+        _coachVisible = true;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _settings.markCoachSeen(),
+        );
+      }
+      final picking = _c.picker.mode;
+      return PopScope(
+        canPop: !picking,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _c.picker.exit();
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                _TopBar(
+                  controller: _c,
+                  state: st,
+                  label: _label,
+                  leftHanded: s.leftHanded,
+                  online: online,
+                  onStatus: () => online ? _openSettings() : _client.retryNow(),
+                  onLock: () => setState(() => _locked = true),
+                  onSettings: _openSettings,
+                ),
+                if (!online) _OfflineBanner(client: _client),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ScenePreview(
+                              controller: _c,
+                              enabled: online,
+                              haptics: s.haptics,
+                              maxEdge: s.previewMaxEdge,
+                              onTouch: _coachVisible ? _dismissCoach : null,
+                            ),
+                            Positioned(
+                              left: Gap.xs,
+                              right: Gap.xs,
+                              bottom: 0,
+                              child: ListenableBuilder(
+                                listenable: Listenable.merge([
+                                  _c,
+                                  _c.view,
+                                  _c.timerTick,
+                                ]),
+                                builder: (context, _) => ActiveToolChips(
+                                  chips: _registry.chips(_c),
+                                  enabled: online,
+                                ),
+                              ),
+                            ),
+                            if (_coachVisible && s.guideSeen)
+                              CoachMark(onDismiss: _dismissCoach),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (picking)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(Gap.s),
+                      child: PickerReadout(
+                        controller: _c,
+                        online: online,
+                        onDone: _c.picker.exit,
+                      ),
+                    ),
+                  )
+                else ...[
+                  _QuickActions(
+                    controller: _c,
+                    online: online,
+                    leftHanded: s.leftHanded,
+                  ),
+                  _Toolbar(onTab: _openPanel),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.controller,
+    required this.state,
+    required this.label,
+    required this.leftHanded,
+    required this.online,
+    required this.onStatus,
+    required this.onLock,
+    required this.onSettings,
+  });
+
+  final PhoneAppController controller;
+  final HubClientState state;
+  final String? label;
+  final bool leftHanded;
+  final bool online;
+  final VoidCallback onStatus;
+  final VoidCallback onLock;
+  final VoidCallback onSettings;
+
+  static String _phase(HubConnectionPhase p) => switch (p) {
+    HubConnectionPhase.connected => 'Connected',
+    HubConnectionPhase.appNotOpen => 'App closed',
+    HubConnectionPhase.offline => 'Offline',
+    _ => 'Reconnecting',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final name = label ?? state.hubName ?? 'Drawing Aid TV';
+    final status = Expanded(
+      child: Semantics(
+        button: true,
+        label:
+            '$name, ${_phase(state.phase)}. '
+            '${online ? 'Open settings' : 'Try to reconnect'}',
+        excludeSemantics: true,
+        child: InkWell(
+          key: const ValueKey('status-chip'),
+          onTap: onStatus,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kTapTarget),
+            child: Row(
+              children: [
+                const SizedBox(width: Gap.s),
+                Icon(
+                  Icons.circle,
+                  size: 12,
+                  color: online ? Colors.green : scheme.outline,
+                ),
+                const SizedBox(width: Gap.s),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(
+                        _phase(state.phase),
+                        key: const ValueKey('status-state'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return ValueListenableBuilder<HistoryActions?>(
+      valueListenable: controller.history,
+      builder: (context, h, _) {
+        final items = <Widget>[
+          LabeledIconButton(
+            key: const ValueKey('undo'),
+            icon: Icons.undo,
+            label: 'Undo',
+            tooltip: h == null ? 'Undo arrives in a later update' : null,
+            onPressed: h != null && h.canUndo ? () => h.undo() : null,
+          ),
+          LabeledIconButton(
+            key: const ValueKey('redo'),
+            icon: Icons.redo,
+            label: 'Redo',
+            tooltip: h == null ? 'Redo arrives in a later update' : null,
+            onPressed: h != null && h.canRedo ? () => h.redo() : null,
+          ),
+          LabeledIconButton(
+            key: const ValueKey('lock'),
+            icon: Icons.lock_outline,
+            label: 'Lock',
+            tooltip: 'Lock mode: big buttons, no preview',
+            onPressed: online ? onLock : null,
+          ),
+          LabeledIconButton(
+            key: const ValueKey('settings'),
+            icon: Icons.settings,
+            label: 'Settings',
+            onPressed: onSettings,
+          ),
+        ];
+        final row = leftHanded
+            ? [...items.reversed, status]
+            : [status, ...items];
+        return Row(children: row);
+      },
+    );
+  }
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({
+    required this.controller,
+    required this.online,
+    required this.leftHanded,
+  });
+
+  final PhoneAppController controller;
+  final bool online;
+  final bool leftHanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = online && controller.scene.imageId != null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.s, vertical: Gap.xs),
+      child: Row(
+        mainAxisAlignment: leftHanded
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
+        children: [
+          OutlinedButton.icon(
+            key: const ValueKey('mirror-h'),
+            onPressed: on ? () => controller.mirror() : null,
+            icon: const Icon(Icons.flip),
+            label: const Text('Mirror'),
+          ),
+          const SizedBox(width: Gap.s),
+          OutlinedButton.icon(
+            key: const ValueKey('fit'),
+            onPressed: on ? controller.fitView : null,
+            icon: const Icon(Icons.fit_screen),
+            label: const Text('Fit'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.onTab});
+
+  final void Function(ToolTab) onTab;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: Row(
+      children: [
+        for (final tab in ToolTab.values)
+          Expanded(
+            child: LabeledIconButton(
+              key: ValueKey('tab-${tab.label.toLowerCase()}'),
+              icon: tab.icon,
+              label: tab.label,
+              width: 48,
+              onPressed: () => onTab(tab),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// A half-height sheet with the panel of [tab], or a note when nothing is
+/// registered for it.
+class _PanelSheet extends StatelessWidget {
+  const _PanelSheet({
+    required this.tab,
+    required this.registry,
+    required this.controller,
+    required this.settings,
+  });
+
+  final ToolTab tab;
+  final ToolPanelRegistry registry;
+  final PhoneAppController controller;
+  final PhoneSettingsController settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height * 0.5;
+    return SizedBox(
+      height: height,
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final online =
+              controller.client.state.value.phase ==
+              HubConnectionPhase.connected;
+          final tools = ToolPanelContext(
+            controller: controller,
+            settings: settings,
+            online: online,
+            close: () => Navigator.of(context).maybePop(),
+          );
+          final panel = registry.panelFor(tab);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+                child: Row(
+                  children: [
+                    Icon(tab.icon),
+                    const SizedBox(width: Gap.s),
+                    Expanded(
+                      child: Text(
+                        panel?.title ?? tab.label,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    if (panel != null)
+                      TextButton.icon(
+                        key: const ValueKey('panel-reset'),
+                        onPressed: panel.onReset == null || !online
+                            ? null
+                            : () async {
+                                try {
+                                  await panel.onReset!(tools);
+                                } catch (_) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Couldn't reset. Try again.",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                        icon: const Icon(Icons.restart_alt),
+                        label: const Text('Reset'),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(Gap.l),
+                  children: [
+                    if (panel == null)
+                      const Text(
+                        'This tool arrives in a later update',
+                        key: ValueKey('panel-empty'),
+                      )
+                    else
+                      panel.builder(context, tools),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.client});
+
+  final HubClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = client.state.value;
+    final scheme = Theme.of(context).colorScheme;
+    final String text;
+    var showActions = true;
+    switch (st.phase) {
+      case HubConnectionPhase.appNotOpen:
+        text = HubMessages.appNotOpen;
+      case HubConnectionPhase.offline:
+        text = HubMessages.tvNotFound;
+      default:
+        text = 'Reconnecting to ${st.hubName ?? 'the TV'}...';
+        showActions = false;
+    }
+    return Material(
+      color: scheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(Gap.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text, style: TextStyle(color: scheme.onErrorContainer)),
+            if (showActions)
+              Wrap(
+                spacing: Gap.s,
+                children: [
+                  TextButton(
+                    onPressed: client.retryNow,
+                    child: const Text('Try again'),
+                  ),
+                  TextButton(
+                    onPressed: client.disconnect,
+                    child: const Text('Scan QR code'),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

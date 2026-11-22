@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../images/uploader.dart';
+import '../library/library_sheet.dart';
+import '../phone_controller.dart';
+import '../scenes/scenes_sheet.dart';
+import '../theme/phone_theme.dart';
+import 'tool_panel_registry.dart';
+
+/// The Image tab: open the library, add from the gallery or camera, watch the
+/// uploads.
+ToolPanel imagePanel({ImagePicker? picker}) {
+  final p = picker ?? ImagePicker();
+  return ToolPanel(
+    tab: ToolTab.image,
+    title: 'Image',
+    builder: (context, tools) => ImagePanel(tools: tools, picker: p),
+  );
+}
+
+class ImagePanel extends StatelessWidget {
+  const ImagePanel({super.key, required this.tools, required this.picker});
+
+  final ToolPanelContext tools;
+  final ImagePicker picker;
+
+  PhoneAppController get _c => tools.controller;
+
+  void _toast(BuildContext context, String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _pickGallery(BuildContext context) async {
+    try {
+      final files = await picker.pickMultiImage(
+        maxWidth: 2560,
+        maxHeight: 2560,
+      );
+      if (files.isNotEmpty) {
+        _c.uploader.add(files.map(PickedUploadSource.new));
+      }
+    } catch (_) {
+      if (context.mounted) _toast(context, "Couldn't open the gallery");
+    }
+  }
+
+  Future<void> _pickCamera(BuildContext context) async {
+    try {
+      final file = await picker.pickImage(
+        source: ImageSource.camera,
+        maxWidth: 2560,
+        maxHeight: 2560,
+      );
+      if (file != null) _c.uploader.add([PickedUploadSource(file)]);
+    } catch (_) {
+      if (context.mounted) _toast(context, "Couldn't open the camera");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = tools.online;
+    return ListenableBuilder(
+      listenable: _c.uploader,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.s,
+            children: [
+              FilledButton.icon(
+                key: const ValueKey('open-library'),
+                onPressed: enabled
+                    ? () => showLibrarySheet(
+                        context,
+                        _c,
+                        onAdd: () => _pickGallery(context),
+                      )
+                    : null,
+                icon: const Icon(Icons.collections),
+                label: const Text('Library'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('add-gallery'),
+                onPressed: enabled ? () => _pickGallery(context) : null,
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Add images'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('add-camera'),
+                onPressed: enabled ? () => _pickCamera(context) : null,
+                icon: const Icon(Icons.photo_camera),
+                label: const Text('Camera'),
+              ),
+            ],
+          ),
+          ListTile(
+            key: const ValueKey('open-scenes'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.bookmarks_outlined),
+            title: const Text('Saved scenes'),
+            subtitle: const Text('Save, load and delete named scenes'),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: enabled,
+            onTap: enabled ? () => showScenesSheet(context, _c) : null,
+          ),
+          for (final item in _c.uploader.items)
+            _UploadRow(item: item, uploader: _c.uploader, controller: _c),
+        ],
+      ),
+    );
+  }
+}
+
+class _UploadRow extends StatelessWidget {
+  const _UploadRow({
+    required this.item,
+    required this.uploader,
+    required this.controller,
+  });
+
+  final PhoneAppController controller;
+  final UploadItem item;
+  final ImageUploader uploader;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: item,
+    builder: (context, _) {
+      final Widget trailing;
+      switch (item.status) {
+        case UploadStatus.failed:
+          if (item.libraryFull && controller.isOwner) {
+            trailing = TextButton(
+              key: const ValueKey('upload-remove-oldest'),
+              onPressed: () async {
+                final deleted = await runLibraryCleanup(context, controller);
+                if (deleted != null && deleted.isNotEmpty) {
+                  uploader.retry(item);
+                }
+              },
+              child: const Text('Remove oldest unused'),
+            );
+          } else if (item.libraryFull) {
+            trailing = const Text('Ask the owner to free space');
+          } else {
+            trailing = TextButton(
+              onPressed: () => uploader.retry(item),
+              child: const Text('Try again'),
+            );
+          }
+        case UploadStatus.done:
+          trailing = Text(item.alreadyOnTv ? 'Already on TV' : 'Sent');
+        case UploadStatus.waiting:
+          trailing = const Text('Waiting');
+        case UploadStatus.preparing:
+          trailing = const Text('Preparing');
+        case UploadStatus.uploading:
+          trailing = Text('${(item.progress * 100).round()}%');
+      }
+      return ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        title: Text(item.name, overflow: TextOverflow.ellipsis),
+        subtitle: item.status == UploadStatus.failed
+            ? Text(item.error ?? ImageUploader.failedMessage)
+            : LinearProgressIndicator(
+                value: item.status == UploadStatus.uploading
+                    ? item.progress
+                    : (item.status == UploadStatus.done ? 1 : null),
+              ),
+        trailing: trailing,
+      );
+    },
+  );
+}

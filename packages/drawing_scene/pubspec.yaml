@@ -1,0 +1,21 @@
+name: drawing_scene
+description: Shared scene model, view math and overlay renderer registry for the phone preview and the TV.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  shaders:
+    - shaders/posterize.frag
+    - shaders/edge.frag
