@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:drawing_poc/tv/scene/timer_engine.dart';
+import 'package:drawing_aid_tool/tv/scene/timer_engine.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 

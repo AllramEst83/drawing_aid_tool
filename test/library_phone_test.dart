@@ -3,12 +3,12 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 

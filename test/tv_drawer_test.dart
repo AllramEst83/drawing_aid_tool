@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:drawing_poc/lan/advertiser.dart';
-import 'package:drawing_poc/main_tv.dart' as tv;
-import 'package:drawing_poc/tv/app_shutdown.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/drawer/about.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/server/hub_server.dart';
-import 'package:drawing_poc/tv/tv_store.dart';
-import 'package:drawing_poc/tv/update/updater.dart';
+import 'package:drawing_aid_tool/lan/advertiser.dart';
+import 'package:drawing_aid_tool/main_tv.dart' as tv;
+import 'package:drawing_aid_tool/tv/app_shutdown.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/drawer/about.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_server.dart';
+import 'package:drawing_aid_tool/tv/tv_store.dart';
+import 'package:drawing_aid_tool/tv/update/updater.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

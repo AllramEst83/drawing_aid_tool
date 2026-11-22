@@ -5,12 +5,12 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/images/image_prep.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/images/image_prep.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 

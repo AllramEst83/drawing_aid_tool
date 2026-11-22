@@ -1,6 +1,6 @@
 # Build and deploy: Drawing Aid
 
-One Flutter project, two apps built from two entry points, both with the application id `com.codedbykay.drawing_poc` (a phone and a TV never share a device, and the id is distinct from Family Hub, so both can sit on the same TV).
+One Flutter project, two apps built from two entry points, both with the application id `com.codedbykay.drawing_aid_tool` (a phone and a TV never share a device, and the id is distinct from Family Hub, so both can sit on the same TV).
 
 | App | Entry point | Target | Output |
 | --- | --- | --- | --- |
@@ -85,10 +85,10 @@ The first install has to go over ADB. Later updates use Wi-Fi (section 7).
 
    ```bash
    adb -s <tv-ip>:5555 install -r build/drawing-aid-tv.apk
-   adb -s <tv-ip>:5555 shell monkey -p com.codedbykay.drawing_poc -c android.intent.category.LEANBACK_LAUNCHER 1
+   adb -s <tv-ip>:5555 shell monkey -p com.codedbykay.drawing_aid_tool -c android.intent.category.LEANBACK_LAUNCHER 1
    ```
    The app is called **Drawing Aid** and appears in the TV's app row.
-4. If the install fails with a signature error, an older build signed with a different key is installed: `adb uninstall com.codedbykay.drawing_poc` first (this deletes its data).
+4. If the install fails with a signature error, an older build signed with a different key is installed: `adb uninstall com.codedbykay.drawing_aid_tool` first (this deletes its data).
 
 **Picture mode:** set the TV to **Graphics, PC or Game** mode. The default modes sharpen and boost colour, which distorts the values you are studying.
 
@@ -154,13 +154,13 @@ flutter test
 (cd packages/drawing_scene && flutter test)
 ```
 
-All three should pass. Verify the installed TV build with `adb shell dumpsys package com.codedbykay.drawing_poc | grep -E "versionCode|versionName"`.
+All three should pass. Verify the installed TV build with `adb shell dumpsys package com.codedbykay.drawing_aid_tool | grep -E "versionCode|versionName"`.
 
 ## 10. Troubleshooting
 
 | Problem | What to try |
 | --- | --- |
-| `adb install` says "INSTALL_FAILED_UPDATE_INCOMPATIBLE" | The installed app was signed with a different key. `adb uninstall com.codedbykay.drawing_poc` and install again (data is lost). |
+| `adb install` says "INSTALL_FAILED_UPDATE_INCOMPATIBLE" | The installed app was signed with a different key. `adb uninstall com.codedbykay.drawing_aid_tool` and install again (data is lost). |
 | `adb install` says "INSTALL_FAILED_NO_MATCHING_ABIS" | You installed the phone build on the TV or the reverse. The TV needs the `android-arm` build. |
 | TV shows no update | The versionCode in `pubspec.yaml` was not increased, or the PC and TV are not on the same network, or a firewall blocks the serve port (allow it for private networks). |
 | "Download damaged, try again" | The APK changed while downloading, or the network dropped. Press Try again. |

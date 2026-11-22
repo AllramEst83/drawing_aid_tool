@@ -1,19 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/advertiser.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/server/hub_server.dart';
+import 'package:drawing_aid_tool/lan/advertiser.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_server.dart';
 import 'package:drawing_scene/drawing_scene.dart';
-import 'package:drawing_poc/tv/settings/settings_binding.dart';
-import 'package:drawing_poc/tv/settings/settings_module.dart';
-import 'package:drawing_poc/tv/settings/storage_actions.dart';
-import 'package:drawing_poc/tv/settings/tv_settings.dart';
-import 'package:drawing_poc/tv/tv_store.dart';
+import 'package:drawing_aid_tool/tv/settings/settings_binding.dart';
+import 'package:drawing_aid_tool/tv/settings/settings_module.dart';
+import 'package:drawing_aid_tool/tv/settings/storage_actions.dart';
+import 'package:drawing_aid_tool/tv/settings/tv_settings.dart';
+import 'package:drawing_aid_tool/tv/tv_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_phone_harness.dart';

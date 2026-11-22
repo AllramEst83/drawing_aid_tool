@@ -8,7 +8,7 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:drawing_poc/tv/update/update_manifest.dart';
+import 'package:drawing_aid_tool/tv/update/update_manifest.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 

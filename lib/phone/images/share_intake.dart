@@ -10,7 +10,7 @@ import 'uploader.dart';
 /// app cache and hands the file paths over a method channel.
 class ShareIntake {
   ShareIntake({MethodChannel? channel})
-    : _channel = channel ?? const MethodChannel('drawing_poc/share');
+    : _channel = channel ?? const MethodChannel('drawing_aid_tool/share');
 
   final MethodChannel _channel;
 

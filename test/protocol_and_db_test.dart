@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:drawing_poc/lan/clock_offset.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/lan/clock_offset.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
