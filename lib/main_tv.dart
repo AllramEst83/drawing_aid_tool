@@ -11,6 +11,7 @@ import 'lan/advertiser.dart';
 import 'lan/protocol.dart';
 import 'tv/app_shutdown.dart';
 import 'tv/db/hub_database.dart';
+import 'tv/display_report.dart';
 import 'tv/drawer/about.dart';
 import 'tv/drawer/tv_drawer.dart';
 import 'tv/library/image_store.dart';
@@ -35,6 +36,7 @@ import 'tv/update/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint('DisplayReport: ${DisplayReport.read()?.summary}');
   final store = PrefsTvStore();
   final db = HubDatabase.open();
   final settings = await TvSettingsController.load(store);
