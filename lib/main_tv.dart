@@ -101,6 +101,7 @@ Future<void> main() async {
       scene: scene,
       images: images,
       decoder: storeDecoder(images),
+      sizedDecoder: storeSizedDecoder(images),
       settings: settings,
       storage: StorageActions(
         library: library,
@@ -126,6 +127,7 @@ class TvApp extends StatelessWidget {
     required this.scene,
     required this.images,
     required this.decoder,
+    this.sizedDecoder,
     this.lanResolver = currentLanAddress,
     this.updater,
     this.shutdown,
@@ -139,6 +141,9 @@ class TvApp extends StatelessWidget {
   final SceneModule scene;
   final ImageStore images;
   final TvImageDecoder decoder;
+
+  /// Decodes each image at the size it is shown at (the real TV uses it).
+  final TvSizedImageDecoder? sizedDecoder;
 
   /// Looks up the Wi-Fi address; called each time the pair dialog opens.
   final Future<String?> Function() lanResolver;
@@ -168,6 +173,7 @@ class TvApp extends StatelessWidget {
       scene: scene,
       images: images,
       decoder: decoder,
+      sizedDecoder: sizedDecoder,
       lanResolver: lanResolver,
       updater: updater,
       shutdown: shutdown,
@@ -193,6 +199,7 @@ class TvHome extends StatefulWidget {
     required this.decoder,
     required this.lanResolver,
     required this.version,
+    this.sizedDecoder,
     this.updater,
     this.shutdown,
     this.settings,
@@ -204,6 +211,7 @@ class TvHome extends StatefulWidget {
   final SceneModule scene;
   final ImageStore images;
   final TvImageDecoder decoder;
+  final TvSizedImageDecoder? sizedDecoder;
   final Future<String?> Function() lanResolver;
   final TvUpdater? updater;
   final AppShutdown? shutdown;
@@ -474,6 +482,7 @@ class _TvHomeState extends State<TvHome> with WidgetsBindingObserver {
               child: TvViewer(
                 module: widget.scene,
                 decoder: widget.decoder,
+                sizedDecoder: widget.sizedDecoder,
                 settings: _settings,
                 phoneCount: widget.server.connectedPhones,
                 address: _host == null ? null : '$_host:${widget.server.port}',

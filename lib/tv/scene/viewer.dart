@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import '../library/image_store.dart';
 import '../settings/tv_settings.dart';
 import '../tv_theme.dart';
+import 'decode_plan.dart';
 import 'scene_module.dart';
 import 'timer_overlay.dart';
 
@@ -18,8 +19,40 @@ export '../settings/tv_settings.dart' show kProfileOverlay;
 /// shown.
 typedef TvImageDecoder = Future<ui.Image?> Function(String imageId);
 
-/// Longest edge the TV decodes an image to.
+/// Turns a stored image id into a decoded image whose long edge is at most
+/// [longEdge] pixels (never enlarged), or null when it cannot be shown.
+typedef TvSizedImageDecoder = Future<ui.Image?> Function(
+  String imageId,
+  int longEdge,
+);
+
+/// Longest edge the TV decodes an image to when it is not told a size.
 const kTvDecodeLongEdge = 2560;
+
+/// Decoder that reads the stored file at the size it is shown at (see
+/// `decode_plan.dart`): as sharp as the screen needs, no more.
+TvSizedImageDecoder storeSizedDecoder(ImageStore store) =>
+    (imageId, longEdge) async {
+      try {
+        final info = await store.byId(imageId);
+        if (info == null) return null;
+        final bytes = await store.fileFor(imageId, 'full').readAsBytes();
+        final landscape = info.w >= info.h;
+        final long = landscape ? info.w : info.h;
+        final edge = longEdge < long ? longEdge : long;
+        final codec = await ui.instantiateImageCodec(
+          bytes,
+          targetWidth: landscape ? edge : null,
+          targetHeight: landscape ? null : edge,
+          allowUpscaling: false,
+        );
+        final frame = await codec.getNextFrame();
+        codec.dispose();
+        return frame.image;
+      } catch (_) {
+        return null;
+      }
+    };
 
 /// Default decoder: reads the stored file and decodes it once at roughly
 /// screen resolution (never upscaled).
@@ -59,7 +92,18 @@ class TvViewer extends StatefulWidget {
     this.address,
     this.registry,
     this.playAlert,
+    this.sizedDecoder,
+    this.redecodeDelay = const Duration(milliseconds: 300),
   });
+
+  /// When set, each layer is decoded at the size it is shown at and decoded
+  /// again, [redecodeDelay] after the view or layers stop changing, when the
+  /// picture needs more or much less (`decode_plan.dart`). [decoder] is then
+  /// not used.
+  final TvSizedImageDecoder? sizedDecoder;
+
+  /// How long the view must rest before a sharper decode starts.
+  final Duration redecodeDelay;
 
   /// The end-of-pose sound (the system alert when null); tests pass a probe.
   final VoidCallback? playAlert;
@@ -103,6 +147,13 @@ class _TvViewerState extends State<TvViewer> {
   bool _decoding = false;
   bool _disposed = false;
 
+  /// The long edge each decoded image was asked for.
+  final Map<String, int> _requested = {};
+  Timer? _settle;
+
+  /// The output surface in physical pixels, as of the last layout.
+  Size _screenPx = Size.zero;
+
   late final TvSettingsController _settings =
       widget.settings ??
       (_ownSettings = TvSettingsController(
@@ -132,7 +183,30 @@ class _TvViewerState extends State<TvViewer> {
     _syncTip();
     widget.module.sceneState.addListener(_onScene);
     widget.module.layersLive.addListener(_rebuild);
+    widget.module.view.addListener(_scheduleSettle);
     if (_wantedIds.isNotEmpty) unawaited(_pump());
+  }
+
+  /// A sharper (or smaller) decode waits until the view rests: never per live
+  /// frame.
+  void _scheduleSettle() {
+    if (widget.sizedDecoder == null || _disposed) return;
+    _settle?.cancel();
+    _settle = Timer(widget.redecodeDelay, () {
+      if (!_disposed) unawaited(_pump());
+    });
+  }
+
+  /// The long edge to decode each wanted image at.
+  Map<String, int>? _plan() {
+    if (widget.sizedDecoder == null) return null;
+    final scene = widget.module.sceneState.value;
+    return planDecodeEdges(
+      layers: scene.layers,
+      crop: scene.crop,
+      view: widget.module.view.value,
+      screenPx: _screenPx,
+    );
   }
 
   /// The images the scene needs.
@@ -194,6 +268,8 @@ class _TvViewerState extends State<TvViewer> {
     _ownPhones?.dispose();
     widget.module.sceneState.removeListener(_onScene);
     widget.module.layersLive.removeListener(_rebuild);
+    widget.module.view.removeListener(_scheduleSettle);
+    _settle?.cancel();
     _renderer.dispose();
     for (final image in _layerImages.values) {
       image.dispose();
@@ -211,47 +287,76 @@ class _TvViewerState extends State<TvViewer> {
     // A scene change tries a failed image again.
     final retry = _failedIds.isNotEmpty;
     _failedIds.removeWhere((id) => retry || !wanted.contains(id));
+    _requested.removeWhere((id, _) => !wanted.contains(id));
     _rebuild();
     if (mounted) setState(() {}); // Crop, background or the welcome card.
     if (wanted.any((id) => !_layerImages.containsKey(id))) {
       unawaited(_pump());
+    } else {
+      _scheduleSettle(); // The scene may need other sizes now.
     }
   }
 
-  /// Single flight: while a decode runs, the next missing image waits. A
-  /// decode finished for an image the scene dropped meanwhile is discarded.
+  /// The next image to decode and at what size: a missing one first, then one
+  /// whose decode no longer fits what is shown.
+  (String, int)? _nextTask() {
+    final plan = _plan();
+    final wanted = _wantedIds;
+    for (final id in wanted) {
+      if (!_layerImages.containsKey(id) && !_failedIds.contains(id)) {
+        return (id, plan?[id] ?? kTvDecodeLongEdge);
+      }
+    }
+    if (plan == null) return null;
+    for (final id in wanted) {
+      final have = _requested[id];
+      final want = plan[id];
+      if (have != null && want != null && needsRedecode(have, want)) {
+        return (id, want);
+      }
+    }
+    return null;
+  }
+
+  /// Single flight: while a decode runs, the next task waits. A decode
+  /// finished for an image the scene dropped meanwhile is discarded. A sharper
+  /// decode replaces the old one only when it is ready, so nothing flashes.
   Future<void> _pump() async {
     if (_decoding) return;
     _decoding = true;
     try {
       while (!_disposed) {
-        final wanted = _wantedIds;
-        String? next;
-        for (final id in wanted) {
-          if (!_layerImages.containsKey(id) && !_failedIds.contains(id)) {
-            next = id;
-            break;
-          }
-        }
-        if (next == null) break;
-        final decoded = await widget.decoder(next);
+        final task = _nextTask();
+        if (task == null) break;
+        final (id, edge) = task;
+        final sized = widget.sizedDecoder;
+        final decoded = sized != null
+            ? await sized(id, edge)
+            : await widget.decoder(id);
         if (_disposed) {
           decoded?.dispose();
           break;
         }
-        if (!_wantedIds.contains(next)) {
+        if (!_wantedIds.contains(id)) {
           // Superseded while decoding: drop it and decode what is needed now.
           decoded?.dispose();
           continue;
         }
         if (decoded == null) {
-          // Unreadable: say so; the next scene change tries again.
-          if (mounted) setState(() => _failedIds.add(next!));
+          if (_layerImages.containsKey(id)) {
+            // A sharper decode failed: keep what is shown, ask no more for it.
+            _requested[id] = edge;
+          } else if (mounted) {
+            // Unreadable: say so; the next scene change tries again.
+            setState(() => _failedIds.add(id));
+          }
           continue;
         }
-        _layerImages[next]?.dispose();
-        _layerImages[next] = decoded;
+        final old = _layerImages[id];
+        _layerImages[id] = decoded;
+        _requested[id] = edge;
         _rebuild();
+        _retire(old);
       }
     } finally {
       _decoding = false;
@@ -302,55 +407,66 @@ class _TvViewerState extends State<TvViewer> {
             s.statusStrip == StatusStripMode.always ||
             (s.statusStrip == StatusStripMode.auto && _stripVisible);
         return LayoutBuilder(
-          builder: (context, c) => Stack(
-            fit: StackFit.expand,
-            children: [
-              const ColoredBox(color: Colors.black),
-              // Everything is laid out inside the overscan inset.
-              Padding(
-                key: const ValueKey('viewer-area'),
-                padding: EdgeInsets.fromLTRB(
-                  c.maxWidth * o.left / 100,
-                  c.maxHeight * o.top / 100,
-                  c.maxWidth * o.right / 100,
-                  c.maxHeight * o.bottom / 100,
+          builder: (context, c) {
+            final dpr = MediaQuery.devicePixelRatioOf(context);
+            final px = Size(c.maxWidth * dpr, c.maxHeight * dpr);
+            if (px != _screenPx) {
+              _screenPx = px;
+              SchedulerBinding.instance.addPostFrameCallback(
+                (_) => _scheduleSettle(),
+              );
+            }
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: Colors.black),
+                // Everything is laid out inside the overscan inset.
+                Padding(
+                  key: const ValueKey('viewer-area'),
+                  padding: EdgeInsets.fromLTRB(
+                    c.maxWidth * o.left / 100,
+                    c.maxHeight * o.top / 100,
+                    c.maxWidth * o.right / 100,
+                    c.maxHeight * o.bottom / 100,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SceneCanvas(
+                        scene: widget.module.current,
+                        view: widget.module.view,
+                        imageSize: size,
+                        crop: widget.module.current.crop,
+                        registry: widget.registry ?? _registry,
+                        liveOverlays: widget.module.overlays,
+                        image: image == null
+                            ? const SizedBox.shrink()
+                            : FilteredImage(
+                                image: image,
+                                filters: widget.module.current.filters,
+                                peek: widget.module.peeking,
+                              ),
+                      ),
+                      if (image == null && _wantedIds.isEmpty)
+                        const _WelcomeCard(),
+                      if (_failedIds.isNotEmpty) const _FailedCard(),
+                      TvTimerOverlay(
+                        module: widget.module,
+                        settings: _settings,
+                        playAlert: widget.playAlert,
+                      ),
+                      if (widget.profile ?? s.profilingOverlay)
+                        _ProfileOverlay(module: widget.module),
+                      if (showStrip)
+                        _StatusStrip(name: s.tvName, phones: _phones.value),
+                      if (s.showIpPort) _IpLine(address: widget.address),
+                      if (!s.pictureTipShown) const _PictureTip(),
+                    ],
+                  ),
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    SceneCanvas(
-                      scene: widget.module.current,
-                      view: widget.module.view,
-                      imageSize: size,
-                      crop: widget.module.current.crop,
-                      registry: widget.registry ?? _registry,
-                      liveOverlays: widget.module.overlays,
-                      image: image == null
-                          ? const SizedBox.shrink()
-                          : FilteredImage(
-                              image: image,
-                              filters: widget.module.current.filters,
-                              peek: widget.module.peeking,
-                            ),
-                    ),
-                    if (image == null && _wantedIds.isEmpty) const _WelcomeCard(),
-                    if (_failedIds.isNotEmpty) const _FailedCard(),
-                    TvTimerOverlay(
-                      module: widget.module,
-                      settings: _settings,
-                      playAlert: widget.playAlert,
-                    ),
-                    if (widget.profile ?? s.profilingOverlay)
-                      _ProfileOverlay(module: widget.module),
-                    if (showStrip)
-                      _StatusStrip(name: s.tvName, phones: _phones.value),
-                    if (s.showIpPort) _IpLine(address: widget.address),
-                    if (!s.pictureTipShown) const _PictureTip(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         );
       },
     );

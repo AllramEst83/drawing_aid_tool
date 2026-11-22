@@ -63,6 +63,31 @@ void main() {
     expect((small.width, small.height), (400, 300));
   });
 
+  group('sized decoder', () {
+    test('decodes at the asked long edge, aspect kept', () async {
+      final decode = storeSizedDecoder(store);
+      final wide = (await decode(await add('wide', 4000, 1000), 2000))!;
+      expect((wide.width, wide.height), (2000, 500));
+      final tall = (await decode(await add('tall', 1000, 4000), 1000))!;
+      expect((tall.width, tall.height), (250, 1000));
+    });
+
+    test('is not above the stored size even when asked for more', () async {
+      final decode = storeSizedDecoder(store);
+      final img = (await decode(await add('small', 400, 300), 4096))!;
+      expect((img.width, img.height), (400, 300));
+      final big = (await decode(await add('big', 4096, 3072), 9000))!;
+      expect((big.width, big.height), (4096, 3072));
+    });
+
+    test('a missing id and a corrupt file give null', () async {
+      final decode = storeSizedDecoder(store);
+      expect(await decode('nope', 1000), isNull);
+      await add('bad', 100, 100, bytes: Uint8List.fromList([1, 2, 3, 4]));
+      expect(await decode('bad', 100), isNull);
+    });
+  });
+
   test('a missing id and a corrupt file give null', () async {
     final decode = storeDecoder(store);
     expect(await decode('nope'), isNull);
