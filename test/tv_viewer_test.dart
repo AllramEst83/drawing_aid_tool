@@ -86,6 +86,68 @@ void main() {
     expect(find.byType(FilteredImage), findsOneWidget);
   });
 
+  testWidgets('a composite decodes every layer image and shows one picture', (
+    t,
+  ) async {
+    await addImages(t, ['a', 'b']);
+    final decoded = <String>[];
+    final img = (await t.runAsync(() => createTestImage(width: 10, height: 10)))!;
+    final imgB = (await t.runAsync(
+      () => createTestImage(width: 10, height: 10),
+    ))!;
+    await t.pumpWidget(
+      MaterialApp(
+        home: TvViewer(
+          module: module,
+          decoder: (id) async {
+            decoded.add(id);
+            return id == 'a' ? img : imgB;
+          },
+        ),
+      ),
+    );
+    await select(t, 'a');
+    await flush(t);
+    expect(decoded, ['a']);
+    // The decoded image is the picture itself while there is one unmoved layer.
+    await t.runAsync(() async {
+      await module.handlers['layer.add']!.handler(
+        HubCall(
+          type: 'layer.add',
+          device: DeviceInfo.tv,
+          args: {'imageId': 'b'},
+          connectionId: 'x',
+        ),
+      );
+    });
+    await t.pump();
+    await flush(t);
+    await flush(t);
+    expect(decoded, ['a', 'b']);
+    expect(module.current.layers.length, 2);
+    expect(find.byType(FilteredImage), findsOneWidget);
+    final shown = t.widget<FilteredImage>(find.byType(FilteredImage)).image;
+    expect(identical(shown, img), isFalse); // a composite, not a layer image
+    expect(shown.width, shown.height); // square frame, drawn at the sharpest layer's density
+    // Removing the second layer goes back to the layer's own image.
+    await t.runAsync(() async {
+      await module.handlers['layer.remove']!.handler(
+        HubCall(
+          type: 'layer.remove',
+          device: DeviceInfo.tv,
+          args: {'id': 'L2'},
+          connectionId: 'x',
+        ),
+      );
+    });
+    await t.pump();
+    await flush(t);
+    expect(
+      identical(t.widget<FilteredImage>(find.byType(FilteredImage)).image, img),
+      isTrue,
+    );
+  });
+
   testWidgets('crop and background show on the TV', (t) async {
     await addImages(t, ['a']);
     final img = (await t.runAsync(() => createTestImage(width: 8, height: 4)))!;

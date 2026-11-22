@@ -6,14 +6,15 @@ A scene shows 1–6 images as free layers on one canvas. This replaces the scene
 
 ```json
 "layers": [
-  {"id": "L1", "imageId": "img_42", "x": 0.0, "y": 0.0, "scale": 1.0, "rotation": 0,
-   "flipH": false, "flipV": false, "crop": {"l": 0, "t": 0, "r": 1, "b": 1}, "visible": true}
+  {"id": "L1", "imageId": "img_42", "iw": 4000, "ih": 3000, "x": 2000, "y": 1500, "scale": 1.0, "rot": 0,
+   "flipH": false, "flipV": false, "crop": {"x": 0, "y": 0, "w": 1, "h": 1}, "visible": true}
 ]
 ```
 
+- `iw` x `ih` is the stored image size. `x`, `y` is the layer's centre in canvas units; `scale` is canvas units per stored pixel. The base image's pixels are the canvas units, so one fitted layer's frame is exactly its image.
 - Array order is z-order, first = back. Max 6; a 7th add is refused with "A composite holds up to 6 images".
 - Layer transform is in canvas space; crop is normalized to the layer's image.
-- The scene `view` (CAP-5) still frames the whole canvas.
+- The scene `view` (CAP-5) and the scene `crop` (CAP-6) refer to the composite frame; a crop resets when the frame changes. `Scene.imageId` stays as the base (first) layer's image.
 - **Composite frame** = bounding box of the visible, cropped layers. Grids, paper grid, guides, measuring points and "fit" use this frame. A one-layer scene behaves exactly as v0.2.0.
 - Filters (CAP-9) apply to the whole composite. Background shows through the gaps between layers.
 

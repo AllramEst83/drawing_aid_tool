@@ -89,11 +89,18 @@ class TvViewer extends StatefulWidget {
 
 class _TvViewerState extends State<TvViewer> {
   final OverlayRendererRegistry _registry = defaultOverlayRegistry();
+
+  /// The picture on the canvas: the layer's own image for one unmoved image,
+  /// else the composite. Owned by [_renderer], not disposed here.
   ui.Image? _image;
-  String? _shownId;
-  String? _wantedId;
+
+  /// The decoded images of the layers, owned here.
+  final Map<String, ui.Image> _layerImages = {};
+
+  /// Images that could not be decoded; a new scene change tries them again.
+  final Set<String> _failedIds = {};
+  final CompositeRenderer _renderer = CompositeRenderer();
   bool _decoding = false;
-  bool _failed = false;
   bool _disposed = false;
 
   late final TvSettingsController _settings =
@@ -124,9 +131,14 @@ class _TvViewerState extends State<TvViewer> {
     _showStripBriefly();
     _syncTip();
     widget.module.sceneState.addListener(_onScene);
-    _wantedId = widget.module.sceneState.value.imageId;
-    if (_wantedId != null) unawaited(_pump());
+    widget.module.layersLive.addListener(_rebuild);
+    if (_wantedIds.isNotEmpty) unawaited(_pump());
   }
+
+  /// The images the scene needs.
+  Set<String> get _wantedIds => {
+    for (final l in widget.module.sceneState.value.layers) l.imageId,
+  };
 
   /// The auto-hiding strip shows now and hides after five seconds.
   void _showStripBriefly() {
@@ -181,75 +193,95 @@ class _TvViewerState extends State<TvViewer> {
     _ownSettings?.dispose();
     _ownPhones?.dispose();
     widget.module.sceneState.removeListener(_onScene);
-    _image?.dispose();
+    widget.module.layersLive.removeListener(_rebuild);
+    _renderer.dispose();
+    for (final image in _layerImages.values) {
+      image.dispose();
+    }
+    _layerImages.clear();
     super.dispose();
   }
 
   void _onScene() {
-    final id = widget.module.sceneState.value.imageId;
-    if (id == _wantedId) {
-      // Picking the same image again retries a failed decode.
-      if (_failed && id != null) {
-        setState(() => _failed = false);
-        unawaited(_pump());
-      } else if (mounted) {
-        setState(() {}); // Crop or background changed.
-      }
-      return;
+    final wanted = _wantedIds;
+    // Images no longer on the canvas go.
+    for (final id in _layerImages.keys.toList()) {
+      if (!wanted.contains(id)) _retire(_layerImages.remove(id));
     }
-    _wantedId = id;
-    _failed = false;
-    if (mounted) setState(() {});
-    if (id == null) {
-      if (!_decoding) _show(null, null);
-      return;
+    // A scene change tries a failed image again.
+    final retry = _failedIds.isNotEmpty;
+    _failedIds.removeWhere((id) => retry || !wanted.contains(id));
+    _rebuild();
+    if (mounted) setState(() {}); // Crop, background or the welcome card.
+    if (wanted.any((id) => !_layerImages.containsKey(id))) {
+      unawaited(_pump());
     }
-    unawaited(_pump());
   }
 
-  /// Single flight: while a decode runs, only the newest wish is remembered.
+  /// Single flight: while a decode runs, the next missing image waits. A
+  /// decode finished for an image the scene dropped meanwhile is discarded.
   Future<void> _pump() async {
     if (_decoding) return;
     _decoding = true;
     try {
-      while (!_disposed && _wantedId != _shownId) {
-        final id = _wantedId;
-        if (id == null) {
-          _show(null, null);
-          break;
+      while (!_disposed) {
+        final wanted = _wantedIds;
+        String? next;
+        for (final id in wanted) {
+          if (!_layerImages.containsKey(id) && !_failedIds.contains(id)) {
+            next = id;
+            break;
+          }
         }
-        final decoded = await widget.decoder(id);
+        if (next == null) break;
+        final decoded = await widget.decoder(next);
         if (_disposed) {
           decoded?.dispose();
           break;
         }
-        if (_wantedId != id) {
-          // Superseded while decoding: drop it and decode the newest.
+        if (!_wantedIds.contains(next)) {
+          // Superseded while decoding: drop it and decode what is needed now.
           decoded?.dispose();
           continue;
         }
-        _show(decoded, id);
         if (decoded == null) {
-          // Unreadable: say so; picking it again tries again.
-          setState(() => _failed = true);
-          break;
+          // Unreadable: say so; the next scene change tries again.
+          if (mounted) setState(() => _failedIds.add(next!));
+          continue;
         }
+        _layerImages[next]?.dispose();
+        _layerImages[next] = decoded;
+        _rebuild();
       }
     } finally {
       _decoding = false;
     }
   }
 
-  void _show(ui.Image? image, String? id) {
-    final old = _image;
-    setState(() {
-      _image = image;
-      _shownId = id;
-    });
-    if (old != null) {
-      // The old frame may still be painting this frame.
-      SchedulerBinding.instance.addPostFrameCallback((_) => old.dispose());
+  /// Brings the canvas picture up to date with the layers as drawn: a dragged
+  /// layer redraws a small composite, the rest a full one.
+  void _rebuild() {
+    if (_disposed) return;
+    final layers = widget.module.layersLive.value;
+    final dragging = !listEquals(layers, widget.module.sceneState.value.layers);
+    _renderer.update(
+      layers: layers,
+      images: _layerImages,
+      maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
+    );
+    final next = _renderer.image;
+    if (identical(next, _image)) return;
+    if (mounted) {
+      setState(() => _image = next);
+    } else {
+      _image = next;
     }
+  }
+
+  /// The old frame may still be painting this frame.
+  void _retire(ui.Image? old) {
+    if (old == null) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
   @override
@@ -298,9 +330,8 @@ class _TvViewerState extends State<TvViewer> {
                               peek: widget.module.peeking,
                             ),
                     ),
-                    if (image == null && _wantedId == null)
-                      const _WelcomeCard(),
-                    if (_failed) const _FailedCard(),
+                    if (image == null && _wantedIds.isEmpty) const _WelcomeCard(),
+                    if (_failedIds.isNotEmpty) const _FailedCard(),
                     TvTimerOverlay(
                       module: widget.module,
                       settings: _settings,

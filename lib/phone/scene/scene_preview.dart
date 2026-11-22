@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:drawing_scene/drawing_scene.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -53,12 +54,17 @@ class ScenePreview extends StatefulWidget {
 }
 
 class _ScenePreviewState extends State<ScenePreview> {
+  /// The picture on the canvas: the layer's own image for one unmoved image,
+  /// else the composite. Owned by [_renderer], not disposed here.
   ui.Image? _image;
-  String? _imageId;
-  String? _loadingId;
 
-  /// An image whose download failed: not retried until the user taps.
-  String? _failedId;
+  /// The decoded previews of the images on the canvas, owned here.
+  final Map<String, ui.Image> _layerImages = {};
+  final Set<String> _loading = {};
+
+  /// Images whose download failed: not retried until the user taps.
+  final Set<String> _failed = {};
+  final CompositeRenderer _renderer = CompositeRenderer();
   ViewState _gestureOrigin = ViewState.fit;
 
   // Gesture state.
@@ -190,6 +196,7 @@ class _ScenePreviewState extends State<ScenePreview> {
   void initState() {
     super.initState();
     _c.addListener(_syncImage);
+    _c.liveLayers.addListener(_rebuild);
     _c.picker.addListener(_onPicker);
     _c.picker.imageSource = () => _image;
     _syncImage();
@@ -220,14 +227,17 @@ class _ScenePreviewState extends State<ScenePreview> {
     super.didUpdateWidget(old);
     if (old.maxEdge != widget.maxEdge) {
       // Reload at the new quality; the current picture stays until then.
-      _imageId = null;
-      _failedId = null;
-      _syncImage();
+      _failed.clear();
+      for (final id in {for (final l in _c.scene.layers) l.imageId}) {
+        if (_loading.add(id)) unawaited(_load(id));
+      }
     }
     if (old.controller != widget.controller) {
       old.controller.removeListener(_syncImage);
+      old.controller.liveLayers.removeListener(_rebuild);
       old.controller.picker.removeListener(_onPicker);
       widget.controller.addListener(_syncImage);
+      widget.controller.liveLayers.addListener(_rebuild);
       widget.controller.picker.addListener(_onPicker);
       _syncImage();
     }
@@ -236,11 +246,16 @@ class _ScenePreviewState extends State<ScenePreview> {
   @override
   void dispose() {
     _c.removeListener(_syncImage);
+    _c.liveLayers.removeListener(_rebuild);
     _c.picker.removeListener(_onPicker);
     _c.picker.imageSource = null;
     _loupe.dispose();
     if (_pointers.isNotEmpty) _c.gestureActive = false;
-    _image?.dispose();
+    _renderer.dispose();
+    for (final image in _layerImages.values) {
+      image.dispose();
+    }
+    _layerImages.clear();
     super.dispose();
   }
 
@@ -255,33 +270,22 @@ class _ScenePreviewState extends State<ScenePreview> {
       _moved = false;
       _latestDirty = false;
     }
-    final id = _c.scene.imageId;
-    if (id != null && _imageId != null && id != _imageId) {
-      // A different image: the old picture must not take gestures meanwhile.
-      setState(() {
-        _retire(_image);
-        _image = null;
-        _imageId = null;
-        _failedId = null;
-        _c.imageSize = null;
-      });
-      _c.picker.imageChanged(null);
+    final wanted = {for (final l in _c.scene.layers) l.imageId};
+    // Images no longer on the canvas go.
+    for (final id in _layerImages.keys.toList()) {
+      if (!wanted.contains(id)) _retire(_layerImages.remove(id));
     }
-    if (id == _imageId || id == _loadingId || id == _failedId) return;
-    if (id == null) {
-      final had = _image != null;
-      setState(() {
-        _retire(_image);
-        _image = null;
-        _c.imageSize = null;
-        _imageId = null;
-        _failedId = null;
-      });
-      if (had) _c.picker.imageChanged(null);
-      return;
+    _failed.removeWhere((id) => !wanted.contains(id));
+    for (final id in wanted) {
+      if (_layerImages.containsKey(id) ||
+          _loading.contains(id) ||
+          _failed.contains(id)) {
+        continue;
+      }
+      _loading.add(id);
+      unawaited(_load(id));
     }
-    _loadingId = id;
-    unawaited(_load(id));
+    _rebuild();
   }
 
   /// The old frame may still be painting this frame.
@@ -291,8 +295,31 @@ class _ScenePreviewState extends State<ScenePreview> {
   }
 
   void _retry() {
-    setState(() => _failedId = null);
+    setState(_failed.clear);
     _syncImage();
+  }
+
+  /// Brings the canvas picture up to date with the layers as drawn: a dragged
+  /// layer redraws a small composite, the rest a full one.
+  void _rebuild() {
+    if (!mounted) return;
+    final layers = _c.liveLayers.value;
+    final dragging = !listEquals(layers, _c.scene.layers);
+    _renderer.update(
+      layers: layers,
+      images: _layerImages,
+      maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
+    );
+    final next = _renderer.image;
+    if (identical(next, _image)) return;
+    final had = _image != null;
+    setState(() {
+      _image = next;
+      _c.imageSize = next == null
+          ? null
+          : Size(next.width.toDouble(), next.height.toDouble());
+    });
+    if (next != null || had) _c.picker.imageChanged(next);
   }
 
   Future<void> _load(String id) async {
@@ -309,24 +336,27 @@ class _ScenePreviewState extends State<ScenePreview> {
       loaded?.dispose();
       return;
     }
-    if (_c.scene.imageId != id) {
+    _loading.remove(id);
+    if (!_c.scene.layers.any((l) => l.imageId == id)) {
       // Superseded while downloading: the newest selection loads itself.
       loaded?.dispose();
-      if (_loadingId == id) _loadingId = null;
       _syncImage();
       return;
     }
-    _loadingId = null;
-    setState(() {
-      if (loaded != null) _retire(_image);
-      _image = loaded ?? _image;
-      _imageId = loaded == null ? _imageId : id;
-      if (loaded != null) {
-        _c.imageSize = Size(loaded.width.toDouble(), loaded.height.toDouble());
-      }
-      _failedId = loaded == null ? id : null;
-    });
-    if (loaded != null) _c.picker.imageChanged(loaded);
+    if (loaded == null) {
+      setState(() => _failed.add(id));
+      return;
+    }
+    _failed.remove(id);
+    final old = _layerImages[id];
+    _layerImages[id] = loaded;
+    _rebuild();
+    if (old != null) _retire(old);
+    if (_c.scene.layers.length == 1) {
+      // Keep the single-image behaviours: the gesture maths and the picker
+      // follow the decoded preview.
+      _c.picker.imageChanged(_image);
+    }
   }
 
   // ---- Gestures ----
@@ -563,7 +593,7 @@ class _ScenePreviewState extends State<ScenePreview> {
                     ),
                   ],
                 );
-                if (_failedId == null) return withHandles;
+                if (_failed.isEmpty) return withHandles;
                 return Stack(
                   fit: StackFit.expand,
                   children: [

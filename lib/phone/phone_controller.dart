@@ -131,7 +131,15 @@ class PhoneAppController extends ChangeNotifier {
 
   /// The scene the TV shows, from the snapshot and events. Its `view` is kept
   /// current too, but listen to [view] for per-frame changes.
-  Scene scene = const Scene();
+  Scene get scene => _scene;
+  set scene(Scene next) {
+    final layersChanged = !listEquals(_scene.layers, next.layers);
+    _scene = next;
+    // New layers from the TV replace whatever was being dragged.
+    if (layersChanged) liveLayers.value = next.layers;
+  }
+
+  Scene _scene = const Scene();
 
   /// The live view of the preview. Local gestures write it directly; remote
   /// changes are applied unless [gestureActive].
@@ -140,6 +148,10 @@ class PhoneAppController extends ChangeNotifier {
   /// The overlays as painted: `scene.overlays`, replaced live while a guide
   /// is dragged here or on another phone. Only the overlay painter listens.
   final ValueNotifier<List<OverlaySpec>> liveOverlays = ValueNotifier(const []);
+
+  /// The layers as drawn on the phone: the scene's, with another phone's
+  /// live drag applied. Only the composite listens.
+  final ValueNotifier<List<Layer>> liveLayers = ValueNotifier(const []);
 
   /// The guide whose editor is open (null when none). A custom-lines guide
   /// being edited shows endpoint handles on the preview.
@@ -266,6 +278,10 @@ class PhoneAppController extends ChangeNotifier {
       _applyRemoteGuide(frame['id'], frame['params']);
       return;
     }
+    if (type == 'layer.live') {
+      _applyRemoteLayer(frame);
+      return;
+    }
     if (type != 'event') return;
     final data = frame['data'];
     if (frame['module'] == 'scene' && data is Map) {
@@ -352,6 +368,31 @@ class PhoneAppController extends ChangeNotifier {
         libraryRevision.value++;
       case ('library', 'library.full'):
         libraryFullSignal.value++;
+      case ('scene', 'scene.layers') when data is Map:
+        _toastFor(data['by'], 'the images');
+        final layers = _parseLayers(data['layers']);
+        if (layers == null) {
+          // Malformed: ask the TV for the whole state again.
+          _sendFrame('sync', {'sinceRev': client.lastRev});
+          return;
+        }
+        var crop = scene.crop;
+        final rawCrop = data['crop'];
+        if (rawCrop is Map) {
+          try {
+            crop = Crop.fromJson(rawCrop);
+          } on FormatException {
+            // Keep the crop we have.
+          }
+        }
+        scene = scene.copyWith(
+          layers: layers,
+          crop: crop,
+          rev: _rev(data['rev']),
+        );
+        liveLayers.value = layers;
+        scenesRevision.value++;
+        notifyListeners();
       case ('scene', 'scene.image') when data is Map:
         _toastFor(data['by'], 'the image');
         final id = data['imageId'];
@@ -365,6 +406,7 @@ class PhoneAppController extends ChangeNotifier {
             view: ViewState.fit,
             rev: _rev(data['rev']),
           );
+          liveLayers.value = const [];
           view.value = ViewState.fit;
           _selecting = false;
           notifyListeners();
@@ -373,10 +415,11 @@ class PhoneAppController extends ChangeNotifier {
         if (id is! String) return;
         _cancelGesture();
         scene = scene.copyWith(
-          imageId: id,
+          layers: _parseLayers(data['layers']) ?? [Layer.base(id)],
           crop: Crop.full,
           rev: _rev(data['rev']),
         );
+        liveLayers.value = scene.layers;
         _selecting = false;
         _applyRemoteView(data['v'], force: true);
         notifyListeners();
@@ -502,6 +545,7 @@ class PhoneAppController extends ChangeNotifier {
     _timerChanged();
     _tvFilters = restored.filters;
     _pendingFilters.clear();
+    liveLayers.value = restored.layers;
     liveOverlays.value = restored.overlays;
     _clearDrags();
     _selecting = false;
@@ -554,10 +598,45 @@ class PhoneAppController extends ChangeNotifier {
     _pendingFilters.clear();
     _filtersTimer?.cancel();
     _filtersTimer = null;
+    liveLayers.value = scene.layers;
     liveOverlays.value = scene.overlays;
     _clearDrags();
     _selecting = false;
     if (!gestureActive) view.value = scene.view;
+  }
+
+  /// The layers in [raw], or null when it is not a valid layer list.
+  static List<Layer>? _parseLayers(Object? raw) {
+    if (raw is! List || raw.length > kMaxLayers) return null;
+    try {
+      return [for (var i = 0; i < raw.length; i++) Layer.fromJson(raw[i], i)];
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Another phone is dragging a layer: show it moving.
+  void _applyRemoteLayer(Map<String, dynamic> frame) {
+    final id = frame['id'];
+    final list = liveLayers.value;
+    final i = list.indexWhere((l) => l.id == id);
+    if (i < 0) return;
+    double? n(String k) {
+      final v = frame[k];
+      return v is num && v.isFinite ? v.toDouble() : null;
+    }
+
+    final next = list[i].copyWith(
+      x: n('x'),
+      y: n('y'),
+      scale: n('scale'),
+      rot: n('rot'),
+      flipH: frame['flipH'] is bool ? frame['flipH'] as bool : null,
+      flipV: frame['flipV'] is bool ? frame['flipV'] as bool : null,
+    );
+    liveLayers.value = [
+      for (var k = 0; k < list.length; k++) k == i ? next : list[k],
+    ];
   }
 
   void _applyRemoteView(Object? raw, {bool force = false}) {
@@ -1530,6 +1609,7 @@ class PhoneAppController extends ChangeNotifier {
     scenesRevision.dispose();
     view.dispose();
     liveOverlays.dispose();
+    liveLayers.dispose();
     editingGuide.dispose();
     placing.dispose();
     pendingPoints.dispose();
