@@ -182,8 +182,8 @@ void main() {
       await focusRow(t, 'max-gb');
       await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await t.pump();
-      expect(settings.value.maxGb, 2.0);
-      expect(valueOf(t, 'max-gb'), '2.0');
+      expect(settings.value.maxGb, 3.5);
+      expect(valueOf(t, 'max-gb'), '3.5');
     });
 
     testWidgets('usage bar shows over 100 % when the cap is below the count', (

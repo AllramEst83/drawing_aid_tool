@@ -34,8 +34,6 @@ class ImagePanel extends StatelessWidget {
   Future<void> _pickGallery(BuildContext context) async {
     try {
       final files = await picker.pickMultiImage(
-        maxWidth: 2560,
-        maxHeight: 2560,
       );
       if (files.isNotEmpty) {
         _c.uploader.add(files.map(PickedUploadSource.new));
@@ -49,8 +47,6 @@ class ImagePanel extends StatelessWidget {
     try {
       final file = await picker.pickImage(
         source: ImageSource.camera,
-        maxWidth: 2560,
-        maxHeight: 2560,
       );
       if (file != null) _c.uploader.add([PickedUploadSource(file)]);
     } catch (_) {

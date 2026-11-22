@@ -52,7 +52,7 @@ class IngestResult {
 /// How much the TV library may hold (connection spec 7.5). Constructor-injected
 /// so a settings screen can change the values later.
 class LibraryLimits {
-  LibraryLimits({this.maxCount = 500, this.maxBytes = 1500 * 1000 * 1000});
+  LibraryLimits({this.maxCount = 500, this.maxBytes = 3000 * 1000 * 1000});
 
   int maxCount;
   int maxBytes;

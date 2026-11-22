@@ -50,8 +50,9 @@ class _FakePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     multi++;
-    expect(maxWidth, 2560);
-    expect(maxHeight, 2560);
+    expect(maxWidth, isNull);
+    expect(maxHeight, isNull);
+    expect(imageQuality, isNull);
     return [];
   }
 
@@ -65,7 +66,8 @@ class _FakePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     single++;
-    expect(maxWidth, 2560);
+    expect(maxWidth, isNull);
+    expect(imageQuality, isNull);
     return null;
   }
 }
@@ -215,7 +217,7 @@ void main() {
       );
     });
 
-    testWidgets('buttons are enabled when connected and use 2560 px limits', (
+    testWidgets('buttons are enabled when connected and ask for the original', (
       t,
     ) async {
       final controller = connected(t);

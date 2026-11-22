@@ -32,7 +32,7 @@ void main() {
       expect(s.endOfPose, EndOfPose.flash);
       expect(s.restoreLastScene, isTrue);
       expect(s.maxImages, 500);
-      expect(s.maxBytes, 1500 * 1000 * 1000);
+      expect(s.maxBytes, 3000 * 1000 * 1000);
       expect(s.allowPairing, isTrue);
       expect(s.checkUpdatesAtStart, isTrue);
       expect(s.showIpPort, isFalse);

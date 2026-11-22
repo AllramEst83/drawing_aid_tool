@@ -522,7 +522,7 @@ void main() {
   });
 
   group('phone preparation', () {
-    test('EXIF rotation applied, GPS stripped, long edge 2560, JPEG', () async {
+    test('EXIF rotation applied, GPS stripped, one encode at 4000 px, JPEG', () async {
       final src = _jpeg(3000, 4000, seed: 21, exif: true);
       final input = img.decodeJpg(src)!;
       expect(input.exif.gpsIfd.hasGPSLatitudeRef, isTrue);
@@ -530,12 +530,12 @@ void main() {
 
       final out = await prepareImage(src);
       expect(out.mime, 'image/jpeg');
-      expect(out.width, 2560);
-      expect(out.height, 1920); // rotated upright: 4000x3000 -> 2560x1920
+      expect(out.width, 4000);
+      expect(out.height, 3000); // rotated upright, within the 4096 limit
       expect(out.sha256, _sha(out.bytes));
       final decoded = img.decodeJpg(out.bytes)!;
-      expect(decoded.width, 2560);
-      expect(decoded.height, 1920);
+      expect(decoded.width, 4000);
+      expect(decoded.height, 3000);
       expect(decoded.exif.isEmpty, isTrue);
       expect(
         latin1.decode(out.bytes, allowInvalid: true).contains('Exif'),
@@ -543,13 +543,13 @@ void main() {
       );
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('PNG with transparency stays PNG and is capped at 2560', () async {
-      final im = img.Image(width: 3200, height: 400, numChannels: 4)
+    test('PNG with transparency stays PNG and is capped at 4096', () async {
+      final im = img.Image(width: 5000, height: 400, numChannels: 4)
         ..clear(img.ColorRgba8(255, 0, 0, 0));
       final out = await prepareImage(img.encodePng(im));
       expect(out.mime, 'image/png');
-      expect(out.width, 2560);
-      expect(out.height, 320);
+      expect(out.width, 4096);
+      expect(out.height, 328);
       expect(img.decodePng(out.bytes)!.hasAlpha, isTrue);
     });
 

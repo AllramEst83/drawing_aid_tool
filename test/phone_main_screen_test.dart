@@ -619,7 +619,7 @@ void main() {
       await scrollTo(t, find.text('Data saver'));
       await t.tap(find.text('Data saver'));
       await scrollTo(t, find.byKey(const ValueKey('setting-upload-info')));
-      expect(find.textContaining('2560 px'), findsOneWidget);
+      expect(find.textContaining('4096 px'), findsOneWidget);
       await t.pump();
       expect(settings.value.haptics, isFalse);
       expect(settings.value.keepScreenOn, isTrue);
