@@ -135,7 +135,6 @@ class FilterPreset {
 /// [PhoneSettingsController].
 class PhoneSettings {
   const PhoneSettings({
-    this.themeMode = ThemeMode.system,
     this.leftHanded = false,
     this.englishOnly = false,
     this.haptics = true,
@@ -154,7 +153,6 @@ class PhoneSettings {
   factory PhoneSettings.fromJson(Object? json, {required LengthUnits units}) {
     final m = json is Map ? json : const {};
     return PhoneSettings(
-      themeMode: _enum(ThemeMode.values, m['theme'], ThemeMode.system),
       leftHanded: _bool(m['leftHanded'], false),
       englishOnly: m['language'] == 'en',
       haptics: _bool(m['haptics'], true),
@@ -173,7 +171,6 @@ class PhoneSettings {
     );
   }
 
-  final ThemeMode themeMode;
   final bool leftHanded;
 
   /// Language: false = follow the system, true = English.
@@ -198,7 +195,6 @@ class PhoneSettings {
   int? get previewMaxEdge => dataSaver ? 640 : null;
 
   PhoneSettings copyWith({
-    ThemeMode? themeMode,
     bool? leftHanded,
     bool? englishOnly,
     bool? haptics,
@@ -211,7 +207,6 @@ class PhoneSettings {
     bool? coachSeen,
     List<FilterPreset>? filterPresets,
   }) => PhoneSettings(
-    themeMode: themeMode ?? this.themeMode,
     leftHanded: leftHanded ?? this.leftHanded,
     englishOnly: englishOnly ?? this.englishOnly,
     haptics: haptics ?? this.haptics,
@@ -226,7 +221,6 @@ class PhoneSettings {
   );
 
   Map<String, Object?> toJson() => {
-    'theme': themeMode.name,
     'leftHanded': leftHanded,
     'language': englishOnly ? 'en' : 'system',
     'haptics': haptics,

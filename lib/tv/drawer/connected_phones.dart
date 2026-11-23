@@ -144,7 +144,7 @@ class _ConnectedPhonesPanelState extends State<ConnectedPhonesPanel> {
         else if (rows.isEmpty)
           const Text(
             'No phones paired yet.',
-            style: TextStyle(fontSize: 22, color: TvColors.mist),
+            style: TextStyle(fontSize: 22, color: TvColors.textMid),
           )
         else
           Flexible(
@@ -159,7 +159,7 @@ class _ConnectedPhonesPanelState extends State<ConnectedPhonesPanel> {
                       children: [
                         Icon(
                           Icons.phone_android,
-                          color: r.online ? TvColors.sky : TvColors.mist,
+                          color: r.online ? TvColors.accent : TvColors.textMid,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

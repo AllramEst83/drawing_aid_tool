@@ -204,7 +204,7 @@ void main() {
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: CropEditor(
             controller: c,
             settings: PhoneSettingsController(settings),

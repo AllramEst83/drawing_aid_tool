@@ -78,14 +78,12 @@ void main() {
       final c = await PhoneSettingsController.load(
         locale: const Locale('en', 'GB'),
       );
-      expect(c.value.themeMode, ThemeMode.system);
       expect(c.value.units, LengthUnits.cm);
       expect(c.value.paperSize, PaperSize.a4);
       expect(c.value.haptics, isTrue);
       expect(c.value.keepScreenOn, isFalse);
       c.update(
         (s) => s.copyWith(
-          themeMode: ThemeMode.dark,
           leftHanded: true,
           englishOnly: true,
           haptics: false,
@@ -99,7 +97,6 @@ void main() {
       final again = await PhoneSettingsController.load();
       expect(again.value, c.value);
       expect(again.value.previewMaxEdge, 640);
-      expect(again.value.themeMode, ThemeMode.dark);
     });
 
     test('units default from the locale', () async {
@@ -119,7 +116,6 @@ void main() {
         'unknown': 1,
         'haptics': false,
       }, units: LengthUnits.cm);
-      expect(s.themeMode, ThemeMode.system);
       expect(s.leftHanded, isFalse);
       expect(s.paperSize, PaperSize.a4);
       expect(s.haptics, isFalse);
@@ -203,7 +199,7 @@ void main() {
     }) async {
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: MainScreen(
             controller: c,
             settings: settings,
@@ -613,7 +609,6 @@ void main() {
       await pump(t, c, settings: settings);
       await t.tap(find.byKey(const ValueKey('settings')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Dark'));
       await t.tap(find.byKey(const ValueKey('setting-haptics')));
       await t.tap(find.byKey(const ValueKey('setting-keep-awake')));
       await scrollTo(t, find.text('Data saver'));
@@ -624,7 +619,6 @@ void main() {
       expect(settings.value.haptics, isFalse);
       expect(settings.value.keepScreenOn, isTrue);
       expect(settings.value.dataSaver, isTrue);
-      expect(settings.value.themeMode, ThemeMode.dark);
 
       final field = find.byKey(const ValueKey('phone-name-field'));
       await scrollTo(t, field);
@@ -860,17 +854,11 @@ void main() {
       await done(t, client);
     });
 
-    testWidgets('dark theme is applied app-wide and survives a restart', (
+    testWidgets('dark theme is applied app-wide, even on a light system', (
       t,
     ) async {
       var settings = await PhoneSettingsController.load();
-      settings.update(
-        (s) => s.copyWith(
-          themeMode: ThemeMode.dark,
-          guideSeen: true,
-          coachSeen: true,
-        ),
-      );
+      settings.update((s) => s.copyWith(guideSeen: true, coachSeen: true));
       var client = await pumpApp(t, settings);
       expect(
         t.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,

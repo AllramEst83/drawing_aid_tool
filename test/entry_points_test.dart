@@ -88,7 +88,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Scan QR code on the TV'), findsOneWidget);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.theme?.brightness, isNot(Brightness.dark));
+    expect(app.theme?.brightness, Brightness.dark);
   });
 
   group('phone main screen', () {

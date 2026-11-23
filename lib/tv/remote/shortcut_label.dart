@@ -29,7 +29,7 @@ class ShortcutLabelOverlay extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xCC000000),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: TvColors.border),
+                    border: Border.all(color: TvColors.hairline),
                   ),
                   child: Text(
                     l.text,

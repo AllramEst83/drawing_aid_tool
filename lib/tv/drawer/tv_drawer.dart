@@ -135,7 +135,7 @@ class TvDrawerState extends State<TvDrawer> {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: selected ? TvColors.surfaceHi : null,
+        color: selected ? TvColors.row : null,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -149,7 +149,7 @@ class TvDrawerState extends State<TvDrawer> {
               width: 14,
               height: 14,
               decoration: const BoxDecoration(
-                color: TvColors.amber,
+                color: TvColors.warn,
                 shape: BoxShape.circle,
               ),
             ),
@@ -260,7 +260,7 @@ class TvDrawerState extends State<TvDrawer> {
                         padding: const EdgeInsets.all(24),
                         decoration: const BoxDecoration(
                           border: Border(
-                            left: BorderSide(color: TvColors.border),
+                            left: BorderSide(color: TvColors.hairline),
                           ),
                         ),
                         child: _panelWidget(panel),

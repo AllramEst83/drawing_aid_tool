@@ -121,7 +121,7 @@ void main() {
     Future<void> pumpMain(WidgetTester t, PhoneAppController c) async {
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: MainScreen(controller: c, shareIntake: _NoShare()),
         ),
       );

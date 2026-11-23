@@ -161,8 +161,7 @@ class _PhoneAppState extends State<PhoneApp> {
     if (settings == null) {
       return MaterialApp(
         title: 'Drawing Aid',
-        theme: PhoneTheme.light(),
-        darkTheme: PhoneTheme.dark(),
+        theme: PhoneTheme.dark(),
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
@@ -172,9 +171,8 @@ class _PhoneAppState extends State<PhoneApp> {
         final v = settings.value;
         return MaterialApp(
           title: 'Drawing Aid',
-          theme: PhoneTheme.light(),
-          darkTheme: PhoneTheme.dark(),
-          themeMode: v.themeMode,
+          theme: PhoneTheme.dark(),
+          themeMode: ThemeMode.dark,
           locale: v.englishOnly ? const Locale('en') : null,
           home: !v.guideSeen
               ? FirstRunGuide(onDone: settings.markGuideSeen)

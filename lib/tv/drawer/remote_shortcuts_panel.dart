@@ -20,7 +20,7 @@ class RemoteShortcutsPanel extends StatelessWidget {
         const SizedBox(height: 4),
         const Text(
           'On the image, with the drawer closed.',
-          style: TextStyle(fontSize: 18, color: TvColors.mist),
+          style: TextStyle(fontSize: 18, color: TvColors.textMid),
         ),
         const SizedBox(height: 16),
         for (final r in kRemoteShortcuts)

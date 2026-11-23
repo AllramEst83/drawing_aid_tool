@@ -120,7 +120,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
             '${formatBytes(stats.bytes)} of ${formatBytes(widget.images.limits.maxBytes)}'
             ' · ${stats.count} of ${widget.images.limits.maxCount} images',
             key: const ValueKey('images-usage'),
-            style: const TextStyle(fontSize: 20, color: TvColors.mist),
+            style: const TextStyle(fontSize: 20, color: TvColors.textMid),
           ),
         const SizedBox(height: 12),
         Wrap(
@@ -212,8 +212,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
             widget.images.fileFor(item.id, 'thumb'),
             fit: BoxFit.cover,
             cacheWidth: 320,
-            errorBuilder: (_, _, _) =>
-                const ColoredBox(color: TvColors.surfaceHi),
+            errorBuilder: (_, _, _) => const ColoredBox(color: TvColors.row),
           ),
           Positioned(
             left: 0,
@@ -240,7 +239,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
               right: 6,
               child: const CircleAvatar(
                 radius: 16,
-                backgroundColor: TvColors.primary,
+                backgroundColor: TvColors.accent,
                 child: Icon(Icons.check, size: 22),
               ),
             ),

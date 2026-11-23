@@ -544,9 +544,9 @@ class _PictureTip extends StatelessWidget {
           key: const ValueKey('picture-tip'),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xE6181D33),
+            color: TvColors.veil,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: TvColors.border, width: 2),
+            border: Border.all(color: TvColors.hairline, width: 2),
           ),
           child: const Text(
             'Use Graphics, PC or Game picture mode for true values',
@@ -569,7 +569,7 @@ class _FailedCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: TvColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: TvColors.amber, width: 2),
+        border: Border.all(color: TvColors.warn, width: 2),
       ),
       child: const Text(
         "Can't show this image",
@@ -594,7 +594,7 @@ class _WelcomeCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: TvColors.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: TvColors.border, width: 2),
+          border: Border.all(color: TvColors.hairline, width: 2),
         ),
         child: const Column(
           mainAxisSize: MainAxisSize.min,
@@ -611,7 +611,7 @@ class _WelcomeCard extends StatelessWidget {
               'Then connect from the Drawing Aid app and send a picture to '
               'show it here.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 28, color: TvColors.mist),
+              style: TextStyle(fontSize: 28, color: TvColors.textMid),
             ),
           ],
         ),

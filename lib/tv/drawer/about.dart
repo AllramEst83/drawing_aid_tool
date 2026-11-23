@@ -90,7 +90,7 @@ class _AboutPanelState extends State<AboutPanel> {
                       children: [
                         TextSpan(
                           text: '$k: ',
-                          style: const TextStyle(color: TvColors.mist),
+                          style: const TextStyle(color: TvColors.textMid),
                         ),
                         TextSpan(text: v),
                       ],

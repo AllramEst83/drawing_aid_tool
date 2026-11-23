@@ -62,7 +62,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
         backgroundColor: TvColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: TvColors.border, width: 2),
+          side: const BorderSide(color: TvColors.hairline, width: 2),
         ),
         child: Container(
           key: const ValueKey('pairing-off'),
@@ -80,7 +80,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
               const Text(
                 'New phones cannot pair. Turn on "Allow new phones to pair" '
                 'in Settings to add a phone.',
-                style: TextStyle(fontSize: 20, color: TvColors.mist),
+                style: TextStyle(fontSize: 20, color: TvColors.textMid),
               ),
               const SizedBox(height: 20),
               TvFocusable(
@@ -93,7 +93,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: TvColors.primary,
+                    color: TvColors.accent,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
@@ -112,7 +112,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
       backgroundColor: TvColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: TvColors.border, width: 2),
+        side: const BorderSide(color: TvColors.hairline, width: 2),
       ),
       child: ValueListenableBuilder<ActivePairingCredentials?>(
         valueListenable: widget.server.pairingCredentials,
@@ -182,7 +182,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                       const Text(
                         'Scan this QR code with the Drawing Aid app, or pick '
                         'this TV in the app and enter the PIN:',
-                        style: TextStyle(fontSize: 18, color: TvColors.mist),
+                        style: TextStyle(fontSize: 18, color: TvColors.textMid),
                       ),
                       const SizedBox(height: 18),
                       Container(
@@ -191,7 +191,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: TvColors.surfaceHi,
+                          color: TvColors.row,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: TvColors.focusRing.withValues(alpha: 0.6),
@@ -206,7 +206,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                                 'PIN:',
                                 style: TextStyle(
                                   fontSize: 18,
-                                  color: TvColors.mist,
+                                  color: TvColors.textMid,
                                 ),
                               ),
                               const SizedBox(width: 14),
@@ -216,7 +216,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                                   fontSize: 34,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 4,
-                                  color: TvColors.amber,
+                                  color: TvColors.warn,
                                 ),
                               ),
                             ],
@@ -230,7 +230,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                             : 'Address: $host:$port  -  valid for ${remainingSec}s',
                         style: const TextStyle(
                           fontSize: 18,
-                          color: TvColors.sky,
+                          color: TvColors.accent,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -246,7 +246,7 @@ class _TvPairDialogState extends State<TvPairDialog> {
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: TvColors.primary,
+                                color: TvColors.accent,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Text(
@@ -271,9 +271,9 @@ class _TvPairDialogState extends State<TvPairDialog> {
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: TvColors.surfaceHi,
+                                color: TvColors.row,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: TvColors.border),
+                                border: Border.all(color: TvColors.hairline),
                               ),
                               child: const Text(
                                 'New code',

@@ -74,7 +74,7 @@ class _CheckUpdatesPanelState extends State<CheckUpdatesPanel> {
             builder: (context, source, _) => Text(
               'Update address: ${source ?? 'not set'}',
               key: const ValueKey('update-source'),
-              style: const TextStyle(fontSize: 22, color: TvColors.sky),
+              style: const TextStyle(fontSize: 22, color: TvColors.accent),
             ),
           ),
           const SizedBox(height: 16),
@@ -189,7 +189,7 @@ class _StateView extends StatelessWidget {
             Text(
               state.message ?? 'Something went wrong.',
               key: const ValueKey('update-error'),
-              style: big.copyWith(color: TvColors.amber),
+              style: big.copyWith(color: TvColors.warn),
             ),
             const SizedBox(height: 12),
             TvButton(

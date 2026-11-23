@@ -128,7 +128,7 @@ class _OverscanCalibrationState extends State<OverscanCalibration> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: on ? FontWeight.w800 : FontWeight.w400,
-                color: on ? TvColors.amber : Colors.white,
+                color: on ? TvColors.warn : Colors.white,
               ),
             );
             return Stack(
@@ -162,7 +162,7 @@ class _OverscanCalibrationState extends State<OverscanCalibration> {
                       const Text(
                         'Move the edges in until all four corner markers are '
                         'visible on the TV.',
-                        style: TextStyle(fontSize: 22, color: TvColors.mist),
+                        style: TextStyle(fontSize: 22, color: TvColors.textMid),
                       ),
                       const SizedBox(height: 16),
                       label('All edges', selected == CalibrationEdge.all),
@@ -186,7 +186,7 @@ class _OverscanCalibrationState extends State<OverscanCalibration> {
                       const Text(
                         'Left / Right: pick edge    Up / Down: change    '
                         'OK: save    Back: cancel',
-                        style: TextStyle(fontSize: 20, color: TvColors.mist),
+                        style: TextStyle(fontSize: 20, color: TvColors.textMid),
                       ),
                     ],
                   ),
@@ -209,7 +209,7 @@ class _MarkerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = TvColors.amber
+      ..color = TvColors.warn
       ..strokeWidth = 6
       ..style = PaintingStyle.stroke;
     final x = right ? size.width : 0.0;

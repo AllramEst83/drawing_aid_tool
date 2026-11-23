@@ -167,7 +167,7 @@ void main() {
       );
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: Scaffold(
             body: ListenableBuilder(
               listenable: c,
@@ -411,7 +411,7 @@ void main() {
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(

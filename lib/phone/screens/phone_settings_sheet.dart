@@ -210,29 +210,7 @@ class _PhoneSettingsSheetState extends State<PhoneSettingsSheet> {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: Gap.l),
               children: [
-                _section('Appearance'),
-                _labelled(
-                  'Theme',
-                  SegmentedButton<ThemeMode>(
-                    key: const ValueKey('setting-theme'),
-                    style: _segmentStyle,
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text('System'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text('Light'),
-                      ),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
-                    ],
-                    selected: {v.themeMode},
-                    onSelectionChanged: (s) =>
-                        _s.update((x) => x.copyWith(themeMode: s.first)),
-                  ),
-                ),
+                _section('Layout'),
                 SwitchListTile(
                   key: const ValueKey('setting-left-handed'),
                   contentPadding: EdgeInsets.zero,

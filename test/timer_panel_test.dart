@@ -132,7 +132,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         home: Scaffold(
           body: ListenableBuilder(
             listenable: c,
@@ -392,7 +392,7 @@ void main() {
   group('chips', () {
     Future<void> pumpChips(WidgetTester t) => t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         home: Scaffold(
           body: ListenableBuilder(
             listenable: Listenable.merge([c, c.timerTick]),
@@ -470,7 +470,7 @@ void main() {
   group('lock mode', () {
     Future<void> pumpLock(WidgetTester t, {bool online = true}) => t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         // No wrapper: the lock screen has to follow the controller itself.
         home: LockScreen(controller: c, online: online, onUnlock: () {}),
       ),

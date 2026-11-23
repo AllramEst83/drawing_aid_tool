@@ -31,10 +31,10 @@ class TvButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
       decoration: BoxDecoration(
         color: onTap == null
-            ? TvColors.surfaceHi
-            : (primary ? TvColors.primary : TvColors.surfaceHi),
+            ? TvColors.row
+            : (primary ? TvColors.accent : TvColors.row),
         borderRadius: BorderRadius.circular(12),
-        border: primary ? null : Border.all(color: TvColors.border),
+        border: primary ? null : Border.all(color: TvColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -48,7 +48,7 @@ class TvButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: onTap == null ? TvColors.mist : null,
+              color: onTap == null ? TvColors.textMid : null,
             ),
           ),
         ],
@@ -93,7 +93,7 @@ Future<bool> showTvConfirm(
       backgroundColor: TvColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: TvColors.border, width: 2),
+        side: const BorderSide(color: TvColors.hairline, width: 2),
       ),
       child: Container(
         width: 640,

@@ -235,10 +235,19 @@ void main() {
 
       // Owner row: cleanup, then the uploads are retried.
       await t.pumpWidget(screen(owner));
-      await t.tap(find.byKey(const ValueKey('tab-image')));
       await t.pumpAndSettle();
+      if (find
+          .byKey(const ValueKey('upload-remove-oldest'))
+          .evaluate()
+          .isEmpty) {
+        await t.tap(find.byKey(const ValueKey('tab-image')));
+        await t.pumpAndSettle();
+      }
       await t.runAsync(() async {
-        await t.tap(find.byKey(const ValueKey('upload-remove-oldest')).first);
+        final remove = find.byKey(const ValueKey('upload-remove-oldest')).first;
+        await t.ensureVisible(remove);
+        await t.pump();
+        await t.tap(remove);
         await Future<void>.delayed(const Duration(milliseconds: 400));
         await owner.uploader.whenIdle();
       });
