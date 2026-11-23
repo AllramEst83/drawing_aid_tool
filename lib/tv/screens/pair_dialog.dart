@@ -161,11 +161,11 @@ class _TvPairDialogState extends State<TvPairDialog> {
                             backgroundColor: Colors.white,
                             eyeStyle: const QrEyeStyle(
                               eyeShape: QrEyeShape.square,
-                              color: Color(0xFF0E1120),
+                              color: TvColors.black,
                             ),
                             dataModuleStyle: const QrDataModuleStyle(
                               dataModuleShape: QrDataModuleShape.square,
-                              color: Color(0xFF0E1120),
+                              color: TvColors.black,
                             ),
                           ),
                   ),

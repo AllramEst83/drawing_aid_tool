@@ -31,9 +31,7 @@ class ValueStrip extends StatelessWidget {
               decoration: BoxDecoration(
                 // The middle of the step: L* 5, 15 ... 95.
                 color: _grey((i - 1) * 10 + 5),
-                border: i == step
-                    ? Border.all(color: const Color(0xFFFFC107), width: 3)
-                    : null,
+                border: i == step ? Border.all(color: kFocus, width: 4) : null,
               ),
               child: Text(
                 '$i',

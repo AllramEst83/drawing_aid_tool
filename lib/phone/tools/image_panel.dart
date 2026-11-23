@@ -53,6 +53,21 @@ class ImagePanel extends StatelessWidget {
     }
   }
 
+  /// Three equal actions; they stack one per line at large text sizes.
+  Widget _equalActions(BuildContext context, List<Widget> actions) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+          final per = big ? 1 : actions.length;
+          final w = (box.maxWidth - Gap.s * (per - 1)) / per;
+          return Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.s,
+            children: [for (final a in actions) SizedBox(width: w, child: a)],
+          );
+        },
+      );
+
   @override
   Widget build(BuildContext context) {
     final enabled = tools.online;
@@ -61,42 +76,32 @@ class ImagePanel extends StatelessWidget {
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('open-library'),
-                  onPressed: enabled
-                      ? () => showLibrarySheet(
-                          context,
-                          _c,
-                          onAdd: () => _pickGallery(context),
-                        )
-                      : null,
-                  icon: const Icon(Icons.collections),
-                  label: const Text('Library'),
-                ),
-              ),
-              const SizedBox(width: Gap.s),
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('add-gallery'),
-                  onPressed: enabled ? () => _pickGallery(context) : null,
-                  icon: const Icon(Icons.photo_library),
-                  label: const Text('Add images'),
-                ),
-              ),
-              const SizedBox(width: Gap.s),
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('add-camera'),
-                  onPressed: enabled ? () => _pickCamera(context) : null,
-                  icon: const Icon(Icons.photo_camera),
-                  label: const Text('Camera'),
-                ),
-              ),
-            ],
-          ),
+          _equalActions(context, [
+            FilledButton.tonalIcon(
+              key: const ValueKey('open-library'),
+              onPressed: enabled
+                  ? () => showLibrarySheet(
+                      context,
+                      _c,
+                      onAdd: () => _pickGallery(context),
+                    )
+                  : null,
+              icon: const Icon(Icons.collections),
+              label: const Text('Library'),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('add-gallery'),
+              onPressed: enabled ? () => _pickGallery(context) : null,
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Add images'),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('add-camera'),
+              onPressed: enabled ? () => _pickCamera(context) : null,
+              icon: const Icon(Icons.photo_camera),
+              label: const Text('Camera'),
+            ),
+          ]),
           LayersSection(controller: _c, online: enabled),
           if (_c.isOwner)
             ListTile(

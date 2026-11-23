@@ -204,18 +204,25 @@ class _ConnectScreenState extends State<ConnectScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Gap.s),
-            child: FilledButton.tonalIcon(
-              key: const ValueKey('search-again'),
-              onPressed: _scanning ? null : _startScan,
-              icon: _scanning
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.refresh),
-              label: const Text('Search again'),
-            ),
+            child: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                ? IconButton.filledTonal(
+                    key: const ValueKey('search-again'),
+                    tooltip: 'Search again',
+                    onPressed: _scanning ? null : _startScan,
+                    icon: const Icon(Icons.refresh),
+                  )
+                : FilledButton.tonalIcon(
+                    key: const ValueKey('search-again'),
+                    onPressed: _scanning ? null : _startScan,
+                    icon: _scanning
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh),
+                    label: const Text('Search again'),
+                  ),
           ),
         ],
       ),
@@ -273,8 +280,12 @@ class _ConnectScreenState extends State<ConnectScreen> {
           const SizedBox(height: Gap.l),
           Row(
             children: [
-              Text('TVS ON THIS NETWORK', style: DarkroomText.overline),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  'TVS ON THIS NETWORK',
+                  style: DarkroomText.overline,
+                ),
+              ),
               if (_scanning) Text('Searching...', style: DarkroomText.caption),
             ],
           ),

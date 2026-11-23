@@ -209,7 +209,7 @@ class _LayerRow extends StatelessWidget {
                     return Opacity(
                       opacity: layer.visible ? 1 : 0.4,
                       child: bytes == null
-                          ? const ColoredBox(color: Color(0xFF303030))
+                          ? const ColoredBox(color: Neutral.i200)
                           : Image.memory(bytes, fit: BoxFit.cover),
                     );
                   },

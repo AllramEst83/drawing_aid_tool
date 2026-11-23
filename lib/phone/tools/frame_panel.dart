@@ -137,7 +137,10 @@ class FramePanel extends StatelessWidget {
           ),
         ]),
         head('Zoom'),
-        Row(
+        Wrap(
+          spacing: Gap.m,
+          runSpacing: Gap.s,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ValueListenableBuilder<ViewState>(
               valueListenable: c.view,
@@ -147,13 +150,7 @@ class FramePanel extends StatelessWidget {
                 style: DarkroomText.numeric,
               ),
             ),
-            const SizedBox(width: Gap.m),
-            Expanded(
-              child: Text(
-                'Pinch on the preview to change',
-                style: DarkroomText.caption,
-              ),
-            ),
+            Text('Pinch on the preview to change', style: DarkroomText.caption),
             button('frame-reset', Icons.restart_alt, 'Reset view', c.resetView),
           ],
         ),

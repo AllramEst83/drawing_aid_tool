@@ -309,7 +309,8 @@ class _MainScreenState extends State<MainScreen> {
     bool picking,
   ) => LayoutBuilder(
     builder: (context, box) {
-      final roomy = box.maxHeight >= 520;
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final roomy = box.maxHeight >= 520 * scale && scale <= 1.3;
       return Column(
         children: [
           Flexible(
@@ -353,24 +354,33 @@ class _MainScreenState extends State<MainScreen> {
               ),
             )
           else ...[
-            DimLayer(
-              percent: s.interfaceDimming,
-              child: Column(
-                children: [
-                  ListenableBuilder(
-                    listenable: Listenable.merge([_c, _c.view, _c.timerTick]),
-                    builder: (context, _) => ActiveToolChips(
-                      chips: _registry.chips(_c),
-                      enabled: online,
-                    ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: box.maxHeight * 0.55),
+              child: SingleChildScrollView(
+                child: DimLayer(
+                  percent: s.interfaceDimming,
+                  child: Column(
+                    children: [
+                      ListenableBuilder(
+                        listenable: Listenable.merge([
+                          _c,
+                          _c.view,
+                          _c.timerTick,
+                        ]),
+                        builder: (context, _) => ActiveToolChips(
+                          chips: _registry.chips(_c),
+                          enabled: online,
+                        ),
+                      ),
+                      _QuickActions(
+                        controller: _c,
+                        online: online,
+                        leftHanded: s.leftHanded,
+                      ),
+                      if (roomy) RecentStrip(controller: _c, online: online),
+                    ],
                   ),
-                  _QuickActions(
-                    controller: _c,
-                    online: online,
-                    leftHanded: s.leftHanded,
-                  ),
-                  if (roomy) RecentStrip(controller: _c, online: online),
-                ],
+                ),
               ),
             ),
             const Spacer(),
@@ -471,7 +481,10 @@ class _TopBar extends StatelessWidget {
       ),
     ];
     final row = leftHanded ? [...items.reversed, status] : [status, ...items];
-    return SizedBox(height: 64, child: Row(children: row));
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Row(children: row),
+    );
   }
 }
 
@@ -549,10 +562,24 @@ class _QuickActions extends StatelessWidget {
             horizontal: Gap.m,
             vertical: Gap.xs,
           ),
-          child: Row(
-            children: leftHanded
-                ? [...view, const Spacer(), ...history.reversed]
-                : [...history, const Spacer(), ...view],
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: leftHanded
+                  ? [
+                      Row(mainAxisSize: MainAxisSize.min, children: view),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: history.reversed.toList(),
+                      ),
+                    ]
+                  : [
+                      Row(mainAxisSize: MainAxisSize.min, children: history),
+                      Row(mainAxisSize: MainAxisSize.min, children: view),
+                    ],
+            ),
           ),
         );
       },
@@ -606,6 +633,16 @@ class _PanelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // A short sheet (big text, a state banner) lets the footer scroll.
+        final pinFooter = box.maxHeight >= 360;
+        return _body(context, pinFooter);
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, bool pinFooter) {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -670,10 +707,12 @@ class _PanelSheet extends StatelessWidget {
                     )
                   else
                     panel.builder(context, tools),
+                  if (panel?.footer != null && !pinFooter)
+                    panel!.footer!(context, tools),
                 ],
               ),
             ),
-            if (panel?.footer != null)
+            if (panel?.footer != null && pinFooter)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Gap.l, Gap.xs, Gap.l, Gap.m),
                 child: panel!.footer!(context, tools),
@@ -766,13 +805,16 @@ class _PreviewUnavailable extends StatelessWidget {
       key: const ValueKey('preview-unavailable'),
       onTap: onRetry,
       child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Preview unavailable', style: DarkroomText.heading),
-            const SizedBox(height: Gap.xs),
-            Text('Tap to retry', style: DarkroomText.caption),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Preview unavailable', style: DarkroomText.heading),
+              const SizedBox(height: Gap.xs),
+              Text('Tap to retry', style: DarkroomText.caption),
+            ],
+          ),
         ),
       ),
     ),

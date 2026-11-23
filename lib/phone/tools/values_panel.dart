@@ -493,10 +493,13 @@ class _CompareButtonState extends State<CompareButton> {
                 color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
               ),
               const SizedBox(width: Gap.s),
-              Text(
-                _down ? 'Showing the original' : 'Hold to compare',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
+              Flexible(
+                child: Text(
+                  _down ? 'Showing the original' : 'Hold to compare',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
+                  ),
                 ),
               ),
             ],

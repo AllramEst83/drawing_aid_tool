@@ -70,6 +70,7 @@ class _GuidesPanelState extends State<GuidesPanel> {
       child: Padding(
         padding: const EdgeInsets.all(Gap.s),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(tile.icon, color: on ? null : Neutral.i500),
@@ -98,14 +99,26 @@ class _GuidesPanelState extends State<GuidesPanel> {
     ),
   );
 
-  Widget tiles(List<GuideTile> list, bool on) => GridView.count(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    crossAxisCount: 2,
-    mainAxisSpacing: Gap.s,
-    crossAxisSpacing: Gap.s,
-    childAspectRatio: 1.35,
-    children: [for (final t in list) addTile(t, on)],
+  /// Two columns of tiles; each grows with the text size instead of
+  /// clipping its explanation.
+  Widget tiles(List<GuideTile> list, bool on) => LayoutBuilder(
+    builder: (context, box) {
+      final w = (box.maxWidth - Gap.s) / 2;
+      return Wrap(
+        spacing: Gap.s,
+        runSpacing: Gap.s,
+        children: [
+          for (final t in list)
+            SizedBox(
+              width: w,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 84),
+                child: addTile(t, on),
+              ),
+            ),
+        ],
+      );
+    },
   );
 
   @override
