@@ -178,7 +178,7 @@ void main() {
       find.text('Close Drawing Aid? Connected phones will go offline.'),
       findsOneWidget,
     );
-    await t.tap(find.text('Cancel'));
+    await t.tap(find.text('Stay'));
     await t.pumpAndSettle();
     expect(exits, 0);
     expect(advertiser.stopped, isFalse);

@@ -200,7 +200,7 @@ void main() {
       findsOneWidget,
     );
     // Cancel has the focus: OK on it changes nothing.
-    await t.tap(find.text('Cancel'));
+    await t.tap(find.text('Keep them'));
     await t.pumpAndSettle();
     expect(await t.runAsync(db.imageCount), 3);
 

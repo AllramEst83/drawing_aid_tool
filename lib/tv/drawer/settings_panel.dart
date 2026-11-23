@@ -363,7 +363,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             key: const ValueKey('storage-usage-bar'),
             value: used.clamp(0.0, 1.0),
             minHeight: 10,
-            color: over ? Colors.redAccent : TvColors.accent,
+            color: over ? TvColors.danger : TvColors.accent,
             backgroundColor: TvColors.row,
           ),
         ],

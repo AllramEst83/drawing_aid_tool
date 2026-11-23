@@ -86,6 +86,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
           '${n == 1 ? 'Delete this image?' : 'Delete $n images?'} '
           'Frees ${formatBytes(bytes)}.$warn',
       confirmLabel: 'Delete',
+      cancelLabel: 'Keep them',
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -219,7 +220,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
             right: 0,
             bottom: 0,
             child: Container(
-              color: const Color(0xCC000000),
+              color: TvColors.veil,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 '${item.w}×${item.h} · ${formatBytes(item.bytes)}'
@@ -228,7 +229,7 @@ class _ImagesPanelState extends State<ImagesPanel> {
                 key: ValueKey('img-info-${item.id}'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15),
+                style: TvText.caption.copyWith(color: Colors.white),
               ),
             ),
           ),

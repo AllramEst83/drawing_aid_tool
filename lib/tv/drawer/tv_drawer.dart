@@ -89,6 +89,7 @@ class TvDrawerState extends State<TvDrawer> {
       context,
       message: 'Close Drawing Aid? Connected phones will go offline.',
       confirmLabel: 'Exit',
+      cancelLabel: 'Stay',
     );
     if (ok) await widget.onExit();
   }
@@ -126,6 +127,7 @@ class TvDrawerState extends State<TvDrawer> {
     bool autofocus = false,
     bool badge = false,
     bool selected = false,
+    bool danger = false,
     FocusNode? focusNode,
   }) => TvFocusable(
     autofocus: autofocus,
@@ -133,16 +135,33 @@ class TvDrawerState extends State<TvDrawer> {
     onTap: onTap,
     focusedColor: TvColors.focusFill,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      height: 72,
+      padding: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
-        color: selected ? TvColors.row : null,
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? TvColors.rowActive : null,
+        borderRadius: BorderRadius.circular(TvGap.rowRadius),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 28),
+          Container(
+            width: 6,
+            height: 40,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: selected ? TvColors.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          Icon(icon, size: 32, color: danger ? TvColors.danger : null),
           const SizedBox(width: 14),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 22))),
+          Expanded(
+            child: Text(
+              label,
+              style: TvText.item.copyWith(
+                color: danger ? TvColors.danger : TvColors.text,
+              ),
+            ),
+          ),
           if (badge)
             Container(
               key: const ValueKey('update-badge'),
@@ -167,13 +186,13 @@ class TvDrawerState extends State<TvDrawer> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0xB3000000)),
+            child: const ColoredBox(color: TvColors.scrim),
           ),
         ),
         Align(
           alignment: Alignment.centerLeft,
           child: Material(
-            color: TvColors.surface,
+            color: TvColors.drawer,
             child: SizedBox(
               height: double.infinity,
               child: FocusTraversalGroup(
@@ -245,6 +264,7 @@ class TvDrawerState extends State<TvDrawer> {
                                   'Exit app',
                                   Icons.power_settings_new,
                                   _exit,
+                                  danger: true,
                                 ),
                               ],
                             ),
@@ -255,7 +275,12 @@ class TvDrawerState extends State<TvDrawer> {
                     if (panel != null)
                       Container(
                         key: ValueKey('panel-${panel.name}'),
-                        width: 600,
+                        width: panel == _Panel.images
+                            ? (MediaQuery.sizeOf(context).width - 320).clamp(
+                                600.0,
+                                1100.0,
+                              )
+                            : 600,
                         height: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: const BoxDecoration(
