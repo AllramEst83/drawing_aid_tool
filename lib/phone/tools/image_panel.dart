@@ -61,33 +61,39 @@ class ImagePanel extends StatelessWidget {
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
+          Row(
             children: [
-              FilledButton.icon(
-                key: const ValueKey('open-library'),
-                onPressed: enabled
-                    ? () => showLibrarySheet(
-                        context,
-                        _c,
-                        onAdd: () => _pickGallery(context),
-                      )
-                    : null,
-                icon: const Icon(Icons.collections),
-                label: const Text('Library'),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: const ValueKey('open-library'),
+                  onPressed: enabled
+                      ? () => showLibrarySheet(
+                          context,
+                          _c,
+                          onAdd: () => _pickGallery(context),
+                        )
+                      : null,
+                  icon: const Icon(Icons.collections),
+                  label: const Text('Library'),
+                ),
               ),
-              OutlinedButton.icon(
-                key: const ValueKey('add-gallery'),
-                onPressed: enabled ? () => _pickGallery(context) : null,
-                icon: const Icon(Icons.photo_library),
-                label: const Text('Add images'),
+              const SizedBox(width: Gap.s),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: const ValueKey('add-gallery'),
+                  onPressed: enabled ? () => _pickGallery(context) : null,
+                  icon: const Icon(Icons.photo_library),
+                  label: const Text('Add images'),
+                ),
               ),
-              OutlinedButton.icon(
-                key: const ValueKey('add-camera'),
-                onPressed: enabled ? () => _pickCamera(context) : null,
-                icon: const Icon(Icons.photo_camera),
-                label: const Text('Camera'),
+              const SizedBox(width: Gap.s),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: const ValueKey('add-camera'),
+                  onPressed: enabled ? () => _pickCamera(context) : null,
+                  icon: const Icon(Icons.photo_camera),
+                  label: const Text('Camera'),
+                ),
               ),
             ],
           ),
@@ -172,8 +178,12 @@ class _UploadRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(item.name, overflow: TextOverflow.ellipsis),
         subtitle: item.status == UploadStatus.failed
-            ? Text(item.error ?? ImageUploader.failedMessage)
+            ? Text(
+                item.error ?? ImageUploader.failedMessage,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              )
             : LinearProgressIndicator(
+                minHeight: 3,
                 value: item.status == UploadStatus.uploading
                     ? item.progress
                     : (item.status == UploadStatus.done ? 1 : null),
