@@ -321,8 +321,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Guides test'), findsOneWidget);
       expect(find.text('guide body'), findsOneWidget);
-      // Half-height sheet.
-      final sheet = t.getSize(find.byType(BottomSheet));
+      // Docked sheet at half height, with no scrim over the preview.
+      final sheet = t.getSize(find.byKey(const ValueKey('docked-sheet')));
       expect(
         sheet.height,
         closeTo(t.view.physicalSize.height / t.view.devicePixelRatio * 0.5, 60),
@@ -826,7 +826,7 @@ void main() {
       expect(find.byKey(const ValueKey('coach-mark')), findsOneWidget);
       final g = await t.startGesture(
         t.getTopLeft(find.byKey(const ValueKey('scene-preview'))) +
-            const Offset(20, 60),
+            const Offset(20, 120),
       );
       await g.up();
       await t.pump();

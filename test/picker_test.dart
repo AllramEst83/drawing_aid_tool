@@ -561,7 +561,8 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(c.picker.mode, isFalse);
-      expect(requests, isEmpty);
+      // Picking is local; only the Recent strip may ask the TV for its list.
+      expect(requests.where((r) => r['t'] != 'library.list'), isEmpty);
     });
   });
 

@@ -132,7 +132,8 @@ List<ActiveToolChip> guideChips(PhoneAppController c) => [
     ),
 ];
 
-/// The row of chips; each has a 48 dp tap area and a semantic label.
+/// The strip of chips under the picture, never on it. Each has a 48 dp tap
+/// area and a semantic label; the strip scrolls sideways when it overflows.
 class ActiveToolChips extends StatelessWidget {
   const ActiveToolChips({super.key, required this.chips, this.enabled = true});
 
@@ -142,18 +143,24 @@ class ActiveToolChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (chips.isEmpty) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: Gap.s,
-      children: [
-        for (final chip in chips)
-          Semantics(
+    return SizedBox(
+      height: kTapTarget,
+      child: ListView.separated(
+        key: const ValueKey('tool-strip'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Gap.m),
+        itemCount: chips.length,
+        separatorBuilder: (_, _) => const SizedBox(width: Gap.s),
+        itemBuilder: (context, i) {
+          final chip = chips[i];
+          return Semantics(
             button: true,
             enabled: enabled,
             label: 'Switch off ${chip.label}',
             excludeSemantics: true,
             child: InkWell(
               key: ValueKey('chip-${chip.id}'),
+              borderRadius: BorderRadius.circular(Radii.pill),
               onTap: enabled
                   ? () async {
                       final ask = chip.confirm;
@@ -166,27 +173,31 @@ class ActiveToolChips extends StatelessWidget {
                 child: Center(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: scheme.surface.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(16),
+                      color: Neutral.i200,
+                      border: Border.all(color: Neutral.i300),
+                      borderRadius: BorderRadius.circular(Radii.pill),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12, right: 6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(chip.label),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.close, size: 18),
-                          const SizedBox(width: 6),
-                        ],
+                    child: SizedBox(
+                      height: 32,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12, right: 8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(chip.label, style: DarkroomText.label),
+                            const SizedBox(width: Gap.xs),
+                            const Icon(Icons.close, size: 16),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
+          );
+        },
+      ),
     );
   }
 }
