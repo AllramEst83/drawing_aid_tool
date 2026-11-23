@@ -481,21 +481,24 @@ class _StatusStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned(
-    top: 16,
+    bottom: TvGap.l,
     left: 0,
     right: 0,
     child: IgnorePointer(
       child: Center(
         child: Container(
           key: const ValueKey('status-strip'),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: TvGap.m,
+            vertical: TvGap.xs,
+          ),
           decoration: BoxDecoration(
-            color: const Color(0xCC000000),
-            borderRadius: BorderRadius.circular(20),
+            color: TvColors.veil,
+            borderRadius: BorderRadius.circular(TvGap.m),
           ),
           child: Text(
             '$name  -  $phones ${phones == 1 ? 'phone' : 'phones'}',
-            style: const TextStyle(fontSize: 22, color: Colors.white),
+            style: TvText.body.copyWith(color: Colors.white),
           ),
         ),
       ),
@@ -515,15 +518,11 @@ class _IpLine extends StatelessWidget {
     child: IgnorePointer(
       child: Container(
         key: const ValueKey('ip-port'),
-        padding: const EdgeInsets.all(10),
-        color: const Color(0xCC000000),
+        padding: const EdgeInsets.all(TvGap.xs + 2),
+        color: TvColors.veil,
         child: Text(
           address ?? 'Not connected to Wi-Fi',
-          style: const TextStyle(
-            fontSize: 22,
-            fontFamily: 'monospace',
-            color: Colors.white,
-          ),
+          style: TvText.value.copyWith(color: Colors.white),
         ),
       ),
     ),
@@ -542,15 +541,17 @@ class _PictureTip extends StatelessWidget {
       child: Center(
         child: Container(
           key: const ValueKey('picture-tip'),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: TvGap.m,
+            vertical: TvGap.s,
+          ),
           decoration: BoxDecoration(
             color: TvColors.veil,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: TvColors.hairline, width: 2),
+            borderRadius: BorderRadius.circular(TvGap.m),
           ),
-          child: const Text(
+          child: Text(
             'Use Graphics, PC or Game picture mode for true values',
-            style: TextStyle(fontSize: 24, color: Colors.white),
+            style: TvText.body.copyWith(color: Colors.white),
           ),
         ),
       ),
@@ -571,9 +572,16 @@ class _FailedCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: TvColors.warn, width: 2),
       ),
-      child: const Text(
-        "Can't show this image",
-        style: TextStyle(fontSize: 36, fontWeight: FontWeight.w700),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text("Can't show this image", style: TvText.title),
+          const SizedBox(height: TvGap.xs),
+          Text(
+            'Pick another picture on the phone.',
+            style: TvText.body.copyWith(color: TvColors.textMid),
+          ),
+        ],
       ),
     ),
   );
@@ -596,22 +604,19 @@ class _WelcomeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: TvColors.hairline, width: 2),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.qr_code_2, size: 96, color: TvColors.focusRing),
-            SizedBox(height: 24),
-            Text(
-              'Drawing Aid',
-              style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800),
-            ),
-            SizedBox(height: 16),
+            const Icon(Icons.qr_code_2, size: 96, color: TvColors.accent),
+            const SizedBox(height: TvGap.m),
+            Text('Drawing Aid', style: TvText.banner),
+            const SizedBox(height: TvGap.s),
             Text(
               'Press Back or Menu on the remote and choose "Pair a phone". '
               'Then connect from the Drawing Aid app and send a picture to '
               'show it here.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 28, color: TvColors.textMid),
+              style: TvText.body.copyWith(color: TvColors.textMid),
             ),
           ],
         ),
@@ -658,18 +663,14 @@ class _ProfileOverlayState extends State<_ProfileOverlay> {
     top: 24,
     child: IgnorePointer(
       child: Container(
-        padding: const EdgeInsets.all(12),
-        color: const Color(0xCC000000),
+        padding: const EdgeInsets.all(TvGap.s),
+        color: TvColors.veil,
         child: ListenableBuilder(
           listenable: Listenable.merge([_frameMs, widget.module.liveGapMs]),
           builder: (context, _) => Text(
             'frame ${_frameMs.value.toStringAsFixed(1)} ms\n'
             'live gap ${widget.module.liveGapMs.value.toStringAsFixed(1)} ms',
-            style: const TextStyle(
-              fontSize: 22,
-              fontFamily: 'monospace',
-              color: Colors.white,
-            ),
+            style: TvText.value.copyWith(color: Colors.white),
           ),
         ),
       ),

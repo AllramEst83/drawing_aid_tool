@@ -27,14 +27,13 @@ class ShortcutLabelOverlay extends StatelessWidget {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xCC000000),
+                    color: TvColors.veil,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: TvColors.hairline),
                   ),
                   child: Text(
                     l.text,
-                    style: const TextStyle(
-                      fontSize: 28,
+                    style: TvText.dialog.copyWith(
                       color: Colors.white,
                       decoration: TextDecoration.none,
                     ),
