@@ -445,6 +445,16 @@ void main() {
       await t.pump();
       expect(find.byKey(const ValueKey('scene-preview')), findsNothing);
       await t.longPress(find.byKey(const ValueKey('lock-unlock')));
+      await t.drag(
+        find.byKey(const ValueKey('lock-unlock')),
+        const Offset(60, 0),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('scene-preview')), findsNothing);
+      await t.drag(
+        find.byKey(const ValueKey('lock-unlock')),
+        const Offset(900, 0),
+      );
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('scene-preview')), findsOneWidget);
     });

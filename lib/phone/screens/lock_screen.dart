@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../phone_controller.dart';
 import '../theme/phone_theme.dart';
+import 'slide_to_unlock.dart';
 
 /// Lock mode for a phone lying on the desk: no preview, no gestures, large
-/// buttons. Unlocking needs a long press so a stray touch cannot leave it.
+/// buttons. Unlocking needs a full slide so a stray touch cannot leave it.
 class LockScreen extends StatelessWidget {
   const LockScreen({
     super.key,
@@ -41,7 +42,7 @@ class LockScreen extends StatelessWidget {
       key: ValueKey(key),
       onPressed: onPressed,
       icon: Icon(icon, size: 32),
-      label: Text(label, style: const TextStyle(fontSize: 20)),
+      label: Text(label, style: DarkroomText.heading),
     ),
   );
 
@@ -49,6 +50,7 @@ class LockScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
+      backgroundColor: Neutral.i000,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Gap.l),
@@ -147,32 +149,7 @@ class LockScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Gap.m),
-              SizedBox(
-                height: 72,
-                child: Semantics(
-                  button: true,
-                  label: 'Unlock. Press and hold.',
-                  excludeSemantics: true,
-                  child: FilledButton.icon(
-                    key: const ValueKey('lock-unlock'),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Press and hold to unlock'),
-                          ),
-                        );
-                    },
-                    onLongPress: onUnlock,
-                    icon: const Icon(Icons.lock_open),
-                    label: const Text(
-                      'Hold to unlock',
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                ),
-              ),
+              SlideToUnlock(onUnlock: onUnlock),
             ],
           ),
         ),

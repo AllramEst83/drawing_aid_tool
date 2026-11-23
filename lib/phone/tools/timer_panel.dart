@@ -245,7 +245,7 @@ class _TimerPanelState extends State<TimerPanel> {
   }
 
   Widget _readout(BuildContext context, {required String keyName}) {
-    final big = Theme.of(context).textTheme.displayMedium;
+    final big = DarkroomText.timer;
     return ValueListenableBuilder<int>(
       valueListenable: _c.timerTick,
       builder: (context, _, _) {
@@ -255,9 +255,7 @@ class _TimerPanelState extends State<TimerPanel> {
           formatClock(ms, countdown: t.isGesture),
           key: ValueKey(keyName),
           textAlign: TextAlign.center,
-          style: big?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: big,
         );
       },
     );
@@ -303,7 +301,7 @@ class _TimerPanelState extends State<TimerPanel> {
         runSpacing: Gap.s,
         children: [
           if (!done)
-            FilledButton.icon(
+            FilledButton.tonalIcon(
               key: const ValueKey('timer-toggle-pause'),
               onPressed: _online && !_busy
                   ? () => _guard(_c.togglePauseTimer)
@@ -321,6 +319,10 @@ class _TimerPanelState extends State<TimerPanel> {
           if (t.isStopwatch)
             OutlinedButton.icon(
               key: const ValueKey('timer-reset'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+                side: BorderSide(color: Theme.of(context).colorScheme.error),
+              ),
               onPressed: _online && !_busy ? () => _guard(_c.stopTimer) : null,
               icon: const Icon(Icons.restart_alt),
               label: const Text('Reset'),
@@ -328,6 +330,10 @@ class _TimerPanelState extends State<TimerPanel> {
           else
             OutlinedButton.icon(
               key: const ValueKey('timer-stop'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+                side: BorderSide(color: Theme.of(context).colorScheme.error),
+              ),
               onPressed: _online && !_busy ? _stop : null,
               icon: const Icon(Icons.stop),
               label: const Text('Stop'),
@@ -363,11 +369,7 @@ class _TimerPanelState extends State<TimerPanel> {
   Widget _stopwatchIdle(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        '0:00',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.displayMedium,
-      ),
+      Text('0:00', textAlign: TextAlign.center, style: DarkroomText.timer),
       const SizedBox(height: Gap.m),
       FilledButton.icon(
         key: const ValueKey('timer-start-stopwatch'),
@@ -517,6 +519,28 @@ class _TimerPanelState extends State<TimerPanel> {
               style: theme.textTheme.bodySmall,
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: Gap.s),
+          child: Row(
+            children: [
+              Icon(
+                Icons.self_improvement,
+                size: 18,
+                color: DarkroomColors.dark.rest,
+              ),
+              const SizedBox(width: Gap.xs),
+              Expanded(
+                child: Text(
+                  'Rest reminders use lavender on the TV and the phone.',
+                  key: const ValueKey('timer-rest-note'),
+                  style: DarkroomText.caption.copyWith(
+                    color: DarkroomColors.dark.rest,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
