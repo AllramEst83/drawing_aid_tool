@@ -649,6 +649,11 @@ class _PanelSheet extends StatelessWidget {
                 ],
               ),
             ),
+            if (panel?.footer != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.l, Gap.xs, Gap.l, Gap.m),
+                child: panel!.footer!(context, tools),
+              ),
           ],
         );
       },

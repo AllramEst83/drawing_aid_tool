@@ -50,11 +50,16 @@ class ToolPanel {
     required this.title,
     required this.builder,
     this.onReset,
+    this.footer,
   });
 
   final ToolTab tab;
   final String title;
   final ToolPanelBuilder builder;
+
+  /// Pinned under the scrolling body, always in reach (Values: Hold to
+  /// compare).
+  final ToolPanelBuilder? footer;
 
   /// Runs when the user taps the panel's "Reset" action.
   final FutureOr<void> Function(ToolPanelContext tools)? onReset;
