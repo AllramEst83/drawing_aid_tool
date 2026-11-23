@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — TV components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .card { background: #1A1A1A; border: 1px solid #2B2B2B; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+  .dk .lab { font-size: 12px; font-weight: 600; color: #F2F2F2; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .dk .lab span { font-weight: 400; color: #8F8F8F; }
+  .dk .sp { font-size: 12px; line-height: 1.45; color: #8F8F8F; margin-top: 8px; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .tv { position: relative; width: 960px; height: 540px; border-radius: 10px; overflow: hidden; background: #000000; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.5); }
+  .dk .ti { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(0.5); transform-origin: 0 0; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; }
+  .dk .t-btn { height: 64px; padding: 0 32px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; font-weight: 600; background: #2B2B2B; color: #F2F2F2; white-space: nowrap; }
+  .dk .t-pri { background: #8FB4CC; color: #0C1A22; }
+  .dk .t-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .t-dis { background: #232323; color: #5C5C5C; }
+  .dk .t-foc { outline: 4px solid #8FB4CC; outline-offset: 3px; }
+  .dk .t-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px; padding: 0 24px; border-radius: 12px; background: #232323; font-size: 22px; line-height: 30px; }
+  .dk .t-row.f { background: rgba(143,180,204,0.14); outline: 4px solid #8FB4CC; outline-offset: -4px; }
+  .dk .t-item { display: flex; align-items: center; gap: 20px; height: 72px; padding: 0 24px; border-radius: 12px; font-size: 26px; font-weight: 500; color: #C8C8C8; position: relative; }
+  .dk .t-item.f { background: rgba(143,180,204,0.14); outline: 4px solid #8FB4CC; outline-offset: -4px; color: #F2F2F2; }
+  .dk .t-item.a { background: #232323; color: #F2F2F2; }
+  .dk .t-item.a::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 6px; border-radius: 3px; background: #8FB4CC; }
+  .dk .stage { position: relative; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .dk .veil { background: rgba(0,0,0,0.80); color: #FFFFFF; }
+  .dk .key { width: 104px; height: 80px; border-radius: 12px; background: #2B2B2B; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 500; }
+  .dk .key.f { background: rgba(143,180,204,0.14); outline: 4px solid #8FB4CC; outline-offset: -4px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:2080px; height:3700px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:32px">
+
+  <div>
+    <div class="ov">Components · TV</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">TV components</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:980px; margin-top:8px">Drawn 1:1 at 1080p logical pixels, except the two dialogs at the bottom, which are shown half size in context. Every interactive element is focusable and shows the same focus language: a 4 px accent ring plus a 14% accent fill. OK activates.</div>
+  </div>
+
+  <!-- ROW 1 -->
+  <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:24px; align-items:start">
+
+    <div class="card">
+      <div class="ov">Focus and buttons</div>
+      <div>
+        <div class="lab">Focusable states <span>120 ms ring, no scale</span></div>
+        <div style="display:flex; flex-direction:column; gap:14px; width:560px">
+          <div class="t-row"><span>Default</span><span class="d" style="color:#8F8F8F">Auto-hide</span></div>
+          <div class="t-row f"><span>Focused</span><span class="d" style="color:#8FB4CC; font-weight:600">Auto-hide</span></div>
+          <div class="t-row f" style="background:rgba(143,180,204,0.28)"><span>Pressed (OK held)</span><span class="d" style="color:#8FB4CC; font-weight:600">Auto-hide</span></div>
+          <div class="t-row" style="color:#5C5C5C"><span>Disabled</span><span class="d">Off</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab">TV button <span>64 px high, radius 14, label 26 / 600</span></div>
+        <div style="display:flex; gap:24px; flex-wrap:wrap; padding:4px">
+          <span class="t-btn">New code</span>
+          <span class="t-btn t-pri">Install</span>
+          <span class="t-btn t-dng">Delete</span>
+          <span class="t-btn t-dis">Delete marked</span>
+        </div>
+        <div style="display:flex; gap:24px; flex-wrap:wrap; padding:14px 4px 4px">
+          <span class="t-btn t-foc"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>Check now</span>
+          <span class="t-btn t-pri t-foc">Install</span>
+          <span class="t-btn t-dng t-foc">Delete</span>
+        </div>
+        <div class="sp">Primary is the single likeliest action. Danger fill appears only in a confirm dialog. Focus starts on Cancel in every destructive confirm.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ov">Drawer</div>
+      <div style="display:flex; gap:20px; align-items:flex-start">
+        <div style="width:320px; background:#141414; border-radius:14px; padding:20px 12px; display:flex; flex-direction:column; gap:6px; flex:none">
+          <div class="t-item f"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"></path></svg>Pair a phone</div>
+          <div class="t-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M11 18.5h2"></path></svg>Connected phones</div>
+          <div class="t-item a"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 18 5-5 4 4 3-3 4 4"></path></svg>Images</div>
+          <div class="t-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>Settings</div>
+          <div class="t-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>Remote shortcuts</div>
+          <div class="t-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Check for updates<span style="margin-left:auto; width:14px; height:14px; border-radius:999px; background:#D6A94E"></span></div>
+          <div class="t-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>About</div>
+          <div class="t-item" style="color:#E58C80"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"></path></svg>Exit app</div>
+        </div>
+        <div style="font-size:12px; line-height:1.5; color:#8F8F8F">
+          <div style="color:#F2F2F2; font-weight:600">Item 72 px</div>
+          <div>Icon 32, label 26 / 500. Column 320 wide over a 62% black scrim, side panel 600 to 1100 wide on its right.</div>
+          <div style="color:#F2F2F2; font-weight:600; margin-top:12px">States</div>
+          <div>Focused: ring and fill. Panel open: tonal fill and a 6 px accent bar. Badge: amber dot for an update.</div>
+          <div style="color:#F2F2F2; font-weight:600; margin-top:12px">Exit app</div>
+          <div>Coral text, and a confirm before it acts.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ov">Settings row types</div>
+      <div style="display:flex; flex-direction:column; gap:10px; width:560px">
+        <div class="d" style="font-size:20px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#8F8F8F; padding:6px 24px 2px">Display <span style="font-weight:400; letter-spacing:0; text-transform:none; font-size:14px">group header</span></div>
+        <div class="t-row f"><span>TV name</span><span class="d" style="font-weight:500; display:flex; align-items:center; gap:10px">Living room TV<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></span></div>
+        <div class="t-row"><span>Status strip</span><span class="d" style="font-weight:500; display:flex; align-items:center; gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>Auto-hide<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></span></div>
+        <div class="t-row"><span>Library cap (images)</span><span class="d" style="font-weight:600; display:flex; align-items:center; gap:14px"><span style="width:44px; height:44px; border-radius:10px; background:#363636; display:flex; align-items:center; justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></span><span class="n" style="min-width:56px; text-align:center">500</span><span style="width:44px; height:44px; border-radius:10px; background:#363636; display:flex; align-items:center; justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></span></div>
+        <div class="t-row"><span>Keep screen on while an image shows</span><span style="width:72px; height:40px; border-radius:999px; background:#8FB4CC; padding:5px; display:flex; justify-content:flex-end; flex:none"><i style="width:30px; height:30px; border-radius:999px; background:#0C1A22; display:block"></i></span></div>
+        <div class="t-row"><span>Dim when idle</span><span style="width:72px; height:40px; border-radius:999px; background:#363636; padding:5px; display:flex; flex:none"><i style="width:30px; height:30px; border-radius:999px; background:#8F8F8F; display:block"></i></span></div>
+        <div class="t-row"><span style="color:#E58C80">Forget all phones</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:20px; line-height:26px; color:#D6A94E; padding:2px 24px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"></path><path d="M12 10v4M12 17h.01"></path></svg>Nothing to remove: the library is under 90% of its cap</div>
+      </div>
+      <div class="sp" style="margin-top:-6px">Types: value, option (left and right cycle), stepper, toggle, action, group header, inline status. Row 72 px, label 22, value Space Grotesk 22.</div>
+    </div>
+  </div>
+
+  <!-- ROW 2: overlays -->
+  <div class="card" style="gap:20px">
+    <div class="ov">Picture overlays · neutral black at 80% with white text. Nothing here is blue or navy.</div>
+    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:24px">
+
+      <div>
+        <div class="lab">Status pill <span>top centre · Always, Auto-hide 5 s, Off</span></div>
+        <div class="stage still" style="height:220px"><div class="veil" style="border-radius:999px; padding:10px 28px; font-size:22px; line-height:30px">Living room TV · 2 phones</div></div>
+      </div>
+      <div>
+        <div class="lab">Shortcut label <span>1.2 s after a remote key</span></div>
+        <div class="stage still v2" style="height:220px"><div class="veil" style="border-radius:16px; padding:14px 32px; font-size:28px; line-height:38px; font-weight:600; display:flex; align-items:center; gap:14px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg>Grid on</div></div>
+      </div>
+      <div>
+        <div class="lab">Picture-mode tip <span>bottom pill, until dismissed in Settings</span></div>
+        <div class="stage still v3" style="height:220px; align-items:flex-end; padding-bottom:20px"><div class="veil" style="border-radius:28px; padding:12px 28px; font-size:20px; line-height:26px; max-width:520px; text-align:center; background:rgba(0,0,0,0.70)">Use Graphics, PC or Game picture mode for true values</div></div>
+      </div>
+
+      <div>
+        <div class="lab">IP line <span>bottom right · diagnostics</span></div>
+        <div class="stage still" style="height:220px; align-items:flex-end; justify-content:flex-end; padding:20px"><div class="veil n" style="border-radius:10px; padding:6px 14px; font-size:20px; line-height:26px; background:rgba(0,0,0,0.70)">192.168.0.24:8080</div></div>
+      </div>
+      <div>
+        <div class="lab">Eye-rest banner <span>bottom pill, lavender edge</span></div>
+        <div class="stage still v2" style="height:220px; align-items:flex-end; padding-bottom:24px"><div class="veil" style="border-radius:999px; padding:14px 34px 14px 24px; font-size:26px; line-height:34px; font-weight:500; display:flex; align-items:center; gap:14px; border:3px solid #A9A3D4"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#A9A3D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Rest your eyes for 20 seconds</div></div>
+      </div>
+      <div>
+        <div class="lab">Update toast <span>top right, 8 s</span></div>
+        <div class="stage still v3" style="height:220px; align-items:flex-start; justify-content:flex-end; padding:20px"><div class="veil" style="border-radius:14px; padding:14px 20px; font-size:20px; line-height:28px; max-width:440px; display:flex; gap:12px; align-items:flex-start"><span style="width:12px; height:12px; border-radius:999px; background:#D6A94E; margin-top:8px; flex:none"></span><span>Update 0.3.0 available. Press Back or Menu and choose "Check for updates".</span></div></div>
+      </div>
+
+      <div>
+        <div class="lab">Corner timer <span>top right · 280 wide</span></div>
+        <div class="stage still" style="height:330px; align-items:flex-start; justify-content:flex-end; padding:20px">
+          <div class="veil" style="width:280px; border-radius:18px; padding:16px 20px">
+            <div style="display:flex; justify-content:space-between; align-items:center"><span class="n" style="font-size:56px; line-height:64px; font-weight:600">04:32</span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D6A94E" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg></div>
+            <div style="font-size:20px; line-height:26px; color:#C8C8C8; margin-top:4px">Pose 3 of 12</div>
+            <div style="height:6px; border-radius:999px; background:rgba(255,255,255,0.2); margin-top:12px"><div style="width:42%; height:100%; border-radius:999px; background:#FFFFFF"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="lab">Welcome card <span>nothing sent yet</span></div>
+        <div class="stage" style="height:330px; background:#0A0A0A">
+          <div style="width:420px; background:#1A1A1A; border:2px solid #363636; border-radius:20px; padding:24px 26px; text-align:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8FB4CC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"></path></svg><div class="d" style="font-size:32px; font-weight:700; margin:10px 0 8px">Drawing Aid</div><div style="font-size:20px; line-height:28px; color:#C8C8C8">Press Back or Menu on the remote and choose "Pair a phone". Then connect from the Drawing Aid app and send a picture to show it here.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab">Failed card <span>amber edge</span></div>
+        <div class="stage still v2" style="height:330px">
+          <div class="veil" style="width:400px; border-radius:20px; padding:24px 26px; border:3px solid #D6A94E; text-align:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#D6A94E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto" aria-hidden="true"><path d="M12 4 2.5 20h19z"></path><path d="M12 10v4M12 17h.01"></path></svg><div class="d" style="font-size:32px; font-weight:700; margin:10px 0 6px">Can't show this image</div><div style="font-size:20px; line-height:28px; color:#C8C8C8">Pick another picture on the phone.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sp" style="margin-top:0">Full-screen overlays (break screen, session complete, pose flash, idle dim) are on the TV viewer board. The tiny amber pause icon and lavender banner edge are the only colour allowed on the picture, because they are state, not decoration.</div>
+  </div>
+
+  <!-- ROW 3: grid cells -->
+  <div class="card">
+    <div class="ov">Thumbnail grid cell · Images panel · 340 wide, caption 20 px, browsed with the D-pad</div>
+    <div style="display:flex; gap:36px; align-items:flex-start; padding:6px 6px 10px">
+      <div>
+        <div style="position:relative; width:340px; height:191px; border-radius:12px; overflow:hidden" class="still">
+          <div class="veil" style="position:absolute; left:0; right:0; bottom:0; padding:8px 14px; background:rgba(0,0,0,0.80)"><div class="n" style="font-size:20px; line-height:26px; font-weight:500">4096×3072 · 3.2 MB</div></div>
+        </div>
+        <div class="sp">Default</div>
+      </div>
+      <div>
+        <div style="position:relative; width:340px; height:191px; border-radius:12px; overflow:hidden; outline:4px solid #8FB4CC; outline-offset:3px" class="still v2">
+          <div class="veil" style="position:absolute; left:0; right:0; bottom:0; padding:8px 14px"><div class="n" style="font-size:20px; line-height:26px; font-weight:500">2048×1536 · 1.1 MB</div></div>
+        </div>
+        <div class="sp">Focused</div>
+      </div>
+      <div>
+        <div style="position:relative; width:340px; height:191px; border-radius:12px; overflow:hidden; outline:4px solid #8FB4CC; outline-offset:3px" class="still v3">
+          <div style="position:absolute; right:12px; top:12px; width:40px; height:40px; border-radius:999px; background:#8FB4CC; display:flex; align-items:center; justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0C1A22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></div>
+          <div class="veil" style="position:absolute; left:0; right:0; bottom:0; padding:8px 14px"><div class="n" style="font-size:20px; line-height:26px; font-weight:500">3000×2000 · 2.4 MB</div><div style="display:flex; gap:8px; margin-top:4px"><span style="font-size:20px; line-height:24px; padding:0 10px; border-radius:6px; background:rgba(143,180,204,0.30)">On screen</span><span style="font-size:20px; line-height:24px; padding:0 10px; border-radius:6px; background:rgba(214,169,78,0.30)">2 scenes</span></div></div>
+        </div>
+        <div class="sp">Focused, marked for delete, on screen, used in 2 scenes</div>
+      </div>
+      <div style="flex:1; font-size:13px; line-height:1.55; color:#8F8F8F; padding-top:4px">
+        <div style="color:#F2F2F2; font-weight:600">Change from the current app</div>
+        <div>Caption goes from 15 px to 20 px, so it takes two lines: size on top, badges below. The panel widens to 1100 px so three columns stay 340 wide. OK marks or unmarks. A check badge sits top right.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: dialogs -->
+  <div style="display:flex; gap:48px">
+    <div>
+      <div class="lab" style="margin-bottom:10px">Confirm dialog <span>half size · focus starts on Cancel</span></div>
+      <div class="tv"><div class="ti">
+        <div class="still" style="position:absolute; inset:0"></div>
+        <div style="position:absolute; inset:0; background:rgba(0,0,0,0.62)"></div>
+        <div style="position:absolute; left:380px; top:250px; width:1160px; background:#232323; border:2px solid #363636; border-radius:28px; padding:48px 56px">
+          <div class="d" style="font-size:40px; line-height:48px; font-weight:700">Delete 3 images? Frees 9 MB.</div>
+          <div style="font-size:28px; line-height:38px; color:#C8C8C8; margin-top:14px">They are removed from the TV for good.</div>
+          <div style="font-size:24px; line-height:32px; color:#D6A94E; margin-top:14px; display:flex; flex-direction:column; gap:6px"><span>2 are used in saved scenes. They will show as missing there.</span><span>One is on the TV screen now.</span></div>
+          <div style="display:flex; gap:24px; justify-content:flex-end; margin-top:36px; padding:4px"><span class="t-btn t-foc">Cancel</span><span class="t-btn t-dng">Delete</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <div class="lab" style="margin-bottom:10px">Text-entry dialog with keyboard <span>half size</span></div>
+      <div class="tv"><div class="ti">
+        <div style="position:absolute; inset:0; background:#0A0A0A"></div>
+        <div style="position:absolute; left:300px; top:90px; width:1320px; background:#232323; border:2px solid #363636; border-radius:28px; padding:40px 48px">
+          <div class="d" style="font-size:40px; line-height:48px; font-weight:700">TV name</div>
+          <div style="margin-top:20px; height:84px; border-radius:14px; background:#0E0E0E; border:3px solid #8FB4CC; display:flex; align-items:center; padding:0 24px; font-size:36px">Living room TV<span style="width:3px; height:44px; background:#8FB4CC; margin-left:4px"></span></div>
+          <div style="font-size:20px; line-height:26px; color:#8F8F8F; margin-top:10px">Use 1 to 24 characters</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:22px; align-items:center">
+            <div style="display:flex; gap:10px"><span class="key">Q</span><span class="key">W</span><span class="key">E</span><span class="key">R</span><span class="key">T</span><span class="key">Y</span><span class="key">U</span><span class="key">I</span><span class="key">O</span><span class="key">P</span></div>
+            <div style="display:flex; gap:10px"><span class="key">A</span><span class="key f">S</span><span class="key">D</span><span class="key">F</span><span class="key">G</span><span class="key">H</span><span class="key">J</span><span class="key">K</span><span class="key">L</span></div>
+            <div style="display:flex; gap:10px"><span class="key">Z</span><span class="key">X</span><span class="key">C</span><span class="key">V</span><span class="key">B</span><span class="key">N</span><span class="key">M</span><span class="key" style="width:218px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"></path><path d="m13 9 5 6M18 9l-5 6"></path></svg></span></div>
+            <div style="display:flex; gap:10px"><span class="key" style="width:200px; font-size:26px">123</span><span class="key" style="width:520px; font-size:26px; color:#8F8F8F">space</span><span class="key" style="width:200px; font-size:26px">ABC</span></div>
+          </div>
+          <div style="display:flex; gap:24px; justify-content:flex-end; margin-top:24px; padding:4px"><span class="t-btn">Cancel</span><span class="t-btn t-pri">Save</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2080,"height":3700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

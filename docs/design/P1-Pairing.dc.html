@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 1: first run and pairing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; } .dk .s32 { width: 32px; height: 32px; } .dk .s96 { width: 96px; height: 96px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 3px 2px 6px -1px rgba(0,0,0,0.55); }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-out { background: transparent; border: 1px solid #4A4A4A; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .b-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .fld { height: 52px; border-radius: 12px; background: #0E0E0E; border: 1px solid #363636; padding: 0 14px; display: flex; align-items: center; font-size: 16px; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .tvrow { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #2B2B2B; margin-bottom: 10px; }
+  .dk .tvrow .ic { width: 44px; height: 44px; border-radius: 12px; background: #232323; display: flex; align-items: center; justify-content: center; color: #C8C8C8; flex: none; }
+  .dk .dots { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .dk .dots i { width: 8px; height: 8px; border-radius: 999px; background: #4A4A4A; display: block; }
+  .dk .dots i.a { width: 24px; background: #8FB4CC; }
+  .dk .key { height: 52px; border-radius: 10px; background: #232323; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; }
+  .dk .err { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #262626; }
+  .dk .err b { display: block; font-size: 14px; font-weight: 600; color: #E58C80; line-height: 20px; }
+  .dk .err span { display: block; font-size: 12px; line-height: 17px; color: #8F8F8F; margin-top: 3px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 1 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">First run and pairing</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:980px; margin-top:8px">Three steps, then Connect. Scanning the QR code is the primary path and is the biggest control on the screen. The PIN and typed address are the fallback.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 first run step 1 -->
+    <div>
+      <div class="ph"><div class="sc" style="padding:8px 20px 28px">
+        <div style="display:flex; justify-content:flex-end; align-items:center; height:56px"><span class="btn b-text">Skip</span></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; text-align:center">
+          <div style="width:200px; height:200px; border-radius:999px; background:#1A1A1A; border:1px solid #2B2B2B; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg class="s96" viewBox="0 0 24 24" style="stroke-width:1.1"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div class="d" style="font-size:32px; line-height:38px; font-weight:700; letter-spacing:-0.015em">Your TV is the picture frame</div>
+          <div style="font-size:16px; line-height:24px; color:#C8C8C8; max-width:330px">Drawing Aid shows a reference image on the big screen. You draw on paper. This phone is the remote: it picks the image and moves it.</div>
+        </div>
+        <div class="dots" style="margin-bottom:22px"><i class="a"></i><i></i><i></i></div>
+        <div style="display:flex; justify-content:space-between"><span class="btn b-out" style="visibility:hidden">Back</span><span class="btn b-fill">Next</span></div>
+      </div></div>
+      <div class="cap"><b>First run · step 1</b><span>Skip is always top right. Replay later from Settings, Help.</span></div>
+    </div>
+
+    <!-- 2 step 2 -->
+    <div>
+      <div class="ph"><div class="sc" style="padding:8px 20px 28px">
+        <div style="display:flex; justify-content:flex-end; align-items:center; height:56px"><span class="btn b-text">Skip</span></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; text-align:center">
+          <div style="width:200px; height:200px; border-radius:999px; background:#1A1A1A; border:1px solid #2B2B2B; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg class="s96" viewBox="0 0 24 24" style="stroke-width:1.1"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="9" r="2"/><path d="M10.5 15h3M10.5 18h3"/></svg></div>
+          <div class="d" style="font-size:32px; line-height:38px; font-weight:700; letter-spacing:-0.015em">Show the pairing code on the TV</div>
+          <div style="font-size:16px; line-height:24px; color:#C8C8C8; max-width:330px">On the TV press Back, then Pair a phone.</div>
+        </div>
+        <div class="dots" style="margin-bottom:22px"><i></i><i class="a"></i><i></i></div>
+        <div style="display:flex; justify-content:space-between"><span class="btn b-out">Back</span><span class="btn b-fill">Next</span></div>
+      </div></div>
+      <div class="cap"><b>First run · step 2</b><span>Back appears from step 2, outlined. Next stays filled.</span></div>
+    </div>
+
+    <!-- 3 step 3 -->
+    <div>
+      <div class="ph"><div class="sc" style="padding:8px 20px 28px">
+        <div style="display:flex; justify-content:flex-end; align-items:center; height:56px"><span class="btn b-text">Skip</span></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; text-align:center">
+          <div style="width:200px; height:200px; border-radius:999px; background:#1A1A1A; border:1px solid #2B2B2B; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg class="s96" viewBox="0 0 24 24" style="stroke-width:1.1"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg></div>
+          <div class="d" style="font-size:32px; line-height:38px; font-weight:700; letter-spacing:-0.015em">Scan the QR code</div>
+          <div style="font-size:16px; line-height:24px; color:#C8C8C8; max-width:330px">Point this phone at the QR code on the TV. You only do this once.</div>
+        </div>
+        <div class="dots" style="margin-bottom:22px"><i></i><i></i><i class="a"></i></div>
+        <div style="display:flex; justify-content:space-between"><span class="btn b-out">Back</span><span class="btn b-fill">Get started</span></div>
+      </div></div>
+      <div class="cap"><b>First run · step 3</b><span>The last step swaps Next for Get started, which opens Connect.</span></div>
+    </div>
+
+    <!-- 4 connect -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px 20px; flex:none">
+          <div class="d" style="font-size:22px; line-height:28px; font-weight:600">Connect to a TV</div>
+          <span class="btn b-tonal" style="height:44px; padding:0 14px; font-size:13px"><svg class="s18" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Search again</span>
+        </div>
+        <div style="padding:14px 20px 0; display:flex; flex-direction:column; gap:26px; flex:1">
+          <div style="height:72px; border-radius:18px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center; gap:12px; font-size:17px; font-weight:600"><svg class="s28" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Scan QR code on the TV</div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px"><span class="ov">TVs on this network</span><span style="display:flex; align-items:center; gap:8px; font-size:12px; color:#8F8F8F"><svg class="s16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg>Searching...</span></div>
+            <div class="tvrow"><div class="ic"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div style="flex:1"><div style="font-size:16px; font-weight:600">Living room TV</div><div class="n" style="font-size:13px; color:#8F8F8F">192.168.0.24:8080</div></div><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+            <div class="tvrow"><div class="ic"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div style="flex:1"><div style="font-size:16px; font-weight:600">Bedroom TV</div><div class="n" style="font-size:13px; color:#8F8F8F">192.168.0.31:8080</div></div><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+            <div style="font-size:12px; color:#8F8F8F; line-height:1.5">Tapping a TV asks for the 4-digit PIN shown on it.</div>
+          </div>
+        </div>
+        <div style="margin:0 20px 24px; min-height:56px; border-top:1px solid #262626; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:500; color:#C8C8C8"><span>Type the address</span><svg class="s20" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      </div></div>
+      <div class="cap"><b>Connect</b><span>The QR button is the largest control. Discovery fills in under it. "Search again" is a tonal action in the app bar.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 type address -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px 20px; flex:none">
+          <div class="d" style="font-size:22px; line-height:28px; font-weight:600">Connect to a TV</div>
+          <span class="btn b-tonal" style="height:44px; padding:0 14px; font-size:13px"><svg class="s18" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Search again</span>
+        </div>
+        <div style="padding:14px 20px 0; display:flex; flex-direction:column; gap:22px; flex:1">
+          <div style="height:72px; border-radius:18px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center; gap:12px; font-size:17px; font-weight:600"><svg class="s28" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Scan QR code on the TV</div>
+          <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:16px; padding:18px 16px; text-align:center">
+            <svg class="s28" viewBox="0 0 24 24" style="color:#8F8F8F; margin:0 auto 8px"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m3 3 18 18"/></svg>
+            <div style="font-size:15px; font-weight:600">No TVs found</div>
+            <div style="font-size:13px; line-height:1.5; color:#8F8F8F; margin-top:4px">Check that the phone and the TV are on the same Wi-Fi, then search again or type the address.</div>
+          </div>
+        </div>
+        <div style="margin:0 20px 24px; border-top:1px solid #262626; padding-top:6px">
+          <div style="min-height:56px; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:500"><span>Type the address</span><svg class="s20" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></div>
+          <div style="display:flex; gap:12px">
+            <div style="flex:1"><div style="font-size:12px; color:#8F8F8F; margin-bottom:6px">TV address</div><div class="fld n" style="color:#5C5C5C">192.168.0.24</div></div>
+            <div style="width:96px"><div style="font-size:12px; color:#8F8F8F; margin-bottom:6px">Port</div><div class="fld n">8080</div></div>
+          </div>
+          <span class="btn b-fill" style="width:100%; height:52px; margin-top:14px">Connect with PIN</span>
+        </div>
+      </div></div>
+      <div class="cap"><b>Connect · type the address</b><span>Opens from the foot of the screen so the fields sit above the keyboard. The empty list explains what to check.</span></div>
+    </div>
+
+    <!-- 6 scanner -->
+    <div>
+      <div class="ph"><div class="sc" style="background:#050505">
+        <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, #232323, #080808 70%)"></div>
+        <div style="position:absolute; left:20px; top:14px"><span class="btn b-tonal" style="background:rgba(43,43,43,0.9)"><svg class="s20" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Close</span></div>
+        <div style="position:absolute; left:55px; right:55px; top:250px; height:280px">
+          <div style="position:absolute; left:20px; top:20px; right:20px; bottom:20px; background:repeating-conic-gradient(#EDEDED 0 25%, #151515 0 50%) 0 0 / 22px 22px; opacity:0.85"></div>
+          <div style="position:absolute; left:0; top:0; width:44px; height:44px; border-left:5px solid #F2F2F2; border-top:5px solid #F2F2F2; border-radius:12px 0 0 0"></div>
+          <div style="position:absolute; right:0; top:0; width:44px; height:44px; border-right:5px solid #F2F2F2; border-top:5px solid #F2F2F2; border-radius:0 12px 0 0"></div>
+          <div style="position:absolute; left:0; bottom:0; width:44px; height:44px; border-left:5px solid #F2F2F2; border-bottom:5px solid #F2F2F2; border-radius:0 0 0 12px"></div>
+          <div style="position:absolute; right:0; bottom:0; width:44px; height:44px; border-right:5px solid #F2F2F2; border-bottom:5px solid #F2F2F2; border-radius:0 0 12px 0"></div>
+        </div>
+        <div style="position:absolute; left:0; right:0; top:590px; text-align:center; padding:0 40px"><div style="display:inline-block; background:rgba(0,0,0,0.8); border-radius:14px; padding:12px 18px; font-size:15px; line-height:22px">Point this phone at the QR code on the TV</div></div>
+      </div></div>
+      <div class="cap"><b>QR scanner</b><span>Full screen, camera only. A good scan pairs at once, with no PIN. Close is a tonal button top left.</span></div>
+    </div>
+
+    <!-- 7 PIN dialog -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div style="padding:10px 20px"><div class="d" style="font-size:22px; font-weight:600">Connect to a TV</div></div>
+        <div style="padding:14px 20px"><div class="tvrow"><div class="ic"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div style="flex:1"><div style="font-size:16px; font-weight:600">Living room TV</div><div class="n" style="font-size:13px; color:#8F8F8F">192.168.0.24:8080</div></div></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:120px">
+          <h3>Enter the PIN from the TV</h3>
+          <p style="margin-bottom:14px">Type the 4-digit code shown on the TV screen.</p>
+          <div style="display:flex; gap:10px">
+            <div class="fld n" style="width:56px; justify-content:center; padding:0; font-size:24px; font-weight:600; border-color:#8FB4CC">4</div>
+            <div class="fld n" style="width:56px; justify-content:center; padding:0; font-size:24px; font-weight:600">8</div>
+            <div class="fld n" style="width:56px; justify-content:center; padding:0; font-size:24px; font-weight:600; color:#5C5C5C">-</div>
+            <div class="fld n" style="width:56px; justify-content:center; padding:0; font-size:24px; font-weight:600; color:#5C5C5C">-</div>
+          </div>
+          <div class="acts"><span class="btn b-text">Cancel</span><span class="btn b-fill">Pair</span></div>
+        </div>
+        <div style="position:absolute; left:0; right:0; bottom:0; height:320px; background:#1A1A1A; border-radius:18px 18px 0 0; padding:14px 12px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px">
+          <div class="key n">1</div><div class="key n">2</div><div class="key n">3</div><div class="key n">4</div><div class="key n">5</div><div class="key n">6</div><div class="key n">7</div><div class="key n">8</div><div class="key n">9</div><div></div><div class="key n">0</div><div class="key"><svg class="s24" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m13 9 5 6M18 9l-5 6"/></svg></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>PIN dialog</b><span>The dialog sits high so the numeric keyboard never covers it. Four separate cells, the active one rimmed in accent. Pair enables at four digits.</span></div>
+    </div>
+
+    <!-- 8 errors reference -->
+    <div>
+      <div class="ph"><div class="sc" style="border:1px dashed #4A4A4A; background:#0E0E0E; padding:22px 22px 0">
+        <div class="ov">Reference · pairing messages</div>
+        <div class="d" style="font-size:22px; font-weight:600; margin:6px 0 4px">Six messages, one pattern</div>
+        <div style="font-size:12px; color:#8F8F8F; line-height:1.5; margin-bottom:6px">Coral alert icon, plain sentence, one action when there is one. Inline in the dialog, or as a banner on Connect.</div>
+        <div class="err"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Wrong PIN or expired code.</b><span>Inline in the PIN dialog. Ask the TV for a new code with New code.</span></div></div>
+        <div class="err"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Too many tries. Wait N s.</b><span>Inline. Pair is disabled while the count runs down.</span></div></div>
+        <div class="err"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>This TV already has the maximum number of phones.</b><span>Banner on Connect. Forget a phone in the TV's Connected phones panel.</span></div></div>
+        <div class="err"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>The TV app is older than this app…</b><span>Banner on Connect. Update the TV app from its Check for updates panel.</span></div></div>
+        <div class="err"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>This TV no longer knows this phone. Pair again.</b><span>Banner on Main. Pair again opens Connect.</span></div></div>
+        <div class="err" style="border-bottom:none"><svg class="s18" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>This phone was connected from somewhere else.</b><span>Banner on Main. Pair again opens Connect.</span></div></div>
+      </div></div>
+      <div class="cap"><b>Error copy</b><span>All six messages from the current app, kept word for word, with where each one shows.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

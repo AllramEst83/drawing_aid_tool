@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 7: timer and lock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; } .dk .s32 { width: 32px; height: 32px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 3px 2px 6px -1px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-out { background: transparent; border: 1px solid #4A4A4A; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .b-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .tb { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; flex: none; }
+  .dk .stc { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2B2B2B; }
+  .dk .stc b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .dk .stc i { display: block; font-style: normal; font-size: 11px; line-height: 14px; color: #8F8F8F; }
+  .dk .pv { position: relative; margin: 4px 12px 0; height: 206px; border-radius: 14px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px rgba(255,255,255,0.05); }
+  .dk .sh { position: absolute; left: 0; right: 0; bottom: 0; background: #1A1A1A; border-radius: 28px 28px 0 0; border-top: 1px solid #2B2B2B; box-shadow: 0 -12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+  .dk .grab { width: 40px; height: 4px; border-radius: 4px; background: #4A4A4A; margin: 10px auto 0; flex: none; }
+  .dk .sh-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 20px; flex: none; min-height: 52px; }
+  .dk .sh-h .t { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; font-weight: 600; }
+  .dk .ibtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #C8C8C8; }
+  .dk .seg { display: flex; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; padding: 3px; margin: 0 16px; }
+  .dk .seg > div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #8F8F8F; }
+  .dk .seg > div.on { background: rgba(143,180,204,0.16); color: #D6E4EE; box-shadow: inset 0 0 1px 1px #8FB4CC; font-weight: 600; }
+  .dk .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+  .dk .row .tx { flex: 1; min-width: 0; }
+  .dk .row .tx b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; }
+  .dk .row .tx i { display: block; font-style: normal; font-size: 12px; color: #8F8F8F; line-height: 16px; }
+  .dk .sw { width: 52px; height: 32px; border-radius: 999px; background: #363636; position: relative; flex: none; }
+  .dk .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: #C8C8C8; }
+  .dk .sw.on { background: #8FB4CC; }
+  .dk .sw.on::after { left: 24px; background: #0C1A22; }
+  .dk .stp { display: flex; align-items: center; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; height: 48px; width: 136px; }
+  .dk .stp > span { width: 44px; display: flex; align-items: center; justify-content: center; color: #C8C8C8; }
+  .dk .stp > b { flex: 1; text-align: center; font-family: "Space Grotesk", Inter, sans-serif; font-size: 18px; font-weight: 600; }
+  .dk .big { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .dk .rnd { width: 72px; height: 72px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+  .dk .lbl { padding: 12px 20px 6px; }
+  .dk .ban { margin: 8px 16px 0; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; font-size: 13px; line-height: 19px; }
+  .dk .fld { height: 52px; border-radius: 12px; background: #0E0E0E; border: 1px solid #363636; padding: 0 14px; display: flex; align-items: center; font-size: 16px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 7 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Timer, eye rest and lock</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">Time is the hero figure here, at 64 px in Space Grotesk. Rest and breaks use lavender, a hue that belongs to neither the accent nor any status, so a break never reads as an error or a selection.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 idle -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Timer</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="seg"><div class="on">Stopwatch</div><div>Countdown</div></div>
+          <div class="big" style="margin:18px 0 6px">00:00</div>
+          <div style="text-align:center; font-size:13px; color:#8F8F8F">Shows on the TV and on this phone</div>
+          <div style="display:flex; justify-content:center; padding-top:14px"><span class="btn b-fill" style="width:200px; height:56px; border-radius:999px"><svg class="s22" viewBox="0 0 24 24" style="fill:currentColor; stroke:none"><path d="M7 4v16l13-8z"/></svg>Start</span></div>
+          <div class="row" style="margin-top:12px; border-top:1px solid #262626"><div class="tx"><b>Eye rest</b><i>Remind me to look away</i></div><span class="sw on"></span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Timer · idle</b><span>Two modes in a segmented control. A 64 px reading, one large filled Start. Eye rest is a switch beneath, so it can be turned on before starting.</span></div>
+    </div>
+
+    <!-- 2 running -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div><span class="stc" style="padding:0 14px; min-height:44px"><span class="n" style="font-size:15px; font-weight:600">18:42</span></span></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Timer</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="big" style="margin:8px 0 6px">18:42</div>
+          <div style="text-align:center; font-size:13px; color:#8F8F8F" class="n">Next eye rest in 1:18</div>
+          <div style="display:flex; justify-content:center; gap:28px; padding-top:18px">
+            <span class="rnd" style="background:#2B2B2B"><svg class="s28" viewBox="0 0 24 24" style="fill:currentColor; stroke:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>
+            <span class="rnd" style="border:1px solid rgba(229,140,128,0.5); color:#E58C80"><svg class="s24" viewBox="0 0 24 24" style="fill:currentColor; stroke:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>
+          </div>
+          <div style="text-align:center; padding:8px 0 0; font-size:12px; color:#8F8F8F; display:flex; justify-content:center; gap:70px"><span>Pause</span><span>Stop</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Timer · running</b><span>The top bar gains a small elapsed chip, so time stays visible when the sheet is closed. Pause is tonal, Stop is outlined coral. Neither is filled.</span></div>
+    </div>
+
+    <!-- 3 countdown / gesture -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still v2" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Timer</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="seg"><div>Stopwatch</div><div class="on">Countdown</div></div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0 4px"><div class="stp" style="width:120px"><span><svg class="s20" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><b>25</b><span><svg class="s20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div><span style="font-size:15px; color:#C8C8C8">minutes</span></div>
+          <div style="display:flex; gap:8px; justify-content:center; padding:6px 16px"><span style="height:36px; padding:0 14px; border-radius:999px; background:#232323; border:1px solid #363636; font-size:13px; display:flex; align-items:center">10</span><span style="height:36px; padding:0 14px; border-radius:999px; background:rgba(143,180,204,0.16); border:1px solid #8FB4CC; color:#D6E4EE; font-weight:600; font-size:13px; display:flex; align-items:center">25</span><span style="height:36px; padding:0 14px; border-radius:999px; background:#232323; border:1px solid #363636; font-size:13px; display:flex; align-items:center">45</span><span style="height:36px; padding:0 14px; border-radius:999px; background:#232323; border:1px solid #363636; font-size:13px; display:flex; align-items:center">60</span></div>
+          <div class="row" style="margin-top:6px; border-top:1px solid #262626"><div class="tx"><b>Tap the preview to start or pause</b><i>Double tap, so a stray touch does nothing</i></div><span class="sw"></span></div>
+          <div style="padding:6px 16px 0"><span class="btn b-fill" style="width:100%; height:52px">Start 25:00</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Countdown · gesture option</b><span>Minutes by stepper or quick chips. The gesture row is a plain switch. It is off by default because the preview is also used for pinching and dragging.</span></div>
+    </div>
+
+    <!-- 4 eye rest config -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still v3" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Eye rest</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span></div>
+          <div class="row"><div class="tx"><b>Remind me to rest</b></div><span class="sw on"></span></div>
+          <div class="row"><div class="tx"><b>Every</b><i>of drawing time</i></div><div class="stp"><span><svg class="s20" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><b>20 min</b><span><svg class="s20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+          <div class="row"><div class="tx"><b>Look away for</b></div><div class="stp"><span><svg class="s20" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><b>20 s</b><span><svg class="s20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+          <div class="row"><div class="tx"><b>Fade the picture during a rest</b><i>Dims the TV instead of covering it</i></div><span class="sw on"></span></div>
+          <div class="ban" style="background:rgba(169,163,212,0.12); border:1px solid rgba(169,163,212,0.35)"><svg class="s20" viewBox="0 0 24 24" style="color:#A9A3D4; margin-top:1px"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div style="color:#C8C8C8">Rest reminders use lavender on the TV and the phone.</div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Eye rest · settings</b><span>Two steppers and two switches. The lavender note previews the colour so people know what a break looks like before it appears.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 rest active -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div><div style="position:absolute; inset:0; background:rgba(0,0,0,0.6)"></div></div>
+        <div class="sh" style="top:262px; border-top-color:rgba(169,163,212,0.4)">
+          <div class="grab"></div>
+          <div style="text-align:center; padding-top:22px"><svg class="s32" viewBox="0 0 24 24" style="color:#A9A3D4; margin:0 auto 10px"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div class="d" style="font-size:22px; font-weight:600; color:#A9A3D4">Rest your eyes</div><div style="font-size:14px; color:#C8C8C8; margin-top:4px">Look at something far away</div></div>
+          <div class="big" style="margin:14px 0 4px; color:#A9A3D4">0:14</div>
+          <div style="display:flex; justify-content:center; padding-top:10px"><span class="btn b-tonal" style="width:200px; height:52px; border-radius:999px">Skip the rest</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Eye rest · active</b><span>The picture dims to 40 percent on both screens. The sheet and the countdown turn lavender. The only action is Skip, in tonal grey.</span></div>
+    </div>
+
+    <!-- 6 stop confirm -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:230px">
+          <h3>Stop and save this session?</h3>
+          <div class="n" style="font-size:40px; line-height:44px; font-weight:700; margin:6px 0 4px">18:42</div>
+          <p style="font-size:14px; color:#8F8F8F; margin-bottom:6px">1 eye rest taken · the picture was Still life 03</p>
+          <div class="row" style="padding:0; margin-top:6px"><div class="tx"><b>Add to an album</b><i>Optional, so you can find it later</i></div><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="acts"><span class="btn b-text">Keep going</span><span class="btn b-fill">Save and stop</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Stop confirm</b><span>Shows what is about to be saved. "Keep going" is the cancel side, so the dialog never offers a bare Yes or No. Filled accent, because stopping and saving loses nothing.</span></div>
+    </div>
+
+    <!-- 7 album picker -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:170px">
+          <h3>Add to an album</h3>
+          <div style="margin:8px -8px 0">
+            <div class="row" style="min-height:56px"><div class="still sm" style="width:44px; height:44px; border-radius:8px"></div><div class="tx"><b>Hands</b><i>24 images</i></div><span style="width:22px; height:22px; border-radius:999px; border:2px solid #8F8F8F"></span></div>
+            <div class="row" style="min-height:56px"><div class="still sm v2" style="width:44px; height:44px; border-radius:8px"></div><div class="tx"><b>Landscapes</b><i>11 images</i></div><span style="width:22px; height:22px; border-radius:999px; border:2px solid #8F8F8F"></span></div>
+            <div class="row" style="min-height:56px; background:rgba(143,180,204,0.16); border-radius:12px"><div class="still sm v3" style="width:44px; height:44px; border-radius:8px"></div><div class="tx"><b>Portraits</b><i>7 images</i></div><span style="width:22px; height:22px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+            <div class="row" style="min-height:56px"><svg class="s22" viewBox="0 0 24 24" style="margin-left:11px; color:#8FB4CC"><path d="M12 5v14M5 12h14"/></svg><div class="tx"><b style="color:#8FB4CC">New album...</b></div></div>
+          </div>
+          <div class="acts"><span class="btn b-text">Skip</span><span class="btn b-fill">Save</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Session album picker</b><span>The same radio list as Add to album in the Library. Skip saves without an album.</span></div>
+    </div>
+
+    <!-- 8 lock -->
+    <div>
+      <div class="ph"><div class="sc" style="background:#000000">
+        <div class="tb"><div class="stc" style="background:#0A0A0A"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv" style="height:300px; margin-top:6px"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:0 40px; text-align:center">
+          <svg class="s32" viewBox="0 0 24 24" style="color:#C8C8C8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <div class="d" style="font-size:22px; font-weight:600">Locked</div>
+          <div style="font-size:14px; line-height:21px; color:#8F8F8F">Touches are ignored, so a sleeve or a hand cannot move the picture while you draw.</div>
+        </div>
+        <div style="margin:0 20px 28px; height:64px; border-radius:999px; background:#1A1A1A; border:1px solid #363636; position:relative; display:flex; align-items:center; justify-content:center">
+          <span style="position:absolute; left:6px; top:6px; width:52px; height:52px; border-radius:999px; background:#2B2B2B; display:flex; align-items:center; justify-content:center"><svg class="s22" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          <span style="font-size:15px; font-weight:500; color:#C8C8C8; padding-left:40px">Slide to unlock</span>
+        </div>
+      </div></div>
+      <div class="cap"><b>Lock mode</b><span>Pure black surround, the picture unchanged. A slide to unlock bar, because a tap or long press can be done by accident. The screen stays awake while locked.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

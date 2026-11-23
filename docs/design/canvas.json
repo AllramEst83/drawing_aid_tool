@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-23T07:20:00Z" },
+  "title": "Drawing Aid — design directions",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1720, "h": 1280, "title": "01 · Studio grey" },
+    "D2-Sketchbook.dc.html": { "x": 1800, "y": 0, "w": 1720, "h": 1280, "title": "02 · Sketchbook & paper" },
+    "D3-Precision.dc.html": { "x": 0, "y": 1400, "w": 1720, "h": 1280, "title": "03 · Precision instrument" },
+    "D4-Darkroom.dc.html": { "x": 1800, "y": 1400, "w": 1720, "h": 1280, "title": "04 · Darkroom (recommended)" },
+    "S0-Overview.dc.html": { "x": 0, "y": 3040, "w": 1920, "h": 1400, "title": "Darkroom · Overview" },
+    "S1-Colour-State.dc.html": { "x": 0, "y": 4560, "w": 1920, "h": 2200, "title": "Darkroom · Foundations: colour and state" },
+    "S1b-Type-Space-Icons.dc.html": { "x": 0, "y": 6880, "w": 1920, "h": 2500, "title": "Darkroom · Foundations: type, space, icons" },
+    "S2-Phone-Components.dc.html": { "x": 0, "y": 9500, "w": 1920, "h": 3000, "title": "Darkroom · Phone components" },
+    "S3-TV-Components.dc.html": { "x": 6120, "y": 3040, "w": 2080, "h": 3700, "title": "Darkroom · TV components" },
+    "P1-Pairing.dc.html": { "x": 2040, "y": 3040, "w": 1920, "h": 2300, "title": "Darkroom · Phone 1: first run and pairing" },
+    "P2-Main.dc.html": { "x": 2040, "y": 5460, "w": 1920, "h": 2300, "title": "Darkroom · Phone 2: main screen" },
+    "P3-Images.dc.html": { "x": 2040, "y": 7880, "w": 1920, "h": 2300, "title": "Darkroom · Phone 3: images and library" },
+    "P4-Frame-Storage.dc.html": { "x": 2040, "y": 10300, "w": 1920, "h": 2300, "title": "Darkroom · Phone 4: frame, crop, scenes, storage" },
+    "P5-Guides.dc.html": { "x": 4080, "y": 3040, "w": 1920, "h": 2300, "title": "Darkroom · Phone 5: guides" },
+    "P6-Values.dc.html": { "x": 4080, "y": 5460, "w": 1920, "h": 2300, "title": "Darkroom · Phone 6: values and picker" },
+    "P7-Timer-Lock.dc.html": { "x": 4080, "y": 7880, "w": 1920, "h": 2300, "title": "Darkroom · Phone 7: timer, eye rest, lock" },
+    "P8-Settings.dc.html": { "x": 4080, "y": 10300, "w": 1920, "h": 2300, "title": "Darkroom · Phone 8: settings, saved TVs, tips, about" },
+    "T1-TV-Viewer.dc.html": { "x": 6120, "y": 6860, "w": 2080, "h": 4380, "title": "Darkroom · TV 1: viewer and overlays" },
+    "T2-TV-Drawer.dc.html": { "x": 6120, "y": 11360, "w": 2080, "h": 3200, "title": "Darkroom · TV 2: drawer, pairing, library" },
+    "T3-TV-Settings.dc.html": { "x": 6120, "y": 14680, "w": 2080, "h": 3200, "title": "Darkroom · TV 3: settings, updates, about, calibration" },
+    "S9-Flutter-Tokens.dc.html": { "x": 0, "y": 12620, "w": 1920, "h": 3500, "title": "Darkroom · Flutter token map" }
+  },
+  "order": ["Main.dc.html", "D2-Sketchbook.dc.html", "D3-Precision.dc.html", "D4-Darkroom.dc.html", "S0-Overview.dc.html", "S1-Colour-State.dc.html", "S1b-Type-Space-Icons.dc.html", "S2-Phone-Components.dc.html", "S3-TV-Components.dc.html", "P1-Pairing.dc.html", "P2-Main.dc.html", "P3-Images.dc.html", "P4-Frame-Storage.dc.html", "P5-Guides.dc.html", "P6-Values.dc.html", "P7-Timer-Lock.dc.html", "P8-Settings.dc.html", "T1-TV-Viewer.dc.html", "T2-TV-Drawer.dc.html", "T3-TV-Settings.dc.html", "S9-Flutter-Tokens.dc.html"],
+  "notes": {
+    "title-main": {
+      "x": 0,
+      "y": -340,
+      "text": "Drawing Aid, four design directions",
+      "kind": "title1",
+      "maxW": 3520
+    },
+    "subtitle-main": {
+      "x": 0,
+      "y": -210,
+      "text": "Each board shows the same three things: an interface kit (colour, type, components), the phone main screen, and the TV viewer. Compare, then we build out the full system from the one you pick.",
+      "w": 1200,
+      "size": "l",
+      "color": "gray"
+    },
+    "title-system": {
+      "x": 0,
+      "y": 2740,
+      "text": "Darkroom design system",
+      "kind": "title1",
+      "maxW": 8200
+    },
+    "subtitle-system": {
+      "x": 0,
+      "y": 2850,
+      "text": "Column 1: overview, foundations, phone components, tokens. Columns 2 and 3: every phone screen and state. Column 4: TV components and every TV screen.",
+      "w": 1400,
+      "size": "l",
+      "color": "gray"
+    }
+  },
+  "designSystems": []
+}

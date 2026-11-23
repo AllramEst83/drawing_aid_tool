@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 3: images and library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 3px 2px 6px -1px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-out { background: transparent; border: 1px solid #4A4A4A; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .b-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .b-dout { background: transparent; border: 1px solid rgba(229,140,128,0.5); color: #E58C80; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .tb { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; flex: none; }
+  .dk .stc { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2B2B2B; }
+  .dk .stc b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .dk .stc i { display: block; font-style: normal; font-size: 11px; line-height: 14px; color: #8F8F8F; }
+  .dk .pv { position: relative; margin: 4px 12px 0; height: 206px; border-radius: 14px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px rgba(255,255,255,0.05); }
+  .dk .sh { position: absolute; left: 0; right: 0; bottom: 0; background: #1A1A1A; border-radius: 28px 28px 0 0; border-top: 1px solid #2B2B2B; box-shadow: 0 -12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+  .dk .grab { width: 40px; height: 4px; border-radius: 4px; background: #4A4A4A; margin: 10px auto 0; flex: none; }
+  .dk .sh-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 20px; flex: none; min-height: 52px; }
+  .dk .sh-h .t { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; font-weight: 600; }
+  .dk .ibtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #C8C8C8; }
+  .dk .act3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px 16px 0; }
+  .dk .act3 > div { height: 64px; border-radius: 14px; background: #232323; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 500; }
+  .dk .seg { display: flex; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; padding: 3px; margin: 0 16px; }
+  .dk .seg > div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #8F8F8F; }
+  .dk .seg > div.on { background: rgba(143,180,204,0.16); color: #D6E4EE; box-shadow: inset 0 0 0 1px #8FB4CC; font-weight: 600; }
+  .dk .row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; }
+  .dk .row .th { width: 64px; height: 44px; border-radius: 8px; flex: none; }
+  .dk .row .tx { flex: 1; min-width: 0; }
+  .dk .row .tx b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; }
+  .dk .row .tx i { display: block; font-style: normal; font-size: 12px; color: #8F8F8F; line-height: 16px; }
+  .dk .pbar { height: 4px; border-radius: 4px; background: #2B2B2B; overflow: hidden; margin-top: 6px; }
+  .dk .pbar > i { display: block; height: 100%; background: #8FB4CC; }
+  .dk .tabs { display: flex; padding: 0 12px; border-bottom: 1px solid #262626; flex: none; }
+  .dk .tabs > div { flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #8F8F8F; border-bottom: 2px solid transparent; }
+  .dk .tabs > div.on { color: #D6E4EE; font-weight: 600; border-bottom-color: #8FB4CC; }
+  .dk .lg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 10px 12px 0; }
+  .dk .lg > div { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+  .dk .tick { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 999px; background: #8FB4CC; color: #0C1A22; display: flex; align-items: center; justify-content: center; }
+  .dk .ring { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.8); background: rgba(0,0,0,0.3); }
+  .dk .fav { position: absolute; right: 6px; top: 6px; color: #D6A94E; }
+  .dk .menui { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 20px; font-size: 16px; }
+  .dk .mark { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #8FB4CC; color: #0C1A22; font-size: 12px; font-weight: 700; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 3 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Images and library</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">The Image tab is a docked sheet. At half height the picture stays visible above it, so changes can be watched while they are made. The Library opens full height, because browsing wants room.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 single -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:300px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Image</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="act3"><div><svg class="s22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add images</div><div><svg class="s22" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</div><div><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Library</div></div>
+          <div style="padding:16px 20px 6px" class="ov">On the TV now</div>
+          <div class="row"><div class="th still sm"></div><div class="tx"><b>still-life-03.jpg</b><i>3024 × 4032 · single image</i></div><span class="btn b-tonal" style="height:40px; padding:0 12px; font-size:13px">Add layer</span></div>
+          <div style="padding:10px 20px 0; font-size:12px; line-height:1.5; color:#8F8F8F">Adding a second image turns the picture into layers you can move and size on the phone.</div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Image tab · single picture</b><span>Half height. Three equal actions on top, then what is on the TV. "Add layer" is the only way into composite mode.</span></div>
+    </div>
+
+    <!-- 2 composite -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv" style="background:#767676; height:150px">
+          <div class="still sm" style="position:absolute; left:14px; top:14px; width:150px; height:84px; border-radius:4px; transform:rotate(-4deg)"></div>
+          <div class="still sm v2" style="position:absolute; left:150px; top:50px; width:140px; height:80px; border-radius:4px; transform:rotate(5deg)"></div>
+        </div>
+        <div class="sh" style="top:250px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Image</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 20px 2px"><span class="ov">On the canvas (3 of 6)</span><span class="btn b-text" style="height:40px; padding:0 4px; font-size:14px"><svg class="s18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add layer</span></div>
+          <div class="row" style="background:rgba(143,180,204,0.16); box-shadow:inset 0 0 0 1px #8FB4CC; border-radius:12px; margin:0 8px"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" style="stroke-width:3"/></svg><div class="th still sm v3"></div><div class="tx"><b>Layer 3</b><i>Top · selected</i></div><svg class="s20" viewBox="0 0 24 24" style="color:#C8C8C8"><path d="m3 3 18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.5 7.4A15 15 0 0 0 3 12s4 6 9 6a9.4 9.4 0 0 0 3.5-.7"/></svg></div>
+          <div class="row"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" style="stroke-width:3"/></svg><div class="th still sm v2"></div><div class="tx"><b>Layer 2</b><i>Middle</i></div><svg class="s20" viewBox="0 0 24 24" style="color:#C8C8C8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="row"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" style="stroke-width:3"/></svg><div class="th still sm"></div><div class="tx"><b>Background</b><i>Bottom</i></div><svg class="s20" viewBox="0 0 24 24" style="color:#C8C8C8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div style="display:flex; gap:8px; padding:8px 16px 0"><span class="btn b-tonal" style="flex:1; height:44px; font-size:13px"><svg class="s18" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>Crop layer</span><span class="btn b-dout" style="flex:1; height:44px; font-size:13px"><svg class="s18" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Image tab · on the canvas</b><span>The count shows against the six-layer limit. Drag by the grip to reorder, eye to hide. Remove is outlined coral, never filled.</span></div>
+    </div>
+
+    <!-- 3 uploads -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still v2" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:300px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Sending to the TV</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="row"><div class="th still sm"></div><div class="tx"><b>still-life-03.jpg</b><i style="color:#6FB58E">Done</i></div><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+          <div class="row"><div class="th still sm v2"></div><div class="tx"><b>harbour.jpg</b><i>Sending, 62%</i><div class="pbar"><i style="width:62%"></i></div></div><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></span></div>
+          <div class="row"><div class="th still sm v3"></div><div class="tx"><b>portrait-study.jpg</b><i style="color:#E58C80">Failed. The TV ran out of space.</i></div><span class="btn b-text" style="height:40px; padding:0 8px; font-size:13px">Retry</span></div>
+          <div class="row" style="min-height:52px"><div class="tx"><i>1 waiting</i></div><span class="btn b-text" style="height:40px; font-size:13px">Clear finished</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Upload list</b><span>Opens by itself when something is sending. One thin bar per file, cancel on the right. A failure names its reason and offers Retry on the same row.</span></div>
+    </div>
+
+    <!-- 4 library -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="sh" style="top:68px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Library</span><div style="display:flex"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="tabs"><div class="on">Recent</div><div>Favourites</div><div>Albums</div></div>
+          <div class="lg">
+            <div class="still sm" style="box-shadow:inset 0 0 0 3px #8FB4CC"><span class="mark" style="position:absolute; right:6px; top:6px; min-width:22px; height:22px">On TV</span></div><div class="still sm v2"></div><div class="still sm v3"><svg class="s18 fav" viewBox="0 0 24 24" style="fill:currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
+            <div class="still sm v3"></div><div class="still sm"></div><div class="still sm v2"></div>
+            <div class="still sm v2"></div><div class="still sm v3"></div><div class="still sm"></div>
+            <div class="still sm"></div><div class="still sm v3"></div><div class="still sm v2"></div>
+            <div class="still sm v2"></div><div class="still sm"></div><div class="still sm v3"></div>
+            <div class="still sm"></div><div class="still sm v2"></div><div class="still sm v3"></div>
+          </div>
+        </div>
+        <div style="position:absolute; left:0; right:0; top:0; height:68px; background:rgba(0,0,0,0.62)"></div>
+      </div></div>
+      <div class="cap"><b>Library · Recent</b><span>Full height at 92 percent. Three tabs. The picture on the TV is rimmed in accent and labelled. Favourites carry a small amber star. Tap one to show it, long press to select.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 item menu -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="sh" style="top:68px; opacity:0.5"><div class="grab"></div><div class="sh-h"><span class="t">Library</span></div><div class="lg"><div class="still sm"></div><div class="still sm v2"></div><div class="still sm v3"></div><div class="still sm v3"></div><div class="still sm"></div><div class="still sm v2"></div></div></div>
+        <div class="scrim"></div>
+        <div class="sh" style="top:386px; background:#232323; border-top-color:#363636">
+          <div class="grab"></div>
+          <div class="row" style="margin-top:6px"><div class="th still sm v3"></div><div class="tx"><b>portrait-study.jpg</b><i>2 albums · favourite</i></div></div>
+          <div class="menui"><svg class="s22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add as a layer</div>
+          <div class="menui"><svg class="s22" viewBox="0 0 24 24" style="color:#D6A94E"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Remove from favourites</div>
+          <div class="menui"><svg class="s22" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5h5"/></svg>Add to album</div>
+          <div class="menui"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>Crop</div>
+          <div style="height:1px; background:#363636; margin:4px 20px"></div>
+          <div class="menui" style="color:#E58C80; margin-bottom:12px"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Item menu</b><span>Opens on long press, as a bottom sheet with 56 px rows. Delete is the last row, set apart by a rule and coloured text only.</span></div>
+    </div>
+
+    <!-- 6 selection mode -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="sh" style="top:68px">
+          <div class="grab"></div>
+          <div class="sh-h" style="background:#232323; margin-top:8px; border-radius:0"><div style="display:flex; align-items:center; gap:4px"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span class="t" style="font-size:18px">3 selected</span></div><span class="btn b-text">Select all</span></div>
+          <div class="lg">
+            <div class="still sm" style="box-shadow:inset 0 0 0 3px #8FB4CC"><span class="tick"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><div class="still sm v2"><span class="ring"></span></div><div class="still sm v3" style="box-shadow:inset 0 0 0 3px #8FB4CC"><span class="tick"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+            <div class="still sm v3"><span class="ring"></span></div><div class="still sm" style="box-shadow:inset 0 0 0 3px #8FB4CC"><span class="tick"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><div class="still sm v2"><span class="ring"></span></div>
+            <div class="still sm v2"><span class="ring"></span></div><div class="still sm v3"><span class="ring"></span></div><div class="still sm"><span class="ring"></span></div>
+          </div>
+          <div style="position:absolute; left:0; right:0; bottom:0; background:#232323; border-top:1px solid #363636; padding:10px 12px 20px; display:flex; gap:8px"><span class="btn b-tonal" style="flex:1; height:52px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Album</span><span class="btn b-tonal" style="flex:1; height:52px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favourite</span><span class="btn b-dout" style="flex:1; height:52px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</span></div>
+        </div>
+        <div style="position:absolute; left:0; right:0; top:0; height:68px; background:rgba(0,0,0,0.62)"></div>
+      </div></div>
+      <div class="cap"><b>Selection mode</b><span>Rings show what can be picked, filled accent ticks show what is picked. The action bar takes over the foot of the sheet. Delete still needs a confirm.</span></div>
+    </div>
+
+    <!-- 7 albums -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="sh" style="top:68px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Library</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="tabs"><div>Recent</div><div>Favourites</div><div class="on">Albums</div></div>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; padding:14px 16px 0">
+            <div><div class="still sm" style="aspect-ratio:1; border-radius:14px"></div><div style="font-size:15px; font-weight:600; margin-top:8px">Hands</div><div style="font-size:12px; color:#8F8F8F">24 images</div></div>
+            <div><div class="still sm v2" style="aspect-ratio:1; border-radius:14px"></div><div style="font-size:15px; font-weight:600; margin-top:8px">Landscapes</div><div style="font-size:12px; color:#8F8F8F">11 images</div></div>
+            <div><div class="still sm v3" style="aspect-ratio:1; border-radius:14px"></div><div style="font-size:15px; font-weight:600; margin-top:8px">Portraits</div><div style="font-size:12px; color:#8F8F8F">7 images</div></div>
+            <div style="aspect-ratio:1; border-radius:14px; border:1px dashed #4A4A4A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#C8C8C8; font-size:14px; font-weight:500"><svg class="s24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New album</div>
+          </div>
+        </div>
+        <div style="position:absolute; left:0; right:0; top:0; height:68px; background:rgba(0,0,0,0.62)"></div>
+      </div></div>
+      <div class="cap"><b>Library · Albums</b><span>Two columns with a square cover and a count. "New album" is a dashed tile at the end of the list, not a floating button.</span></div>
+    </div>
+
+    <!-- 8 add to album + pick -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="sh" style="top:68px; opacity:0.5"><div class="grab"></div><div class="sh-h"><span class="t">Library</span></div><div class="lg"><div class="still sm"></div><div class="still sm v2"></div><div class="still sm v3"></div></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:180px">
+          <h3>Add 3 images to an album</h3>
+          <div style="margin:8px -8px 0">
+            <div class="row" style="min-height:56px"><div class="th still sm" style="width:44px; height:44px"></div><div class="tx"><b>Hands</b><i>24 images</i></div><span style="width:22px; height:22px; border-radius:999px; border:2px solid #8F8F8F"></span></div>
+            <div class="row" style="min-height:56px; background:rgba(143,180,204,0.16); border-radius:12px"><div class="th still sm v2" style="width:44px; height:44px"></div><div class="tx"><b>Landscapes</b><i>11 images</i></div><span style="width:22px; height:22px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+            <div class="row" style="min-height:56px; color:#8FB4CC"><svg class="s22" viewBox="0 0 24 24" style="margin-left:11px"><path d="M12 5v14M5 12h14"/></svg><div class="tx"><b style="color:#8FB4CC">New album...</b></div></div>
+          </div>
+          <div class="acts"><span class="btn b-text">Cancel</span><span class="btn b-fill">Add</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Add to album</b><span>Same radio list pattern as the Timer's album picker, so it only has to be learned once. Pick mode, used by the Timer and album covers, reuses the Library grid with a "Choose an image" header and no action bar.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

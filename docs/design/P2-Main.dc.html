@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 2: main screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; } .dk .s32 { width: 32px; height: 32px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 3px 2px 6px -1px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .g3 { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.75) 1px, transparent 1px); background-size: 33.3333% 100%, 100% 33.3333%; }
+  .dk .g4 { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(255,255,255,0.75) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.75) 1px, transparent 1px); background-size: 25% 100%, 100% 25%; }
+  .dk .gs { filter: grayscale(1); }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-out { background: transparent; border: 1px solid #4A4A4A; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .tb { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; flex: none; }
+  .dk .stc { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2B2B2B; }
+  .dk .stc b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .dk .stc i { display: block; font-style: normal; font-size: 11px; line-height: 14px; color: #8F8F8F; }
+  .dk .ib { width: 48px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: #C8C8C8; }
+  .dk .pv { position: relative; margin: 4px 12px 0; height: 206px; border-radius: 14px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px rgba(255,255,255,0.05); }
+  .dk .chips { display: flex; gap: 8px; padding: 10px 12px 0; flex: none; overflow: hidden; min-height: 42px; }
+  .dk .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 12px; border-radius: 999px; background: #232323; border: 1px solid #363636; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .dk .chip .x { width: 20px; height: 20px; border-radius: 999px; background: #363636; display: flex; align-items: center; justify-content: center; }
+  .dk .qa { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0; flex: none; }
+  .dk .rb { width: 48px; height: 48px; border-radius: 999px; border: 1px solid #4A4A4A; display: flex; align-items: center; justify-content: center; }
+  .dk .pill { height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #4A4A4A; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .dk .nav { position: absolute; left: 0; right: 0; bottom: 0; display: flex; background: #0A0A0A; border-top: 1px solid #1F1F1F; padding: 6px 4px 14px; }
+  .dk .ni { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; font-size: 11px; color: #8F8F8F; }
+  .dk .ni .pi { width: 56px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+  .dk .bn { margin: 6px 12px 0; border-radius: 14px; padding: 12px 14px 4px; display: flex; flex-direction: column; font-size: 14px; line-height: 20px; flex: none; }
+  .dk .bn .r { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; }
+  .dk .bn .a { display: flex; gap: 4px; margin-left: -12px; }
+  .dk .rec { padding: 14px 12px 0; }
+  .dk .rec .h { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  .dk .rec .g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  .dk .rec .g > div { height: 66px; border-radius: 8px; }
+  .dk .snk { position: absolute; left: 12px; right: 12px; bottom: 88px; background: #2B2B2B; border: 1px solid #4A4A4A; border-radius: 14px; padding: 0 8px 0 16px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 2 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Main screen</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">The picture sits alone. Tool chips live in a strip beneath it, Undo and Redo sit in thumb reach next to Mirror and Fit, and a Recent grid fills the space that portrait leaves free. The toolbar stays at the foot.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 default -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div><div class="g3"></div>
+          <div style="position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:#F2F2F2; color:#121212; border-radius:14px; padding:10px 16px; font-size:14px; font-weight:600; white-space:nowrap">Pinch to zoom, the TV follows</div>
+        </div>
+        <div class="chips"><span class="chip">Grid 3×3<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span><span class="chip">Greyscale<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span></div>
+        <div class="qa"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="rec"><div class="h"><span class="ov">Recent</span><span class="btn b-text" style="height:40px; padding:0 4px; font-size:14px">Library<svg class="s18" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></div>
+          <div class="g"><div class="still sm" style="box-shadow:0 0 0 2px #121212, 0 0 0 4px #8FB4CC"></div><div class="still sm v2"></div><div class="still sm v3"></div><div class="still sm v3"></div><div class="still sm"></div><div class="still sm v2"></div></div>
+        </div>
+        <div class="nav"><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Connected · picture showing</b><span>The coach mark appears once and vanishes on first touch. The picture has no controls on it. Tap a recent to swap it on the TV.</span></div>
+    </div>
+
+    <!-- 2 empty -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="pv" style="background:#1A1A1A; border:1px dashed #4A4A4A; box-shadow:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px">
+          <svg class="s32" viewBox="0 0 24 24" style="color:#8F8F8F"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+          <div style="font-size:15px; font-weight:600">Show a picture on the TV</div>
+          <div style="display:flex; gap:8px"><span class="btn b-fill" style="height:44px">Add images</span><span class="btn b-tonal" style="height:44px"><svg class="s20" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</span></div>
+        </div>
+        <div class="chips"></div>
+        <div class="qa"><div style="display:flex; gap:8px"><span class="rb" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="rec"><div class="h"><span class="ov">Recent</span></div>
+          <div style="margin-top:10px; background:#1A1A1A; border:1px solid #262626; border-radius:14px; padding:22px 16px; text-align:center"><div style="font-size:15px; font-weight:600">No pictures yet</div><div style="font-size:13px; color:#8F8F8F; line-height:1.5; margin-top:4px">Add some from your gallery or take one with the camera. The first one shows on the TV by itself.</div></div>
+        </div>
+        <div class="nav"><div class="ni" style="color:#D6E4EE; font-weight:600"><span class="pi" style="background:rgba(143,180,204,0.16); color:#8FB4CC"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni" style="color:#5C5C5C"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni" style="color:#5C5C5C"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni" style="color:#5C5C5C"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Connected · nothing showing yet</b><span>Picture-dependent tools are disabled until there is a picture. Add images and Camera sit inside the empty preview.</span></div>
+    </div>
+
+    <!-- 3 composite -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="pv" style="background:#767676">
+          <div class="still sm" style="position:absolute; left:14px; top:18px; width:196px; height:110px; border-radius:4px; transform:rotate(-4deg)"></div>
+          <div class="still sm v3" style="position:absolute; left:250px; top:12px; width:104px; height:58px; border-radius:4px; transform:rotate(-8deg)"></div>
+          <div style="position:absolute; left:140px; top:84px; width:176px; height:100px; transform:rotate(5deg)">
+            <div class="still sm v2" style="position:absolute; inset:0; border-radius:4px"></div>
+            <div style="position:absolute; inset:-3px; border:2px solid #8FB4CC; box-shadow:0 0 0 1px #000000, inset 0 0 0 1px #000000"></div>
+            <div style="position:absolute; left:-9px; top:-9px; width:11px; height:11px; background:#F2F2F2; border:1px solid #000000"></div>
+            <div style="position:absolute; right:-9px; top:-9px; width:11px; height:11px; background:#F2F2F2; border:1px solid #000000"></div>
+            <div style="position:absolute; left:-9px; bottom:-9px; width:11px; height:11px; background:#F2F2F2; border:1px solid #000000"></div>
+            <div style="position:absolute; right:-9px; bottom:-9px; width:11px; height:11px; background:#F2F2F2; border:1px solid #000000"></div>
+          </div>
+        </div>
+        <div class="chips"><span class="chip">Background<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span></div>
+        <div class="qa"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb" style="color:#5C5C5C; border-color:#2B2B2B"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><span class="btn b-fill" style="border-radius:999px; height:48px"><svg class="s20" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Done</span></div>
+        <div style="margin:14px 12px 0; background:#1A1A1A; border:1px solid #2B2B2B; border-radius:16px; padding:14px 16px">
+          <div style="display:flex; align-items:center; gap:12px"><div class="still sm v2" style="width:56px; height:40px; border-radius:6px; flex:none"></div><div style="flex:1"><div style="font-size:15px; font-weight:600">Layer 2 of 3</div><div style="font-size:13px; color:#8F8F8F; line-height:1.4">One finger moves it. Two fingers resize and turn it.</div></div></div>
+          <div style="font-size:12px; color:#8F8F8F; margin-top:10px">Tap empty space or Done to leave. Layers, order and crop live in the Image tab.</div>
+        </div>
+        <div class="nav"><div class="ni" style="color:#D6E4EE; font-weight:600"><span class="pi" style="background:rgba(143,180,204,0.16); color:#8FB4CC"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Composite · layer selected</b><span>The selection outline shows on the phone only. Done replaces Mirror and Fit while a layer is selected. The frame holds still while dragging and re-fits on release.</span></div>
+    </div>
+
+    <!-- 4 left-handed -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb" style="flex-direction:row-reverse; padding:8px 12px 4px 8px">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div></div>
+        </div>
+        <div class="pv"><div class="still v3" style="position:absolute; inset:0"></div><div class="g4"></div></div>
+        <div class="chips"><span class="chip">Grid 4×4<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span></div>
+        <div class="qa" style="flex-direction:row-reverse"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="rec"><div class="h"><span class="btn b-text" style="height:40px; padding:0 4px; font-size:14px"><svg class="s18" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Library</span><span class="ov">Recent</span></div>
+          <div class="g"><div class="still sm v3" style="box-shadow:0 0 0 2px #121212, 0 0 0 4px #8FB4CC"></div><div class="still sm"></div><div class="still sm v2"></div><div class="still sm v2"></div><div class="still sm v3"></div><div class="still sm"></div></div>
+        </div>
+        <div class="snk"><span>Anna's phone changed the grid</span></div>
+        <div class="nav"><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Left-handed layout · second phone changed something</b><span>The top bar and quick row mirror, so the thumb actions sit on the left. The toolbar keeps its order. The toast names the other phone.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 offline -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#E58C80"><path d="M3 9a14 14 0 0 1 4-2.4M21 9a14 14 0 0 0-6.5-3.7"/><path d="M6.5 12.5A9 9 0 0 1 10 10.8m7.5 1.7A9 9 0 0 0 15 11"/><path d="M9.5 16a4.5 4.5 0 0 1 5 0M12 19.5h.01"/><path d="m3 3 18 18"/></svg><div><b>Living room TV</b><i>Offline</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="bn" style="background:rgba(229,140,128,0.12); border:1px solid rgba(229,140,128,0.35)">
+          <div class="r"><svg class="s20" viewBox="0 0 24 24" style="color:#E58C80; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>TV not found</div>
+          <div class="a"><span class="btn b-text">Try again</span><span class="btn b-text">Scan QR code</span></div>
+        </div>
+        <div class="pv" style="margin-top:8px"><div class="still" style="position:absolute; inset:0"></div><div style="position:absolute; inset:0; background:rgba(0,0,0,0.5)"></div></div>
+        <div class="chips" style="opacity:0.4"><span class="chip">Grid 3×3<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span></div>
+        <div class="qa" style="opacity:0.4"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="nav" style="opacity:0.4"><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Offline · TV not found</b><span>Coral, wifi-slash icon, two clear actions. The last frame stays visible but dimmed. Every TV-bound control is disabled. Tapping the status chip also retries.</span></div>
+    </div>
+
+    <!-- 6 app closed -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m3 3 18 18"/></svg><div><b>Living room TV</b><i>App closed</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="bn" style="background:#232323; border:1px solid #363636">
+          <div class="r"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F; margin-top:1px"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><div>Drawing Aid isn't open on the TV.<div style="font-weight:400; color:#C8C8C8">Open it with the remote.</div></div></div>
+          <div class="a"><span class="btn b-text">Try again</span><span class="btn b-text">Scan QR code</span></div>
+        </div>
+        <div class="pv" style="margin-top:8px; background:#1A1A1A; border:1px solid #2B2B2B; box-shadow:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px">
+          <svg class="s28" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <div style="font-size:15px; font-weight:600">Preview unavailable</div>
+          <div style="font-size:13px; color:#8FB4CC; font-weight:600">Tap to retry</div>
+        </div>
+        <div class="chips"></div>
+        <div class="qa" style="opacity:0.4"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="nav" style="opacity:0.4"><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>TV app closed</b><span>Neutral grey: the TV is reachable, the app is not running. The preview has no frames to show, so it offers a retry.</span></div>
+    </div>
+
+    <!-- 7 reconnecting -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#D6A94E"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><div><b>Living room TV</b><i>Reconnecting</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="bn" style="background:rgba(214,169,78,0.12); border:1px solid rgba(214,169,78,0.35); padding-bottom:12px">
+          <div class="r" style="font-weight:500"><svg class="s20" viewBox="0 0 24 24" style="color:#D6A94E; margin-top:1px"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg>Reconnecting to Living room TV...</div>
+        </div>
+        <div class="pv" style="margin-top:8px"><div class="still v3" style="position:absolute; inset:0"></div><div style="position:absolute; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center"><svg class="s32" viewBox="0 0 24 24" style="color:#F2F2F2"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg></div></div>
+        <div class="chips" style="opacity:0.4"><span class="chip">Greyscale<span class="x"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.4; color:#C8C8C8"><path d="m6 6 12 12M18 6 6 18"/></svg></span></span></div>
+        <div class="qa" style="opacity:0.4"><div style="display:flex; gap:8px"><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rb"><svg class="s22" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></div><div style="display:flex; gap:8px"><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span><span class="pill"><svg class="s20" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>Fit</span></div></div>
+        <div class="nav" style="opacity:0.4"><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>Image</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></span>Frame</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>Guides</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span>Values</div><div class="ni"><span class="pi"><svg class="s22" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5"/></svg></span>Timer</div></div>
+      </div></div>
+      <div class="cap"><b>Reconnecting</b><span>Amber, spinning icon, no action to offer. It usually clears on its own, so nothing asks for a decision.</span></div>
+    </div>
+
+    <!-- 8 share-in -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb">
+          <div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div>
+          <div style="display:flex"><div class="ib"><svg class="s22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</div><div class="ib"><svg class="s22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></div>
+        </div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:250px">
+          <h3>Send 3 images to Living room TV?</h3>
+          <div style="display:flex; gap:8px; margin:12px 0 14px"><div class="still sm" style="width:80px; height:56px; border-radius:8px"></div><div class="still sm v2" style="width:80px; height:56px; border-radius:8px"></div><div class="still sm v3" style="width:80px; height:56px; border-radius:8px"></div></div>
+          <p style="margin-bottom:0; font-size:13px; line-height:19px; color:#8F8F8F">They are added to the library. If nothing is showing, the first one appears on the TV.</p>
+          <div class="acts"><span class="btn b-text">Cancel</span><span class="btn b-fill">Send</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Share into the app</b><span>From the gallery or another app. The dialog shows what is about to be sent. Progress then appears in the Image tab's upload list.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
