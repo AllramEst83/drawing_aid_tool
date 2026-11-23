@@ -24,6 +24,12 @@ enum PaperSize {
 /// Longest phone name or TV label.
 const kMaxNameLength = 40;
 
+/// The most the interface can be dimmed (percent).
+const kMaxInterfaceDimming = 60;
+
+int _dimming(Object? v) =>
+    v is num ? v.round().clamp(0, kMaxInterfaceDimming) : 0;
+
 /// True when [name] has a control character (newline, tab, escape, ...).
 bool hasControlChars(String name) => name.runes.any((r) => r < 32 || r == 127);
 
@@ -136,6 +142,7 @@ class FilterPreset {
 class PhoneSettings {
   const PhoneSettings({
     this.leftHanded = false,
+    this.interfaceDimming = 0,
     this.englishOnly = false,
     this.haptics = true,
     this.keepScreenOn = false,
@@ -154,6 +161,7 @@ class PhoneSettings {
     final m = json is Map ? json : const {};
     return PhoneSettings(
       leftHanded: _bool(m['leftHanded'], false),
+      interfaceDimming: _dimming(m['interfaceDimming']),
       englishOnly: m['language'] == 'en',
       haptics: _bool(m['haptics'], true),
       keepScreenOn: _bool(m['keepScreenOn'], false),
@@ -172,6 +180,9 @@ class PhoneSettings {
   }
 
   final bool leftHanded;
+
+  /// How much the controls are dimmed, 0 to 60 percent. The picture never is.
+  final int interfaceDimming;
 
   /// Language: false = follow the system, true = English.
   final bool englishOnly;
@@ -196,6 +207,7 @@ class PhoneSettings {
 
   PhoneSettings copyWith({
     bool? leftHanded,
+    int? interfaceDimming,
     bool? englishOnly,
     bool? haptics,
     bool? keepScreenOn,
@@ -208,6 +220,10 @@ class PhoneSettings {
     List<FilterPreset>? filterPresets,
   }) => PhoneSettings(
     leftHanded: leftHanded ?? this.leftHanded,
+    interfaceDimming: (interfaceDimming ?? this.interfaceDimming).clamp(
+      0,
+      kMaxInterfaceDimming,
+    ),
     englishOnly: englishOnly ?? this.englishOnly,
     haptics: haptics ?? this.haptics,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
@@ -222,6 +238,7 @@ class PhoneSettings {
 
   Map<String, Object?> toJson() => {
     'leftHanded': leftHanded,
+    'interfaceDimming': interfaceDimming,
     'language': englishOnly ? 'en' : 'system',
     'haptics': haptics,
     'keepScreenOn': keepScreenOn,

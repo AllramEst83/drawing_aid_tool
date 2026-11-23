@@ -310,6 +310,27 @@ class PhoneTheme {
   }
 }
 
+/// Dims the controls for drawing in a dark room. Wrap chrome in it, never
+/// the picture: the preview must keep its true values.
+class DimLayer extends StatelessWidget {
+  const DimLayer({super.key, required this.percent, required this.child});
+
+  final int percent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (percent <= 0) return child;
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(
+        Colors.black.withValues(alpha: percent / 100),
+        BlendMode.srcOver,
+      ),
+      child: child,
+    );
+  }
+}
+
 /// An icon with a visible label, at least 48 dp square, with a semantic label.
 class LabeledIconButton extends StatelessWidget {
   const LabeledIconButton({

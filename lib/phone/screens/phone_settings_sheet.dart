@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../lan/hub_client.dart';
 import '../onboarding/first_run_guide.dart';
 import '../phone_controller.dart';
 import '../settings/phone_settings.dart';
 import '../theme/phone_theme.dart';
+import 'main_screen.dart' show ConnectionIcon;
 import 'saved_tvs.dart';
 
 /// Opens the phone settings as a tall sheet.
@@ -160,12 +162,44 @@ class _PhoneSettingsSheetState extends State<PhoneSettingsSheet> {
 
   Widget _section(String title) => Padding(
     padding: const EdgeInsets.only(top: Gap.l, bottom: Gap.xs),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(color: Theme.of(context).colorScheme.primary),
-    ),
+    child: Text(title.toUpperCase(), style: DarkroomText.overline),
   );
+
+  /// The connected TV is the thing people look for, so it leads.
+  Widget _tvCard() {
+    final st = widget.controller.client.state.value;
+    final online = st.phase == HubConnectionPhase.connected;
+    return Container(
+      key: const ValueKey('settings-tv-card'),
+      margin: const EdgeInsets.only(top: Gap.s),
+      padding: const EdgeInsets.all(Gap.m),
+      decoration: BoxDecoration(
+        color: Neutral.i150,
+        borderRadius: BorderRadius.circular(Radii.l),
+      ),
+      child: Row(
+        children: [
+          ConnectionIcon(phase: st.phase),
+          const SizedBox(width: Gap.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  st.hubName ?? 'No TV connected',
+                  style: DarkroomText.heading,
+                ),
+                Text(
+                  online ? 'Connected' : 'Not connected',
+                  style: DarkroomText.caption,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _labelled(String label, Widget child) => Padding(
     padding: const EdgeInsets.symmetric(vertical: Gap.xs),
@@ -210,7 +244,34 @@ class _PhoneSettingsSheetState extends State<PhoneSettingsSheet> {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: Gap.l),
               children: [
-                _section('Layout'),
+                _tvCard(),
+                _section('Feel'),
+                _labelled(
+                  'Interface dimming ${v.interfaceDimming}%',
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Slider(
+                        key: const ValueKey('setting-dimming'),
+                        value: v.interfaceDimming.toDouble(),
+                        min: 0,
+                        max: kMaxInterfaceDimming.toDouble(),
+                        divisions: kMaxInterfaceDimming ~/ 5,
+                        label: '${v.interfaceDimming}%',
+                        semanticFormatterCallback: (x) =>
+                            'Interface dimming ${x.round()} percent',
+                        onChanged: (x) => _s.update(
+                          (s) => s.copyWith(interfaceDimming: x.round()),
+                        ),
+                      ),
+                      Text(
+                        'Lowers the brightness of everything except the '
+                        'picture, for drawing in a dark room.',
+                        style: DarkroomText.caption,
+                      ),
+                    ],
+                  ),
+                ),
                 SwitchListTile(
                   key: const ValueKey('setting-left-handed'),
                   contentPadding: EdgeInsets.zero,
@@ -235,7 +296,6 @@ class _PhoneSettingsSheetState extends State<PhoneSettingsSheet> {
                         _s.update((x) => x.copyWith(englishOnly: s.first)),
                   ),
                 ),
-                _section('Feel'),
                 SwitchListTile(
                   key: const ValueKey('setting-haptics'),
                   contentPadding: EdgeInsets.zero,

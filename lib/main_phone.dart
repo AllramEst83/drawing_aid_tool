@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'font_licenses.dart';
+
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -19,6 +21,7 @@ import 'phone/tools/tool_panel_registry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   var name = 'Phone';
   try {
     final info = await DeviceInfoPlugin().androidInfo;

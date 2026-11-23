@@ -239,17 +239,25 @@ class _MainScreenState extends State<MainScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                _TopBar(
-                  controller: _c,
-                  state: st,
-                  label: _label,
-                  leftHanded: s.leftHanded,
-                  online: online,
-                  onStatus: () => online ? _openSettings() : _client.retryNow(),
-                  onLock: () => setState(() => _locked = true),
-                  onSettings: _openSettings,
+                DimLayer(
+                  percent: s.interfaceDimming,
+                  child: _TopBar(
+                    controller: _c,
+                    state: st,
+                    label: _label,
+                    leftHanded: s.leftHanded,
+                    online: online,
+                    onStatus: () =>
+                        online ? _openSettings() : _client.retryNow(),
+                    onLock: () => setState(() => _locked = true),
+                    onSettings: _openSettings,
+                  ),
                 ),
-                if (!online) _OfflineBanner(client: _client),
+                if (!online)
+                  DimLayer(
+                    percent: s.interfaceDimming,
+                    child: _OfflineBanner(client: _client),
+                  ),
                 Expanded(
                   child: Stack(
                     children: [
@@ -259,24 +267,31 @@ class _MainScreenState extends State<MainScreen> {
                       if (_openTab != null && !picking)
                         Align(
                           alignment: Alignment.bottomCenter,
-                          child: DockedSheet(
-                            key: const ValueKey('docked-sheet'),
-                            fraction: _snap,
-                            onFraction: (f) => setState(() => _snap = f),
-                            onClose: _closePanel,
-                            child: _PanelSheet(
-                              tab: _openTab!,
-                              registry: _registry,
-                              controller: _c,
-                              settings: _settings,
-                              close: _closePanel,
+                          child: DimLayer(
+                            percent: s.interfaceDimming,
+                            child: DockedSheet(
+                              key: const ValueKey('docked-sheet'),
+                              fraction: _snap,
+                              onFraction: (f) => setState(() => _snap = f),
+                              onClose: _closePanel,
+                              child: _PanelSheet(
+                                tab: _openTab!,
+                                registry: _registry,
+                                controller: _c,
+                                settings: _settings,
+                                close: _closePanel,
+                              ),
                             ),
                           ),
                         ),
                     ],
                   ),
                 ),
-                if (!picking) _Toolbar(onTab: _toggleTab, open: _openTab),
+                if (!picking)
+                  DimLayer(
+                    percent: s.interfaceDimming,
+                    child: _Toolbar(onTab: _toggleTab, open: _openTab),
+                  ),
               ],
             ),
           ),
@@ -338,17 +353,26 @@ class _MainScreenState extends State<MainScreen> {
               ),
             )
           else ...[
-            ListenableBuilder(
-              listenable: Listenable.merge([_c, _c.view, _c.timerTick]),
-              builder: (context, _) =>
-                  ActiveToolChips(chips: _registry.chips(_c), enabled: online),
+            DimLayer(
+              percent: s.interfaceDimming,
+              child: Column(
+                children: [
+                  ListenableBuilder(
+                    listenable: Listenable.merge([_c, _c.view, _c.timerTick]),
+                    builder: (context, _) => ActiveToolChips(
+                      chips: _registry.chips(_c),
+                      enabled: online,
+                    ),
+                  ),
+                  _QuickActions(
+                    controller: _c,
+                    online: online,
+                    leftHanded: s.leftHanded,
+                  ),
+                  if (roomy) RecentStrip(controller: _c, online: online),
+                ],
+              ),
             ),
-            _QuickActions(
-              controller: _c,
-              online: online,
-              leftHanded: s.leftHanded,
-            ),
-            if (roomy) RecentStrip(controller: _c, online: online),
             const Spacer(),
           ],
         ],

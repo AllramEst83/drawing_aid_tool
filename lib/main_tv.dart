@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'font_licenses.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -95,6 +98,7 @@ Future<void> main() async {
     advertiser: advertiser,
   );
 
+  registerFontLicenses();
   runApp(
     TvApp(
       server: server,
