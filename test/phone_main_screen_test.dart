@@ -342,6 +342,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('tab-frame')));
       await t.pumpAndSettle();
       Future<void> press(String key) async {
+        // The grouped panel scrolls inside the half-height sheet.
+        await t.ensureVisible(find.byKey(ValueKey(key)));
+        await t.pump();
         await t.tap(find.byKey(ValueKey(key)));
         await t.pump();
       }

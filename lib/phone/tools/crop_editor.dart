@@ -236,7 +236,7 @@ class _CropEditorState extends State<CropEditor> {
   Widget build(BuildContext context) {
     final img = _image;
     return Scaffold(
-      backgroundColor: const Color(0xFF101010),
+      backgroundColor: Neutral.i000,
       body: SafeArea(
         child: Column(
           children: [
@@ -265,7 +265,7 @@ class _CropEditorState extends State<CropEditor> {
                   ? Center(
                       child: Text(
                         _failed ? 'Image unavailable' : 'Loading...',
-                        style: const TextStyle(color: Colors.white70),
+                        style: const TextStyle(color: Neutral.i700),
                       ),
                     )
                   : LayoutBuilder(builder: _buildArea),

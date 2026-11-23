@@ -162,12 +162,16 @@ class _ManageSheetState extends State<ManageSheet> {
           TextButton(
             key: const ValueKey('manage-confirm-cancel'),
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Keep them'),
           ),
           FilledButton(
             key: const ValueKey('manage-confirm-delete'),
+            style: FilledButton.styleFrom(
+              backgroundColor: DarkroomColors.dark.dangerFill,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: Text(n == 1 ? 'Delete image' : 'Delete $n images'),
           ),
         ],
       ),
@@ -232,10 +236,7 @@ class _ManageSheetState extends State<ManageSheet> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Manage storage',
-                  style: theme.textTheme.titleLarge,
-                ),
+                child: Text('Manage storage', style: DarkroomText.title),
               ),
               IconButton(
                 key: const ValueKey('manage-close'),
@@ -245,17 +246,70 @@ class _ManageSheetState extends State<ManageSheet> {
               ),
             ],
           ),
-          if (stats != null) ...[
-            Text(
-              '${formatBytes(stats.bytes)} of ${formatBytes(stats.maxBytes)} '
-              '· ${stats.count} of ${stats.maxCount} images',
-              key: const ValueKey('manage-usage'),
+          if (stats != null)
+            Container(
+              padding: const EdgeInsets.all(Gap.m),
+              decoration: BoxDecoration(
+                color: Neutral.i150,
+                borderRadius: BorderRadius.circular(Radii.l),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    formatBytes(stats.bytes),
+                    key: const ValueKey('manage-used'),
+                    style: DarkroomText.numeric,
+                  ),
+                  Text(
+                    '${formatBytes(stats.bytes)} of ${formatBytes(stats.maxBytes)} '
+                    '· ${stats.count} of ${stats.maxCount} images',
+                    key: const ValueKey('manage-usage'),
+                    style: DarkroomText.label.copyWith(color: Neutral.i700),
+                  ),
+                  const SizedBox(height: Gap.s),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                    child: LinearProgressIndicator(
+                      key: const ValueKey('manage-bar'),
+                      minHeight: 8,
+                      value: fraction,
+                      backgroundColor: Neutral.i300,
+                      color: fraction >= 0.95
+                          ? theme.colorScheme.error
+                          : fraction >= 0.8
+                          ? DarkroomColors.dark.warn
+                          : theme.colorScheme.primary,
+                    ),
+                  ),
+                  if (fraction >= 0.95) ...[
+                    const SizedBox(height: Gap.s),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 18,
+                          color: theme.colorScheme.error,
+                        ),
+                        const SizedBox(width: Gap.xs),
+                        Expanded(
+                          child: Text(
+                            'Storage is almost full. New images will not fit '
+                            'until some are deleted.',
+                            key: const ValueKey('manage-almost-full'),
+                            style: DarkroomText.caption,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(height: Gap.xs),
-            LinearProgressIndicator(value: fraction),
-          ],
           const SizedBox(height: Gap.s),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               SegmentedButton<_Sort>(
                 key: const ValueKey('manage-sort'),
@@ -280,7 +334,6 @@ class _ManageSheetState extends State<ManageSheet> {
                 selected: {_sort},
                 onSelectionChanged: (s) => _setSort(s.first),
               ),
-              const Spacer(),
               TextButton(
                 key: const ValueKey('manage-select-all'),
                 onPressed: _items.isEmpty
@@ -344,7 +397,7 @@ class _ManageSheetState extends State<ManageSheet> {
               builder: (context, snap) {
                 final bytes = snap.data;
                 return bytes == null
-                    ? const ColoredBox(color: Color(0xFF303030))
+                    ? const ColoredBox(color: Neutral.i200)
                     : Image.memory(bytes, fit: BoxFit.cover);
               },
             ),
@@ -379,22 +432,34 @@ class _ManageSheetState extends State<ManageSheet> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.all(Gap.m),
-        child: SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            key: const ValueKey('manage-delete'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Deleting here removes the image from the TV and from every '
+              'album and scene that uses it.',
+              textAlign: TextAlign.center,
+              style: DarkroomText.caption,
             ),
-            onPressed: n == 0 || _busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline),
-            label: Text(
-              n == 0
-                  ? 'Select images to delete'
-                  : 'Delete $n (frees ${formatBytes(_chosenBytes)})',
+            const SizedBox(height: Gap.s),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: const ValueKey('manage-delete'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: DarkroomColors.dark.dangerFill,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: n == 0 || _busy ? null : _delete,
+                icon: const Icon(Icons.delete_outline),
+                label: Text(
+                  n == 0
+                      ? 'Select images to delete'
+                      : 'Delete $n (frees ${formatBytes(_chosenBytes)})',
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
