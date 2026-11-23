@@ -64,18 +64,28 @@ class _FirstRunGuideState extends State<FirstRunGuide> {
                 ),
               ),
               const Spacer(),
-              Icon(step.icon, size: 96, color: scheme.primary),
+              Center(
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(Radii.xl),
+                  ),
+                  child: Icon(step.icon, size: 56, color: scheme.primary),
+                ),
+              ),
               const SizedBox(height: Gap.xl),
               Text(
                 step.title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: DarkroomText.display,
               ),
               const SizedBox(height: Gap.m),
               Text(
                 step.text,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
+                style: DarkroomText.body.copyWith(color: Neutral.i700),
               ),
               const Spacer(),
               Row(

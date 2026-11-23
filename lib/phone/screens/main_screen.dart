@@ -314,6 +314,9 @@ class _MainScreenState extends State<MainScreen> {
                         maxEdge: s.previewMaxEdge,
                         onTouch: _coachVisible ? _dismissCoach : null,
                       ),
+                      if (_client.state.value.phase ==
+                          HubConnectionPhase.appNotOpen)
+                        _PreviewUnavailable(onRetry: _client.retryNow),
                       if (_coachVisible && s.guideSeen)
                         CoachMark(onDismiss: _dismissCoach),
                     ],
@@ -384,7 +387,6 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final name = label ?? state.hubName ?? 'Drawing Aid TV';
     final status = Expanded(
       child: Semantics(
@@ -402,11 +404,7 @@ class _TopBar extends StatelessWidget {
             child: Row(
               children: [
                 const SizedBox(width: Gap.s),
-                Icon(
-                  Icons.circle,
-                  size: 12,
-                  color: online ? context.darkroom.ok : scheme.outline,
-                ),
+                ConnectionIcon(phase: state.phase, size: 20),
                 const SizedBox(width: Gap.s),
                 Flexible(
                   child: Column(
@@ -658,6 +656,102 @@ class _PanelSheet extends StatelessWidget {
   }
 }
 
+/// The icon of a connection state: its own shape and colour, never colour
+/// alone. Reconnecting spins; that is information, so it ignores reduce motion.
+class ConnectionIcon extends StatelessWidget {
+  const ConnectionIcon({super.key, required this.phase, this.size = 24});
+
+  final HubConnectionPhase phase;
+  final double size;
+
+  static Color colorOf(BuildContext context, HubConnectionPhase phase) {
+    final d = context.darkroom;
+    return switch (phase) {
+      HubConnectionPhase.connected => d.ok,
+      HubConnectionPhase.offline => Theme.of(context).colorScheme.error,
+      HubConnectionPhase.appNotOpen => Neutral.i600,
+      _ => d.warn,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorOf(context, phase);
+    return switch (phase) {
+      HubConnectionPhase.connected => Icon(Icons.tv, size: size, color: color),
+      HubConnectionPhase.offline => Icon(
+        Icons.wifi_off,
+        size: size,
+        color: color,
+      ),
+      HubConnectionPhase.appNotOpen => Icon(
+        Icons.tv_off,
+        size: size,
+        color: color,
+      ),
+      HubConnectionPhase.reconnecting => _Spinner(size: size, color: color),
+      _ => Icon(Icons.sync, size: size, color: color),
+    };
+  }
+}
+
+class _Spinner extends StatefulWidget {
+  const _Spinner({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctl = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _ctl,
+    child: Icon(Icons.sync, size: widget.size, color: widget.color),
+  );
+}
+
+class _PreviewUnavailable extends StatelessWidget {
+  const _PreviewUnavailable({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Neutral.i150,
+    child: InkWell(
+      key: const ValueKey('preview-unavailable'),
+      onTap: onRetry,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Preview unavailable', style: DarkroomText.heading),
+            const SizedBox(height: Gap.xs),
+            Text('Tap to retry', style: DarkroomText.caption),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// What the phone says when the TV is not connected: its icon, colour and
+/// copy, and the next step when there is one. A reconnect needs no decision.
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner({required this.client});
 
@@ -666,7 +760,6 @@ class _OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = client.state.value;
-    final scheme = Theme.of(context).colorScheme;
     final String text;
     var showActions = true;
     switch (st.phase) {
@@ -678,30 +771,41 @@ class _OfflineBanner extends StatelessWidget {
         text = 'Reconnecting to ${st.hubName ?? 'the TV'}...';
         showActions = false;
     }
-    return Material(
-      color: scheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(Gap.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(text, style: TextStyle(color: scheme.onErrorContainer)),
-            if (showActions)
-              Wrap(
-                spacing: Gap.s,
-                children: [
-                  TextButton(
-                    onPressed: client.retryNow,
-                    child: const Text('Try again'),
-                  ),
-                  TextButton(
-                    onPressed: client.disconnect,
-                    child: const Text('Scan QR code'),
-                  ),
-                ],
-              ),
-          ],
-        ),
+    final color = ConnectionIcon.colorOf(context, st.phase);
+    return Container(
+      key: const ValueKey('connection-state'),
+      margin: const EdgeInsets.fromLTRB(Gap.m, 0, Gap.m, Gap.s),
+      padding: const EdgeInsets.all(Gap.m),
+      decoration: BoxDecoration(
+        color: Neutral.i150,
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(Radii.m),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ConnectionIcon(phase: st.phase),
+              const SizedBox(width: Gap.s),
+              Expanded(child: Text(text, style: DarkroomText.body)),
+            ],
+          ),
+          if (showActions)
+            Wrap(
+              spacing: Gap.s,
+              children: [
+                FilledButton.tonal(
+                  onPressed: client.retryNow,
+                  child: const Text('Try again'),
+                ),
+                TextButton(
+                  onPressed: client.disconnect,
+                  child: const Text('Scan QR code'),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
