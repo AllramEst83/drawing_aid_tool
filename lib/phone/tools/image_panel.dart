@@ -3,9 +3,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../images/uploader.dart';
 import '../library/library_sheet.dart';
+import '../library/manage_sheet.dart';
 import '../phone_controller.dart';
 import '../scenes/scenes_sheet.dart';
 import '../theme/phone_theme.dart';
+import 'layers_section.dart';
 import 'tool_panel_registry.dart';
 
 /// The Image tab: open the library, add from the gallery or camera, watch the
@@ -33,10 +35,7 @@ class ImagePanel extends StatelessWidget {
 
   Future<void> _pickGallery(BuildContext context) async {
     try {
-      final files = await picker.pickMultiImage(
-        maxWidth: 2560,
-        maxHeight: 2560,
-      );
+      final files = await picker.pickMultiImage();
       if (files.isNotEmpty) {
         _c.uploader.add(files.map(PickedUploadSource.new));
       }
@@ -47,16 +46,27 @@ class ImagePanel extends StatelessWidget {
 
   Future<void> _pickCamera(BuildContext context) async {
     try {
-      final file = await picker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: 2560,
-        maxHeight: 2560,
-      );
+      final file = await picker.pickImage(source: ImageSource.camera);
       if (file != null) _c.uploader.add([PickedUploadSource(file)]);
     } catch (_) {
       if (context.mounted) _toast(context, "Couldn't open the camera");
     }
   }
+
+  /// Three equal actions; they stack one per line at large text sizes.
+  Widget _equalActions(BuildContext context, List<Widget> actions) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+          final per = big ? 1 : actions.length;
+          final w = (box.maxWidth - Gap.s * (per - 1)) / per;
+          return Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.s,
+            children: [for (final a in actions) SizedBox(width: w, child: a)],
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -66,36 +76,44 @@ class ImagePanel extends StatelessWidget {
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: Gap.s,
-            runSpacing: Gap.s,
-            children: [
-              FilledButton.icon(
-                key: const ValueKey('open-library'),
-                onPressed: enabled
-                    ? () => showLibrarySheet(
-                        context,
-                        _c,
-                        onAdd: () => _pickGallery(context),
-                      )
-                    : null,
-                icon: const Icon(Icons.collections),
-                label: const Text('Library'),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('add-gallery'),
-                onPressed: enabled ? () => _pickGallery(context) : null,
-                icon: const Icon(Icons.photo_library),
-                label: const Text('Add images'),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('add-camera'),
-                onPressed: enabled ? () => _pickCamera(context) : null,
-                icon: const Icon(Icons.photo_camera),
-                label: const Text('Camera'),
-              ),
-            ],
-          ),
+          _equalActions(context, [
+            FilledButton.tonalIcon(
+              key: const ValueKey('open-library'),
+              onPressed: enabled
+                  ? () => showLibrarySheet(
+                      context,
+                      _c,
+                      onAdd: () => _pickGallery(context),
+                    )
+                  : null,
+              icon: const Icon(Icons.collections),
+              label: const Text('Library'),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('add-gallery'),
+              onPressed: enabled ? () => _pickGallery(context) : null,
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Add images'),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('add-camera'),
+              onPressed: enabled ? () => _pickCamera(context) : null,
+              icon: const Icon(Icons.photo_camera),
+              label: const Text('Camera'),
+            ),
+          ]),
+          LayersSection(controller: _c, online: enabled),
+          if (_c.isOwner)
+            ListTile(
+              key: const ValueKey('open-manage'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.storage_outlined),
+              title: const Text('Manage storage'),
+              subtitle: const Text('See what the TV holds and delete images'),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: enabled,
+              onTap: enabled ? () => showManageSheet(context, _c) : null,
+            ),
           ListTile(
             key: const ValueKey('open-scenes'),
             contentPadding: EdgeInsets.zero,
@@ -165,8 +183,12 @@ class _UploadRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(item.name, overflow: TextOverflow.ellipsis),
         subtitle: item.status == UploadStatus.failed
-            ? Text(item.error ?? ImageUploader.failedMessage)
+            ? Text(
+                item.error ?? ImageUploader.failedMessage,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              )
             : LinearProgressIndicator(
+                minHeight: 3,
                 value: item.status == UploadStatus.uploading
                     ? item.progress
                     : (item.status == UploadStatus.done ? 1 : null),

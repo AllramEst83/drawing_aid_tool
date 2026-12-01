@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/images/share_intake.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/scenes/scenes_sheet.dart';
-import 'package:drawing_poc/phone/screens/main_screen.dart';
-import 'package:drawing_poc/phone/theme/phone_theme.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/images/share_intake.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/scenes/scenes_sheet.dart';
+import 'package:drawing_aid_tool/phone/screens/main_screen.dart';
+import 'package:drawing_aid_tool/phone/theme/phone_theme.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,7 +121,7 @@ void main() {
     Future<void> pumpMain(WidgetTester t, PhoneAppController c) async {
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: MainScreen(controller: c, shareIntake: _NoShare()),
         ),
       );

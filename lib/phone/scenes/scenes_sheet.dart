@@ -201,7 +201,7 @@ class _ScenesSheetState extends State<ScenesSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Saved scenes', style: Theme.of(context).textTheme.titleMedium),
+          Text('Saved scenes', style: DarkroomText.title),
           const SizedBox(height: Gap.s),
           Row(
             children: [

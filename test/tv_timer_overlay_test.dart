@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/scene/viewer.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
-import 'package:drawing_poc/tv/settings/tv_settings.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/scene/viewer.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/tv/settings/tv_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

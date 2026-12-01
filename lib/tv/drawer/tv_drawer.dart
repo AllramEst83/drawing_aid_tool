@@ -9,11 +9,12 @@ import '../update/updater.dart';
 import 'about.dart';
 import 'check_updates.dart';
 import 'connected_phones.dart';
+import 'images_panel.dart';
 import 'remote_shortcuts_panel.dart';
 import 'settings_panel.dart';
 import 'tv_widgets.dart';
 
-enum _Panel { phones, settings, shortcuts, updates, about }
+enum _Panel { phones, images, settings, shortcuts, updates, about }
 
 /// Left-side drawer over the dimmed viewer. Opening and closing (Back, Menu)
 /// is owned by the caller; focus starts on the first item.
@@ -88,12 +89,17 @@ class TvDrawerState extends State<TvDrawer> {
       context,
       message: 'Close Drawing Aid? Connected phones will go offline.',
       confirmLabel: 'Exit',
+      cancelLabel: 'Stay',
     );
     if (ok) await widget.onExit();
   }
 
   Widget _panelWidget(_Panel p) => switch (p) {
     _Panel.phones => ConnectedPhonesPanel(server: widget.server),
+    _Panel.images => ImagesPanel(
+      images: widget.images,
+      storage: widget.storage,
+    ),
     _Panel.settings => SettingsPanel(
       settings: widget.settings,
       server: widget.server,
@@ -121,6 +127,7 @@ class TvDrawerState extends State<TvDrawer> {
     bool autofocus = false,
     bool badge = false,
     bool selected = false,
+    bool danger = false,
     FocusNode? focusNode,
   }) => TvFocusable(
     autofocus: autofocus,
@@ -128,23 +135,40 @@ class TvDrawerState extends State<TvDrawer> {
     onTap: onTap,
     focusedColor: TvColors.focusFill,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      height: 72,
+      padding: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
-        color: selected ? TvColors.surfaceHi : null,
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? TvColors.rowActive : null,
+        borderRadius: BorderRadius.circular(TvGap.rowRadius),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 28),
+          Container(
+            width: 6,
+            height: 40,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: selected ? TvColors.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          Icon(icon, size: 32, color: danger ? TvColors.danger : null),
           const SizedBox(width: 14),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 22))),
+          Expanded(
+            child: Text(
+              label,
+              style: TvText.item.copyWith(
+                color: danger ? TvColors.danger : TvColors.text,
+              ),
+            ),
+          ),
           if (badge)
             Container(
               key: const ValueKey('update-badge'),
               width: 14,
               height: 14,
               decoration: const BoxDecoration(
-                color: TvColors.amber,
+                color: TvColors.warn,
                 shape: BoxShape.circle,
               ),
             ),
@@ -162,13 +186,13 @@ class TvDrawerState extends State<TvDrawer> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0xB3000000)),
+            child: const ColoredBox(color: TvColors.scrim),
           ),
         ),
         Align(
           alignment: Alignment.centerLeft,
           child: Material(
-            color: TvColors.surface,
+            color: TvColors.drawer,
             child: SizedBox(
               height: double.infinity,
               child: FocusTraversalGroup(
@@ -197,6 +221,12 @@ class TvDrawerState extends State<TvDrawer> {
                                   Icons.devices,
                                   () => setState(() => _panel = _Panel.phones),
                                   selected: panel == _Panel.phones,
+                                ),
+                                _item(
+                                  'Images',
+                                  Icons.photo_library_outlined,
+                                  () => setState(() => _panel = _Panel.images),
+                                  selected: panel == _Panel.images,
                                 ),
                                 _item(
                                   'Settings',
@@ -234,6 +264,7 @@ class TvDrawerState extends State<TvDrawer> {
                                   'Exit app',
                                   Icons.power_settings_new,
                                   _exit,
+                                  danger: true,
                                 ),
                               ],
                             ),
@@ -244,12 +275,17 @@ class TvDrawerState extends State<TvDrawer> {
                     if (panel != null)
                       Container(
                         key: ValueKey('panel-${panel.name}'),
-                        width: 600,
+                        width: panel == _Panel.images
+                            ? (MediaQuery.sizeOf(context).width - 320).clamp(
+                                600.0,
+                                1100.0,
+                              )
+                            : 600,
                         height: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: const BoxDecoration(
                           border: Border(
-                            left: BorderSide(color: TvColors.border),
+                            left: BorderSide(color: TvColors.hairline),
                           ),
                         ),
                         child: _panelWidget(panel),

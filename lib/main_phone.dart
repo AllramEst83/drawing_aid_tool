@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'font_licenses.dart';
+
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -19,6 +21,7 @@ import 'phone/tools/tool_panel_registry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   var name = 'Phone';
   try {
     final info = await DeviceInfoPlugin().androidInfo;
@@ -161,8 +164,7 @@ class _PhoneAppState extends State<PhoneApp> {
     if (settings == null) {
       return MaterialApp(
         title: 'Drawing Aid',
-        theme: PhoneTheme.light(),
-        darkTheme: PhoneTheme.dark(),
+        theme: PhoneTheme.dark(),
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
@@ -172,9 +174,8 @@ class _PhoneAppState extends State<PhoneApp> {
         final v = settings.value;
         return MaterialApp(
           title: 'Drawing Aid',
-          theme: PhoneTheme.light(),
-          darkTheme: PhoneTheme.dark(),
-          themeMode: v.themeMode,
+          theme: PhoneTheme.dark(),
+          themeMode: ThemeMode.dark,
           locale: v.englishOnly ? const Locale('en') : null,
           home: !v.guideSeen
               ? FirstRunGuide(onDone: settings.markGuideSeen)

@@ -1,4 +1,4 @@
-package com.codedbykay.drawing_poc
+package com.codedbykay.drawing_aid_tool
 
 import android.content.Context
 import android.content.Intent
@@ -27,13 +27,13 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         // Android filters multicast packets unless a lock is held; mDNS TV discovery needs them.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_poc/multicast")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_aid_tool/multicast")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "acquire" -> {
                         if (multicastLock == null) {
                             val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                            multicastLock = wifi.createMulticastLock("drawing_poc_discovery").apply {
+                            multicastLock = wifi.createMulticastLock("drawing_aid_tool_discovery").apply {
                                 setReferenceCounted(false)
                             }
                         }
@@ -50,7 +50,7 @@ class MainActivity : FlutterActivity() {
 
         // Share-to-app: images shared from other apps are copied to the cache and
         // handed to Dart as file paths; Dart asks for them with `takePending`.
-        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_poc/share")
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_aid_tool/share")
         shareChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "takePending" -> {
@@ -66,7 +66,7 @@ class MainActivity : FlutterActivity() {
         }
 
         // The TV app installs its own LAN OTA update from the app cache directory.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_poc/installer")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drawing_aid_tool/installer")
             .setMethodCallHandler { call, result ->
                 if (call.method != "install") {
                     result.notImplemented()

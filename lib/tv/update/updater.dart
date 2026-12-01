@@ -370,7 +370,7 @@ Future<void> _httpDownload(
   }
 }
 
-const _installerChannel = MethodChannel('drawing_poc/installer');
+const _installerChannel = MethodChannel('drawing_aid_tool/installer');
 
 Future<InstallResult> _platformInstaller(String path) async {
   try {

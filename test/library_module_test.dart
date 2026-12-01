@@ -4,10 +4,11 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/library/image_routes.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/library/image_routes.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/library/library_module.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -359,6 +360,117 @@ void main() {
       expect(r['code'], HubErrorCode.forbidden);
       expect(await rig.db.imageById('img_a'), isNotNull);
       expect(rig.imageStore!.fileFor('img_a', 'full').existsSync(), isTrue);
+    });
+  });
+
+  group('image management', () {
+    test('list carries size, and sorts by size or name', () async {
+      await start();
+      await seed('img_a', name: 'Zebra', bytes: 500, usedAt: 300);
+      await seed('img_b', name: 'apple', bytes: 9000, usedAt: 200);
+      await seed('img_c', name: 'Mango', bytes: 40, usedAt: 100);
+      final r = await owner.request('library.list', {'sort': 'size'});
+      expect(ids(r), ['img_b', 'img_a', 'img_c']);
+      final first = (r['result']['items'] as List).first as Map;
+      expect(first['bytes'], 9000);
+      expect(first['onScreen'], isFalse);
+      expect(first['scenes'], 0);
+      expect(
+        ids(await owner.request('library.list', {'sort': 'name'})),
+        ['img_b', 'img_c', 'img_a'], // apple, Mango, Zebra
+      );
+      expect(ids(await owner.request('library.list', {'sort': 'added'})), [
+        'img_a',
+        'img_b',
+        'img_c',
+      ]);
+      expect(
+        (await owner.request('library.list', {'sort': 'colour'}))['code'],
+        HubErrorCode.invalid,
+      );
+    });
+
+    test('list says what is on screen and which scenes use an image', () async {
+      await start();
+      await seed('img_a');
+      await seed('img_b');
+      await seed('img_c');
+      await owner.request('image.select', {'imageId': 'img_a'});
+      await owner.request('layer.add', {'imageId': 'img_b'});
+      expect(
+        (await owner.request('scene.save', {'name': 'Both'}))['t'],
+        HubMsg.ok,
+      );
+      await owner.request('image.select', {'imageId': 'img_c'});
+      final r = await owner.request('library.list', {});
+      final by = {
+        for (final i in r['result']['items'] as List) i['id']: i as Map,
+      };
+      expect(by['img_c']!['onScreen'], isTrue);
+      expect(by['img_c']!['scenes'], 0);
+      expect(by['img_a']!['onScreen'], isFalse);
+      expect(by['img_a']!['scenes'], 1);
+      expect(by['img_b']!['scenes'], 1);
+    });
+
+    test('delete ids removes many, skips unknown, one event each', () async {
+      await start();
+      for (final id in ['img_a', 'img_b', 'img_c']) {
+        await seed(id);
+      }
+      final other = await rig.onboardPhone('Other');
+      final r = await owner.request('library.delete', {
+        'ids': ['img_a', 'img_c', 'nope', 'img_a'],
+      });
+      expect(r['t'], HubMsg.ok);
+      expect(r['result']['deleted'], ['img_a', 'img_c']);
+      await other.waitFor(
+        (m) =>
+            m['t'] == HubMsg.event &&
+            m['kind'] == 'library.deleted' &&
+            (m['data'] as Map)['id'] == 'img_c',
+      );
+      expect(await rig.db.imageById('img_a'), isNull);
+      expect(await rig.db.imageById('img_c'), isNull);
+      expect(await rig.db.imageById('img_b'), isNotNull);
+      for (final v in ['full', 'thumb', 'preview']) {
+        expect(rig.imageStore!.fileFor('img_a', v).existsSync(), isFalse);
+      }
+    });
+
+    test('deleting an image removes its layer from the composite', () async {
+      await start();
+      await seed('img_a');
+      await seed('img_b');
+      await owner.request('image.select', {'imageId': 'img_a'});
+      await owner.request('layer.add', {'imageId': 'img_b'});
+      await owner.request('library.delete', {
+        'ids': ['img_b'],
+      });
+      expect(rig.scene!.current.layers.map((l) => l.imageId), ['img_a']);
+    });
+
+    test('bad ids and a controller are refused, nothing removed', () async {
+      await start();
+      await seed('img_a');
+      for (final bad in <Object?>[
+        'img_a',
+        <Object?>[],
+        [1],
+        [''],
+        List.generate(kMaxDeleteBatch + 1, (i) => 'x$i'),
+      ]) {
+        expect(
+          (await owner.request('library.delete', {'ids': bad}))['code'],
+          HubErrorCode.invalid,
+        );
+      }
+      final other = await rig.onboardPhone('Controller');
+      final r = await other.request('library.delete', {
+        'ids': ['img_a'],
+      });
+      expect(r['code'], HubErrorCode.forbidden);
+      expect(await rig.db.imageById('img_a'), isNotNull);
     });
   });
 

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Flutter token map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .card { background: #1A1A1A; border: 1px solid #2B2B2B; border-radius: 18px; padding: 24px; }
+  .dk pre { margin: 12px 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; color: #C8C8C8; white-space: pre; overflow: hidden; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; padding: 16px 18px; }
+  .dk .tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; line-height: 1.45; }
+  .dk .tbl th { text-align: left; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8F8F8F; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #363636; }
+  .dk .tbl td { padding: 9px 10px; border-bottom: 1px solid #262626; vertical-align: top; color: #C8C8C8; }
+  .dk .tbl td:first-child { color: #F2F2F2; font-weight: 500; }
+  .dk .tbl code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: #8FB4CC; }
+  .dk .sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 8px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
+  .dk h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; font-weight: 600; margin: 6px 0 0; }
+  .dk .pt { font-size: 12px; font-weight: 700; color: #0C1A22; background: #8FB4CC; border-radius: 6px; padding: 2px 7px; margin-right: 8px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:3500px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:28px">
+
+  <div>
+    <div class="ov">Implementation · Flutter</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Token map for the repo</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1100px; margin-top:8px">How every Darkroom value lands in code. Existing names (<span style="font-family:ui-monospace, Menlo, Consolas, monospace; color:#8FB4CC; font-size:15px">Gap</span>, <span style="font-family:ui-monospace, Menlo, Consolas, monospace; color:#8FB4CC; font-size:15px">kTapTarget</span>, <span style="font-family:ui-monospace, Menlo, Consolas, monospace; color:#8FB4CC; font-size:15px">TvColors</span>) are kept, so screens change by editing values, not by rewriting widgets. Class and file names beyond those in the inventory are proposals.</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start">
+
+    <div class="card">
+      <div class="ov">Phone · theme</div>
+      <h3>One dark ColorScheme, one extension</h3>
+<pre>// phone_theme.dart
+const _ink100 = Color(0xFF121212);
+
+final darkroomScheme = ColorScheme(
+  brightness: Brightness.dark,
+  primary:            Color(0xFF8FB4CC),
+  onPrimary:          Color(0xFF0C1A22),
+  primaryContainer:   Color(0xFF262C30), // 16% accent over L0
+  onPrimaryContainer: Color(0xFFD6E4EE),
+  secondary:          Color(0xFFC8C8C8),
+  onSecondary:        Color(0xFF121212),
+  error:              Color(0xFFE58C80),
+  onError:            Color(0xFF2B0A06),
+  surface:                   Color(0xFF121212),
+  onSurface:                 Color(0xFFF2F2F2),
+  onSurfaceVariant:          Color(0xFF8F8F8F),
+  surfaceContainerLow:       Color(0xFF1A1A1A),
+  surfaceContainer:          Color(0xFF1A1A1A),
+  surfaceContainerHigh:      Color(0xFF232323),
+  surfaceContainerHighest:   Color(0xFF2B2B2B),
+  outline:                   Color(0xFF4A4A4A),
+  outlineVariant:            Color(0xFF2B2B2B),
+  scrim:                     Color(0xFF000000),
+  shadow:                    Color(0xFF000000),
+);
+
+ThemeData darkroomTheme() => ThemeData(
+  useMaterial3: true,
+  colorScheme: darkroomScheme,
+  scaffoldBackgroundColor: _ink100,
+  fontFamily: 'Inter',
+  textTheme: darkroomText,
+  extensions: const [DarkroomColors.dark],
+);</pre>
+      <pre style="margin-top:14px">// ThemeExtension for what M3 has no slot for
+class DarkroomColors extends ThemeExtension {
+  final Color ok, warn, rest, dangerFill;
+  final Color focusRing, hairline, picture;
+  static const dark = DarkroomColors(
+    ok:         Color(0xFF6FB58E),
+    warn:       Color(0xFFD6A94E),
+    rest:       Color(0xFFA9A3D4), // lavender, eye rest only
+    dangerFill: Color(0xFFB64A3E), // final confirm only
+    focusRing:  Color(0x668FB4CC), // 40%
+    hairline:   Color(0xFF2B2B2B),
+    picture:    Color(0x0FFFFFFF), // glow edge, 6%
+  );
+}</pre>
+    </div>
+
+    <div class="card">
+      <div class="ov">TV · palette</div>
+      <h3>TvColors, values replaced</h3>
+<pre>// tv_colors.dart
+class TvColors {
+  static const black      = Color(0xFF000000); // picture, calibration
+  static const canvas     = Color(0xFF0A0A0A);
+  static const drawer     = Color(0xFF141414);
+  static const surface    = Color(0xFF1A1A1A); // panels
+  static const row        = Color(0xFF232323); // rows, dialogs
+  static const rowActive  = Color(0xFF232323); // + 6px accent bar
+  static const hairline   = Color(0xFF2B2B2B);
+  static const track      = Color(0xFF363636);
+
+  static const text       = Color(0xFFF2F2F2);
+  static const textMid    = Color(0xFFC8C8C8);
+  static const textLow    = Color(0xFF8F8F8F); // 20px floor
+  static const disabled   = Color(0xFF5C5C5C);
+
+  static const accent     = Color(0xFF8FB4CC);
+  static const onAccent   = Color(0xFF0C1A22);
+  static const focusFill  = Color(0x248FB4CC); // 14%
+  static const focusRing  = Color(0xFF8FB4CC); // 4px
+
+  static const ok         = Color(0xFF6FB58E);
+  static const warn       = Color(0xFFD6A94E);
+  static const danger     = Color(0xFFE58C80); // text and line
+  static const dangerFill = Color(0xFFB64A3E);
+  static const rest       = Color(0xFFA9A3D4);
+
+  static const veil       = Color(0xCC000000); // 80%
+  static const scrim      = Color(0x9E000000); // 62%
+}</pre>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; align-items:start">
+
+    <div class="card">
+      <div class="ov">Phone · scale</div>
+      <h3>Spacing, radius, tap, motion</h3>
+<pre>class Gap {
+  static const xs = 4.0,  s = 8.0, m = 16.0,
+               l = 24.0, xl = 32.0;
+}
+const kTapTarget = 48.0;
+
+class Radii {
+  static const s = 8.0,  m = 12.0, l = 18.0,
+               xl = 28.0, pill = 999.0;
+}
+
+class Motion {
+  static const tap     = Duration(milliseconds: 100);
+  static const control = Duration(milliseconds: 150);
+  static const dialog  = Duration(milliseconds: 180);
+  static const sheet   = Duration(milliseconds: 240);
+  static const curve   = Cubic(0.2, 0.0, 0.0, 1.0);
+}
+
+class TvGap {
+  static const xs = 8.0, s = 16.0, m = 24.0,
+               l = 32.0, xl = 48.0;
+  static const rowRadius = 10.0;
+  static const ring = 4.0;
+  static const focus = Duration(milliseconds: 120);
+}</pre>
+    </div>
+
+    <div class="card">
+      <div class="ov">Phone · type</div>
+      <h3>Space Grotesk for titles and numbers</h3>
+      <table class="tbl">
+        <tr><th>Role</th><th>Size / line</th><th>Face · weight</th></tr>
+        <tr><td>display</td><td class="n">32 / 38</td><td>Space Grotesk 700</td></tr>
+        <tr><td>title</td><td class="n">22 / 28</td><td>Space Grotesk 600</td></tr>
+        <tr><td>heading</td><td class="n">17 / 24</td><td>Inter 600</td></tr>
+        <tr><td>body</td><td class="n">15 / 22</td><td>Inter 400</td></tr>
+        <tr><td>button</td><td class="n">15 / 20</td><td>Inter 600</td></tr>
+        <tr><td>label</td><td class="n">14 / 20</td><td>Inter 500</td></tr>
+        <tr><td>caption</td><td class="n">12 / 16</td><td>Inter 400</td></tr>
+        <tr><td>overline</td><td class="n">11, caps, +0.16em</td><td>Inter 600</td></tr>
+        <tr><td>numeric</td><td class="n">40 / 44</td><td>Space Grotesk 700, tabular</td></tr>
+        <tr><td>timer</td><td class="n">64 / 68</td><td>Space Grotesk 700, tabular</td></tr>
+      </table>
+<pre style="margin-top:14px">// pubspec.yaml
+fonts:
+  - family: Inter
+    fonts: [ {asset: assets/fonts/Inter.ttf} ]
+  - family: Space Grotesk
+    fonts: [ {asset: assets/fonts/SpaceGrotesk.ttf} ]
+// numbers: fontFeatures [FontFeature.tabularFigures()]</pre>
+    </div>
+
+    <div class="card">
+      <div class="ov">TV · scale</div>
+      <h3>1080p logical pixels, 20 px floor</h3>
+      <table class="tbl">
+        <tr><th>Role</th><th>Size / line</th><th>Used for</th></tr>
+        <tr><td>pin</td><td class="n">96</td><td>PIN, rest and session figures</td></tr>
+        <tr><td>banner</td><td class="n">56 / 64</td><td>Welcome, Rest, Session</td></tr>
+        <tr><td>timer</td><td class="n">56</td><td>Corner timer</td></tr>
+        <tr><td>title</td><td class="n">32 / 40</td><td>Panel titles</td></tr>
+        <tr><td>dialog</td><td class="n">28 / 38</td><td>Dialog titles</td></tr>
+        <tr><td>item</td><td class="n">26 / 32</td><td>Drawer, buttons</td></tr>
+        <tr><td>body</td><td class="n">22 / 30</td><td>Rows, paragraphs</td></tr>
+        <tr><td>caption</td><td class="n">20 / 26</td><td>Chips, captions, group headers</td></tr>
+      </table>
+      <div style="font-size:13px; line-height:1.5; color:#8F8F8F; margin-top:12px">Drawer item 72 px, button 64 px, panel row 72 to 88 px, panel width 600 to 1100 px.</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start">
+
+    <div class="card">
+      <div class="ov">What changes in the app</div>
+      <h3>Proposed changes to current behaviour</h3>
+      <table class="tbl">
+        <tr><th style="width:34%">Area</th><th>Change from today</th></tr>
+        <tr><td>Main screen</td><td>Tool chips move below the preview. Undo and Redo move to a thumb row under it, next to Mirror and Fit. The top bar keeps only status, Lock and Settings.</td></tr>
+        <tr><td>Recent</td><td>New filmstrip of the last six pictures under the quick row, with a link into the Library.</td></tr>
+        <tr><td>Sheets</td><td>Image, Frame, Guides, Values and Timer become docked, non-modal sheets with peek, half and full snaps (30, 50, 92 percent). The preview stays visible and live.</td></tr>
+        <tr><td>Values</td><td>"Hold to compare" is pinned at the foot of the sheet.</td></tr>
+        <tr><td>Settings</td><td>New Feel group: Interface dimming (0 to 60 percent), left-handed layout, haptics.</td></tr>
+        <tr><td>Connection</td><td>Four distinct states, each with its own icon, colour and copy, replacing the single banner.</td></tr>
+        <tr><td>Destructive steps</td><td>Row-level delete is outlined, never filled. Filled red appears only on the final confirm button, which names the count.</td></tr>
+        <tr><td>Overlays</td><td>Neutral black replaces the navy overlay tint everywhere.</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="ov">TV changes and open questions</div>
+      <h3>TV changes, then decisions for you</h3>
+      <table class="tbl">
+        <tr><th style="width:34%">Area</th><th>Change from today</th></tr>
+        <tr><td>Type floor</td><td>Captions go from 14 to 20 px. Drawer items to 26 px. Nothing on the TV is below 20.</td></tr>
+        <tr><td>Focus</td><td>4 px accent ring plus a 14 percent fill on every focusable element. No scaling.</td></tr>
+        <tr><td>Images panel</td><td>Widened to 1100 px, with two-line captions: name, then size and state.</td></tr>
+        <tr><td>Rest and break</td><td>Lavender for eye rest only, so a break never reads as an error or a selection.</td></tr>
+        <tr><td>Dialogs</td><td>Focus starts on Cancel. Cancel buttons are worded ("Keep them", "Stay") rather than bare.</td></tr>
+      </table>
+      <div class="ov" style="margin-top:22px">Please confirm</div>
+      <table class="tbl">
+        <tr><td style="width:34%">Light theme</td><td>Darkroom is designed dark only. Today's Settings offers System, Light and Dark. Keep Light, or retire it?</td></tr>
+        <tr><td>Fonts</td><td>Inter and Space Grotesk both need bundling as assets. Both are open licensed.</td></tr>
+        <tr><td>New features shown</td><td>Recent filmstrip, Interface dimming and four phone limits (6 guides, 8 palette, 6 layers, 4 phones) are drawn as I understood them. Check each against the code.</td></tr>
+        <tr><td>Names</td><td>Beyond Gap, kTapTarget and TvColors, class names here are suggestions.</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":3500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

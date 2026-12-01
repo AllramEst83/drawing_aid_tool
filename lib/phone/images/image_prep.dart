@@ -6,15 +6,17 @@ import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
 
 import '../../image_header.dart';
+import 'jpeg_strip.dart';
 
-/// Long edge limit of images stored on the TV (4K screen).
-const kMaxLongEdge = 2560;
+/// Long edge limit of images stored on the TV. Above a 4K panel's 3840 px so a
+/// full-screen image is never enlarged and zoom has headroom.
+const kMaxLongEdge = 4096;
 
 /// Photos with more pixels than this are refused before decoding.
 const kMaxSourcePixels = 64 * 1000 * 1000;
 
-/// JPEG quality used for prepared images.
-const kJpegQuality = 88;
+/// JPEG quality used when an image has to be encoded (once, never twice).
+const kJpegQuality = 95;
 
 /// The picked file cannot be read as an image.
 class ImagePrepException implements Exception {
@@ -29,7 +31,7 @@ class ImagePrepException implements Exception {
 }
 
 /// An image ready for upload: orientation applied, metadata stripped,
-/// long edge at most [kMaxLongEdge].
+/// long edge at most [kMaxLongEdge], compressed at most once.
 class PreparedImage {
   const PreparedImage({
     required this.bytes,
@@ -72,6 +74,24 @@ PreparedImage? prepareImageSync(Uint8List source) {
     return null;
   }
   if (decoded == null) return null;
+
+  // An upright JPEG that already fits is sent with its original pixel data:
+  // only the metadata segments are removed, so nothing is compressed again.
+  if (isJpegBytes(source) &&
+      max(decoded.width, decoded.height) <= kMaxLongEdge &&
+      !decoded.hasAlpha &&
+      _isUpright(source)) {
+    final stripped = stripJpegMetadata(source);
+    if (stripped != null && stripped.length <= kMaxUploadBytes) {
+      return PreparedImage(
+        bytes: stripped,
+        mime: 'image/jpeg',
+        width: decoded.width,
+        height: decoded.height,
+        sha256: sha256.convert(stripped).toString(),
+      );
+    }
+  }
 
   var image = decoded;
   if (image.hasPalette || image.format != img.Format.uint8) {
@@ -129,6 +149,16 @@ PreparedImage? prepareImageSync(Uint8List source) {
     height: image.height,
     sha256: sha256.convert(bytes).toString(),
   );
+}
+
+/// True when the JPEG carries no EXIF orientation, or orientation 1.
+bool _isUpright(Uint8List jpeg) {
+  try {
+    final o = img.decodeJpgExif(jpeg)?.imageIfd.orientation;
+    return o == null || o == 1;
+  } catch (_) {
+    return false;
+  }
 }
 
 bool _hasTransparency(img.Image image) {

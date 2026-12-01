@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — TV screens 2: drawer and panels</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 4px 3px 8px -2px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .tv { position: relative; width: 960px; height: 540px; border-radius: 10px; overflow: hidden; background: #000000; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.5); }
+  .dk .ti { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(0.5); transform-origin: 0 0; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; overflow: hidden; }
+  .dk .cap { width: 960px; margin-top: 14px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .t-btn { height: 64px; padding: 0 32px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; font-weight: 600; background: #2B2B2B; color: #F2F2F2; white-space: nowrap; }
+  .dk .t-pri { background: #8FB4CC; color: #0C1A22; }
+  .dk .t-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .t-foc { outline: 4px solid #8FB4CC; outline-offset: 3px; }
+  .dk .fill { position: absolute; inset: 0; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .qr { background: repeating-conic-gradient(#F2F2F2 0 25%, #121212 0 50%) 0 0 / 24px 24px; border: 16px solid #F2F2F2; }
+  .dk .drw { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; background: #141414; padding: 32px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .dk .t-item { display: flex; align-items: center; gap: 20px; height: 72px; padding: 0 24px; border-radius: 12px; font-size: 26px; font-weight: 500; color: #C8C8C8; position: relative; }
+  .dk .t-item.f { background: rgba(143,180,204,0.14); outline: 4px solid #8FB4CC; outline-offset: -4px; color: #F2F2F2; }
+  .dk .t-item.a { background: #232323; color: #F2F2F2; }
+  .dk .t-item.a::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 6px; border-radius: 3px; background: #8FB4CC; }
+  .dk .t-item svg { width: 32px; height: 32px; }
+  .dk .pnl { position: absolute; left: 320px; top: 0; bottom: 0; background: #1A1A1A; border-left: 2px solid #2B2B2B; padding: 40px 44px; }
+  .dk .pnl h2 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600; margin: 0 0 6px; }
+  .dk .pnl .sub { font-size: 22px; line-height: 30px; color: #8F8F8F; margin-bottom: 26px; }
+  .dk .t-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 88px; padding: 0 24px; border-radius: 12px; background: #232323; font-size: 22px; line-height: 30px; margin-bottom: 12px; }
+  .dk .t-row.f { background: rgba(143,180,204,0.14); outline: 4px solid #8FB4CC; outline-offset: -4px; }
+  .dk .dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #232323; border: 2px solid #363636; border-radius: 28px; padding: 44px; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+  .dk .dlg h2 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 28px; line-height: 38px; font-weight: 600; margin: 0 0 10px; }
+  .dk .dlg p { font-size: 22px; line-height: 30px; color: #C8C8C8; margin: 0; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:2080px; height:3200px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:30px">
+
+  <div>
+    <div class="ov">TV screens · 2 of 3</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Drawer, pairing and library</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1100px; margin-top:8px">Back opens a 320 px drawer over a 62 percent black scrim. Each drawer item opens a panel to its right, 600 to 1100 px wide. Focus starts on the first sensible control of every panel, and on Cancel in any destructive dialog.</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:960px 960px; gap:48px; align-items:start">
+
+    <!-- 1 drawer -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim"></div>
+        <div class="drw">
+          <div class="t-item f"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Pair a phone</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Connected phones</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Images</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Remote shortcuts</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Check for updates<span style="margin-left:auto; width:14px; height:14px; border-radius:999px; background:#D6A94E"></span></div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</div>
+          <div class="t-item" style="color:#E58C80"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"/></svg>Exit app</div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Drawer</b><span>Eight items of 72 px, with focus on the first. The picture stays visible behind the scrim, so people keep their place. The amber dot flags an available update, and Exit app is coral text.</span></div>
+    </div>
+
+    <!-- 2 pair -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim"></div>
+        <div class="drw">
+          <div class="t-item a"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Pair a phone</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Connected phones</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Images</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div>
+        </div>
+        <div class="pnl" style="width:760px">
+          <h2>Pair a phone</h2><div class="sub">Open Drawing Aid on the phone, then scan or type.</div>
+          <div style="display:flex; gap:44px; align-items:center">
+            <div class="qr" style="width:300px; height:300px"></div>
+            <div><div class="ov" style="font-size:20px">PIN</div><div class="n" style="font-size:96px; line-height:104px; font-weight:700; letter-spacing:0.08em">4829</div><div style="font-size:22px; line-height:30px; color:#C8C8C8">Expires in <span class="n" style="font-weight:600; color:#F2F2F2">4:52</span></div>
+              <div style="height:8px; width:300px; border-radius:8px; background:#363636; margin-top:14px; overflow:hidden"><i style="display:block; height:100%; width:97%; background:#8FB4CC"></i></div></div>
+          </div>
+          <div style="margin-top:40px"><span class="t-btn t-foc">New code</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Pair dialog</b><span>QR and PIN side by side, with a thin bar draining as the code ages. New code is the only control. Pairing ends by itself when a phone completes it.</span></div>
+    </div>
+
+    <!-- 3 pair states -->
+    <div>
+      <div class="tv"><div class="ti" style="background:#141414">
+        <div style="position:absolute; left:60px; top:50px" class="ov"><span style="font-size:20px">Pairing states</span></div>
+        <div style="position:absolute; left:60px; top:110px; width:870px; height:420px; background:#1A1A1A; border:2px solid #2B2B2B; border-radius:24px; padding:34px">
+          <div style="display:flex; gap:16px; align-items:center"><svg viewBox="0 0 24 24" style="width:44px; height:44px; color:#D6A94E"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="d" style="font-size:32px; font-weight:600; color:#D6A94E">Code expired</div></div>
+          <div style="font-size:22px; line-height:30px; color:#C8C8C8; margin-top:10px">Make a new one. The old PIN no longer works.</div>
+          <div style="margin-top:28px"><span class="t-btn t-pri t-foc">New code</span></div>
+        </div>
+        <div style="position:absolute; left:990px; top:110px; width:870px; height:420px; background:#1A1A1A; border:2px solid #2B2B2B; border-radius:24px; padding:34px">
+          <div style="display:flex; gap:16px; align-items:center"><svg viewBox="0 0 24 24" style="width:44px; height:44px; color:#E58C80"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div class="d" style="font-size:32px; font-weight:600; color:#E58C80">Too many tries</div></div>
+          <div style="font-size:22px; line-height:30px; color:#C8C8C8; margin-top:10px">Pairing is paused for <span class="n" style="font-weight:600; color:#F2F2F2">28 s</span>. Wait, then make a new code.</div>
+          <div style="margin-top:28px"><span class="t-btn" style="background:#232323; color:#5C5C5C">New code</span></div>
+        </div>
+        <div style="position:absolute; left:60px; top:570px; width:870px; height:420px; background:#1A1A1A; border:2px solid #2B2B2B; border-radius:24px; padding:34px">
+          <div style="display:flex; gap:16px; align-items:center"><svg viewBox="0 0 24 24" style="width:44px; height:44px; color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div class="d" style="font-size:32px; font-weight:600; color:#6FB58E">Paired</div></div>
+          <div style="font-size:22px; line-height:30px; color:#C8C8C8; margin-top:10px">Anna's phone is connected. It can now choose pictures.</div>
+          <div style="margin-top:28px"><span class="t-btn t-pri t-foc">Done</span></div>
+        </div>
+        <div style="position:absolute; left:990px; top:570px; width:870px; height:420px; background:#1A1A1A; border:2px solid #2B2B2B; border-radius:24px; padding:34px">
+          <div style="display:flex; gap:16px; align-items:center"><svg viewBox="0 0 24 24" style="width:44px; height:44px; color:#E58C80"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div class="d" style="font-size:32px; font-weight:600; color:#E58C80">Phone limit reached</div></div>
+          <div style="font-size:22px; line-height:30px; color:#C8C8C8; margin-top:10px">4 phones are paired. Forget one in Connected phones to add another.</div>
+          <div style="margin-top:28px"><span class="t-btn t-pri t-foc">Connected phones</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Pairing states</b><span>Expired is amber, paused and full are coral, success is green. Every state has an icon, a plain sentence and one next action, never colour alone.</span></div>
+    </div>
+
+    <!-- 4 connected phones -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim"></div>
+        <div class="drw">
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Pair a phone</div>
+          <div class="t-item a"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Connected phones</div>
+        </div>
+        <div class="pnl" style="width:900px">
+          <h2>Connected phones</h2><div class="sub"><span class="n">2 of 4</span> paired</div>
+          <div class="t-row f"><div style="display:flex; align-items:center; gap:18px"><span style="width:14px; height:14px; border-radius:999px; background:#6FB58E"></span><div><div style="font-size:26px; font-weight:600">Anna's phone</div><div style="font-size:20px; color:#8F8F8F" class="n">Connected now</div></div></div><span class="t-btn" style="height:56px; font-size:22px; padding:0 22px">Forget</span></div>
+          <div class="t-row"><div style="display:flex; align-items:center; gap:18px"><span style="width:14px; height:14px; border-radius:999px; background:#5C5C5C"></span><div><div style="font-size:26px; font-weight:600">Pixel 8</div><div style="font-size:20px; color:#8F8F8F" class="n">Last seen yesterday, 21:14</div></div></div><span class="t-btn" style="height:56px; font-size:22px; padding:0 22px">Forget</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Connected phones</b><span>One 88 px row per phone, green dot when connected and grey when not, plus when it was last seen. Forget is a plain button, and it opens a confirm.</span></div>
+    </div>
+
+    <!-- 5 forget confirm -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim" style="background:rgba(0,0,0,0.75)"></div>
+        <div class="dlg" style="width:860px">
+          <h2>Forget Pixel 8?</h2>
+          <p>It will not be able to show or change pictures here until it is paired again.</p>
+          <div style="display:flex; justify-content:flex-end; gap:20px; margin-top:36px"><span class="t-btn t-foc">Cancel</span><span class="t-btn t-dng">Forget phone</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Forget confirm</b><span>The pattern for every destructive TV dialog: focus lands on Cancel, the danger button is filled red with a specific label, and the paragraph says what happens next.</span></div>
+    </div>
+
+    <!-- 6 images -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim"></div>
+        <div class="drw">
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"/></svg>Pair a phone</div>
+          <div class="t-item"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Connected phones</div>
+          <div class="t-item a"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Images</div>
+        </div>
+        <div class="pnl" style="width:1100px; padding:36px 40px">
+          <div style="display:flex; align-items:baseline; justify-content:space-between"><h2>Images</h2><span class="n" style="font-size:22px; color:#8F8F8F">38 · 412 MB</span></div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; margin-top:20px">
+            <div><div class="still sm" style="height:150px; border-radius:12px; outline:4px solid #8FB4CC; outline-offset:2px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">still-life-03.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">18.4 MB · On screen</div></div>
+            <div><div class="still sm v2" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">harbour.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">11.9 MB</div></div>
+            <div><div class="still sm v3" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">portrait-study.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">14.1 MB</div></div>
+            <div><div class="still sm" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">hands-07.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">9.2 MB</div></div>
+            <div><div class="still sm v2" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">fruit-bowl.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">8.7 MB</div></div>
+            <div><div class="still sm v3" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">window.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">7.1 MB</div></div>
+            <div><div class="still sm" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">cast-shadow.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">6.4 MB</div></div>
+            <div><div class="still sm v2" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">boats.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">5.9 MB</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Images panel</b><span>Widened to 1100 px, four columns, with a two-line caption under each picture: name, then size and state. Captions are 20 px, up from the current 14 px. The picture on screen is ringed. OK opens it, long OK marks it.</span></div>
+    </div>
+
+    <!-- 7 marking -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div><div class="scrim"></div>
+        <div class="drw"><div class="t-item a"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Images</div></div>
+        <div class="pnl" style="width:1100px; padding:36px 40px">
+          <div style="display:flex; align-items:center; justify-content:space-between"><h2>3 marked</h2><div style="display:flex; gap:16px"><span class="t-btn" style="height:56px; font-size:22px">Clear marks</span><span class="t-btn t-dng t-foc" style="height:56px; font-size:22px">Delete marked</span></div></div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; margin-top:20px">
+            <div style="position:relative"><div class="still sm" style="height:150px; border-radius:12px; box-shadow:inset 0 0 0 4px #8FB4CC"></div><span style="position:absolute; left:10px; top:10px; width:36px; height:36px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center"><svg viewBox="0 0 24 24" style="width:22px; height:22px; stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">still-life-03.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">18.4 MB</div></div>
+            <div><div class="still sm v2" style="height:150px; border-radius:12px"></div><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">harbour.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">11.9 MB</div></div>
+            <div style="position:relative"><div class="still sm v3" style="height:150px; border-radius:12px; box-shadow:inset 0 0 0 4px #8FB4CC"></div><span style="position:absolute; left:10px; top:10px; width:36px; height:36px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center"><svg viewBox="0 0 24 24" style="width:22px; height:22px; stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">portrait-study.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">14.1 MB</div></div>
+            <div style="position:relative"><div class="still sm" style="height:150px; border-radius:12px; box-shadow:inset 0 0 0 4px #8FB4CC"></div><span style="position:absolute; left:10px; top:10px; width:36px; height:36px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center"><svg viewBox="0 0 24 24" style="width:22px; height:22px; stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div style="font-size:20px; line-height:26px; margin-top:10px; font-weight:600">hands-07.jpg</div><div class="n" style="font-size:20px; line-height:26px; color:#8F8F8F">9.2 MB</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Images · marking</b><span>Marks are a filled tick on the picture and an accent edge. The header turns into the count with two actions. Delete marked is red, and still opens a confirm dialog before anything goes.</span></div>
+    </div>
+
+    <!-- 8 exit -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v2"></div><div class="scrim" style="background:rgba(0,0,0,0.75)"></div>
+        <div class="dlg" style="width:860px">
+          <h2>Exit Drawing Aid?</h2>
+          <p>The picture stops showing and phones are disconnected. Open the app again to continue.</p>
+          <div style="display:flex; justify-content:flex-end; gap:20px; margin-top:36px"><span class="t-btn t-foc">Stay</span><span class="t-btn t-dng">Exit app</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Exit confirm</b><span>Same dialog as every other destructive step. The cancel side is worded "Stay", so the safe answer is a clear action and not a bare No.</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2080,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

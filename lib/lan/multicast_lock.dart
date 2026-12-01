@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 /// The native lock is shared, so calls are reference counted here: the
 /// platform is called only on 0 to 1 and 1 to 0.
 class MulticastLock {
-  static const _channel = MethodChannel('drawing_poc/multicast');
+  static const _channel = MethodChannel('drawing_aid_tool/multicast');
   static int _holders = 0;
 
   static Future<void> acquire() async {

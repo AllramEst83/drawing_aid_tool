@@ -7,17 +7,21 @@ import 'scene.dart';
 @immutable
 class SceneSnapshot {
   const SceneSnapshot({
-    this.imageId,
+    String? imageId,
+    List<Layer>? layers,
     this.view = ViewState.fit,
     this.crop = Crop.full,
     this.overlays = const [],
     this.filters = Filters.off,
     this.background = const Background(),
-  });
+    // ignore: prefer_initializing_formals
+  }) : _layers = layers,
+       // ignore: prefer_initializing_formals
+       _imageId = imageId;
 
   /// The undoable fields of [scene].
   factory SceneSnapshot.of(Scene scene) => SceneSnapshot(
-    imageId: scene.imageId,
+    layers: List.unmodifiable(scene.layers),
     view: scene.view,
     crop: scene.crop,
     overlays: List.unmodifiable(scene.overlays),
@@ -29,7 +33,19 @@ class SceneSnapshot {
   factory SceneSnapshot.fromJson(Object? json) =>
       SceneSnapshot.of(Scene.fromJson(json));
 
-  final String? imageId;
+  final List<Layer>? _layers;
+  final String? _imageId;
+
+  /// The images on the canvas, back to front.
+  List<Layer> get layers =>
+      _layers ?? (_imageId == null ? const [] : [Layer.base(_imageId)]);
+
+  /// The image of the base layer, null for an empty canvas.
+  String? get imageId => layers.isEmpty ? null : layers.first.imageId;
+
+  /// True when any layer shows [imageId].
+  bool showsImage(String imageId) => layers.any((l) => l.imageId == imageId);
+
   final ViewState view;
   final Crop crop;
   final List<OverlaySpec> overlays;
@@ -38,6 +54,7 @@ class SceneSnapshot {
 
   Map<String, dynamic> toJson() => {
     if (imageId != null) 'imageId': imageId,
+    'layers': [for (final l in layers) l.toJson()],
     'view': view.toJson(),
     'crop': crop.toJson(),
     'overlays': [for (final o in overlays) o.toJson()],
@@ -47,7 +64,7 @@ class SceneSnapshot {
 
   /// [scene] with these fields put in; its timer is kept, and [rev] is set.
   Scene applyTo(Scene scene, {required int rev}) => Scene(
-    imageId: imageId,
+    layers: layers,
     view: view,
     crop: crop,
     overlays: overlays,
@@ -61,7 +78,7 @@ class SceneSnapshot {
   @override
   bool operator ==(Object other) =>
       other is SceneSnapshot &&
-      other.imageId == imageId &&
+      listEquals(other.layers, layers) &&
       other.view == view &&
       other.crop == crop &&
       listEquals(other.overlays, overlays) &&
@@ -70,7 +87,7 @@ class SceneSnapshot {
 
   @override
   int get hashCode => Object.hash(
-    imageId,
+    Object.hashAll(layers),
     view,
     crop,
     Object.hashAll(overlays),
@@ -132,8 +149,8 @@ class SceneHistory {
   /// Drops every entry that shows [imageId]. Returns whether any went.
   bool purgeImage(String imageId) {
     final before = _past.length + _future.length;
-    _past.removeWhere((s) => s.snapshot.imageId == imageId);
-    _future.removeWhere((s) => s.snapshot.imageId == imageId);
+    _past.removeWhere((s) => s.snapshot.showsImage(imageId));
+    _future.removeWhere((s) => s.snapshot.showsImage(imageId));
     return _past.length + _future.length != before;
   }
 

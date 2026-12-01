@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 6: values and picker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .gs { filter: grayscale(1); }
+  .dk .notan { filter: grayscale(1) contrast(9) brightness(1.15); }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .tb { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; flex: none; }
+  .dk .stc { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2B2B2B; }
+  .dk .stc b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .dk .stc i { display: block; font-style: normal; font-size: 11px; line-height: 14px; color: #8F8F8F; }
+  .dk .pv { position: relative; margin: 4px 12px 0; height: 206px; border-radius: 14px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px rgba(255,255,255,0.05); }
+  .dk .sh { position: absolute; left: 0; right: 0; bottom: 0; background: #1A1A1A; border-radius: 28px 28px 0 0; border-top: 1px solid #2B2B2B; box-shadow: 0 -12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+  .dk .grab { width: 40px; height: 4px; border-radius: 4px; background: #4A4A4A; margin: 10px auto 0; flex: none; }
+  .dk .sh-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 20px; flex: none; min-height: 52px; }
+  .dk .sh-h .t { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; font-weight: 600; }
+  .dk .ibtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #C8C8C8; }
+  .dk .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+  .dk .row .tx { flex: 1; min-width: 0; }
+  .dk .row .tx b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; }
+  .dk .row .tx i { display: block; font-style: normal; font-size: 12px; color: #8F8F8F; line-height: 16px; }
+  .dk .chp { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 999px; background: #232323; border: 1px solid #363636; font-size: 14px; font-weight: 500; white-space: nowrap; flex: none; }
+  .dk .chp.on { background: rgba(143,180,204,0.16); border-color: #8FB4CC; color: #D6E4EE; font-weight: 600; }
+  .dk .sw { width: 52px; height: 32px; border-radius: 999px; background: #363636; position: relative; flex: none; }
+  .dk .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: #C8C8C8; }
+  .dk .sw.on { background: #8FB4CC; }
+  .dk .sw.on::after { left: 24px; background: #0C1A22; }
+  .dk .sl { padding: 6px 20px 0; }
+  .dk .sl .h { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+  .dk .slr { position: relative; height: 4px; border-radius: 4px; background: #363636; margin: 16px 12px 16px; }
+  .dk .slr > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #8FB4CC; }
+  .dk .slr > u { position: absolute; top: -10px; width: 24px; height: 24px; border-radius: 999px; background: #F2F2F2; margin-left: -12px; }
+  .dk .slr.off > i { background: #4A4A4A; } .dk .slr.off > u { background: #5C5C5C; }
+  .dk .hold { position: absolute; left: 0; right: 0; bottom: 0; background: #232323; border-top: 1px solid #363636; padding: 10px 16px 22px; }
+  .dk .hold .b { height: 56px; border-radius: 14px; border: 1px solid #4A4A4A; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .dk .ban { margin: 8px 16px 0; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; font-size: 13px; line-height: 19px; }
+  .dk .sw-c { width: 44px; height: 44px; border-radius: 10px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 6 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Values and picker</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">The one place the interface changes what the picture looks like, and only because the artist asked it to. "Hold to compare" is pinned at the foot of the sheet so the original is always one press away, however far down the sliders the sheet is scrolled.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 default -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still gs" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Values</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div style="display:flex; gap:8px; padding:0 16px; overflow:hidden"><span class="chp">Original</span><span class="chp on">Greyscale</span><span class="chp">Notan 2</span><span class="chp">Notan 3</span><span class="chp">Notan 4</span></div>
+          <div class="row" style="margin-top:6px"><div class="tx"><b>Greyscale</b><i>Remove colour, keep the lights and darks</i></div><span class="sw on"></span></div>
+          <div class="row"><div class="tx"><b>Invert</b></div><span class="sw"></span></div>
+          <div class="sl"><div class="h"><span>Brightness</span><span class="n" style="color:#8F8F8F">0</span></div><div class="slr"><i style="width:0"></i><u style="left:50%"></u></div></div>
+          <div class="sl"><div class="h"><span>Contrast</span><span class="n" style="color:#8F8F8F">+20</span></div><div class="slr"><i style="width:10%; left:50%"></i><u style="left:60%"></u></div></div>
+          <div class="hold"><div class="b"><svg class="s22" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Hold to compare</div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Values · presets</b><span>Preset chips on top, then switches and sliders. Signed sliders fill outwards from the centre. The figure on each slider is Space Grotesk, tabular, so it does not jitter while dragging.</span></div>
+    </div>
+
+    <!-- 2 notan -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still notan" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Values</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div style="display:flex; gap:8px; padding:0 16px; overflow:hidden"><span class="chp">Original</span><span class="chp">Greyscale</span><span class="chp on">Notan 3</span><span class="chp">Notan 4</span></div>
+          <div class="ban" style="background:#232323; border:1px solid #363636; margin-top:10px"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F; margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div style="color:#C8C8C8">Notan reduces the picture to 3 flat tones. Guides are hidden while it is on.</div></div>
+          <div class="sl" style="padding-top:12px"><div class="h"><span>Dark / mid split</span><span class="n" style="color:#8F8F8F">34</span></div><div class="slr"><i style="width:34%"></i><u style="left:34%"></u></div></div>
+          <div class="sl"><div class="h"><span>Mid / light split</span><span class="n" style="color:#8F8F8F">71</span></div><div class="slr"><i style="width:71%"></i><u style="left:71%"></u></div></div>
+          <div class="hold"><div class="b"><svg class="s22" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Hold to compare</div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Notan mode</b><span>Picking a Notan preset swaps the sliders for one split per boundary. A neutral note says why guides vanish. The tones are always true greys, never tinted.</span></div>
+    </div>
+
+    <!-- 3 hold -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div>
+          <div style="position:absolute; left:50%; top:12px; transform:translateX(-50%); background:rgba(0,0,0,0.8); color:#FFFFFF; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600">Showing the original</div>
+        </div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Values</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div style="display:flex; gap:8px; padding:0 16px; overflow:hidden"><span class="chp">Original</span><span class="chp on">Greyscale</span><span class="chp">Notan 2</span></div>
+          <div class="row" style="margin-top:6px; opacity:0.4"><div class="tx"><b>Greyscale</b></div><span class="sw on"></span></div>
+          <div class="hold"><div class="b" style="background:rgba(143,180,204,0.16); border-color:#8FB4CC; color:#D6E4EE"><svg class="s22" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Release to go back</div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Hold to compare · pressed</b><span>The TV and the preview both show the original while the finger is down. The button takes the standard selected look, and the preview carries a black label. Releasing restores the settings.</span></div>
+    </div>
+
+    <!-- 4 capability -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:262px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Values</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="ban" style="background:rgba(214,169,78,0.12); border:1px solid rgba(214,169,78,0.35); margin-top:0"><svg class="s20" viewBox="0 0 24 24" style="color:#D6A94E; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><b style="font-weight:600">This TV cannot change brightness or contrast</b><div style="color:#C8C8C8">Greyscale, invert and Notan still work. Update the TV app to unlock the rest.</div></div></div>
+          <div style="display:flex; gap:8px; padding:12px 16px 0; overflow:hidden"><span class="chp">Original</span><span class="chp">Greyscale</span><span class="chp">Notan 2</span></div>
+          <div class="sl" style="padding-top:12px; opacity:0.55"><div class="h"><span>Brightness</span><span class="n" style="color:#5C5C5C">0</span></div><div class="slr off"><i style="width:0"></i><u style="left:50%"></u></div></div>
+          <div class="sl" style="opacity:0.55"><div class="h"><span>Contrast</span><span class="n" style="color:#5C5C5C">0</span></div><div class="slr off"><i style="width:0"></i><u style="left:50%"></u></div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Capability note</b><span>When the TV app is older, the missing controls stay visible but dim, with an amber note saying exactly what is missing and how to get it. Nothing is silently hidden.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 picker -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div><span class="btn b-tonal" style="height:44px">Exit picker</span></div>
+        <div class="pv" style="height:300px; margin-top:6px"><div class="still" style="position:absolute; inset:0"></div>
+          <div style="position:absolute; left:150px; top:84px; width:92px; height:92px; border-radius:999px; border:3px solid #F2F2F2; box-shadow:0 0 0 1px #000000, 0 6px 20px rgba(0,0,0,0.6); overflow:hidden"><div style="position:absolute; inset:0; background:radial-gradient(circle at 34% 30%, #F0B48E, #C8704A 60%, #5E2B18)"></div><div style="position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border:1.5px solid #000000; border-radius:999px; box-shadow:0 0 0 1.5px #FFFFFF"></div></div>
+        </div>
+        <div style="margin:14px 12px 0; background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:16px; display:flex; align-items:center; gap:14px">
+          <span class="sw-c" style="width:56px; height:56px; background:#C8704A"></span>
+          <div style="flex:1"><div class="n" style="font-size:20px; font-weight:600">#C8704A</div><div style="font-size:12px; color:#8F8F8F; margin-top:2px">Value <span class="n" style="color:#F2F2F2; font-weight:600">52</span> of 100 · Hue 18° · Sat 64%</div></div>
+          <span class="btn b-tonal" style="height:44px; padding:0 14px; font-size:13px">Save</span>
+        </div>
+        <div style="padding:14px 20px 0; font-size:13px; color:#8F8F8F; line-height:1.5">Press and drag on the preview. The loupe sits above the finger so it is never covered.</div>
+      </div></div>
+      <div class="cap"><b>Picker mode</b><span>A taller preview, a loupe offset above the finger, and a readout card. Value, as a 0 to 100 grey level, leads the card, because that is what a tonal study needs. Colour detail is secondary.</span></div>
+    </div>
+
+    <!-- 6 palette -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div><span class="btn b-tonal" style="height:44px">Exit picker</span></div>
+        <div class="pv" style="height:200px; margin-top:6px"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 6px"><span class="ov">Palette · 4 of 8</span><span class="btn b-text" style="height:40px; padding:0 4px; font-size:14px">Clear</span></div>
+        <div style="display:flex; gap:8px; padding:0 16px">
+          <div style="flex:1"><div style="height:64px; border-radius:12px; background:#F0B48E"></div><div class="n" style="font-size:12px; text-align:center; margin-top:6px">78</div></div>
+          <div style="flex:1"><div style="height:64px; border-radius:12px; background:#C8704A; box-shadow:0 0 0 2px #121212, 0 0 0 4px #8FB4CC"></div><div class="n" style="font-size:12px; text-align:center; margin-top:6px; font-weight:600">52</div></div>
+          <div style="flex:1"><div style="height:64px; border-radius:12px; background:#4B5A66"></div><div class="n" style="font-size:12px; text-align:center; margin-top:6px">34</div></div>
+          <div style="flex:1"><div style="height:64px; border-radius:12px; background:#2A2621"></div><div class="n" style="font-size:12px; text-align:center; margin-top:6px">15</div></div>
+        </div>
+        <div style="margin:16px 16px 0; height:10px; border-radius:6px; background:linear-gradient(90deg, #0A0A0A, #F2F2F2); position:relative"><i style="position:absolute; left:78%; top:-4px; width:2px; height:18px; background:#8FB4CC"></i><i style="position:absolute; left:52%; top:-4px; width:2px; height:18px; background:#8FB4CC"></i><i style="position:absolute; left:34%; top:-4px; width:2px; height:18px; background:#8FB4CC"></i><i style="position:absolute; left:15%; top:-4px; width:2px; height:18px; background:#8FB4CC"></i></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 16px 0; font-size:11px; color:#8F8F8F" class="n"><span>0</span><span>Values on a ramp</span><span>100</span></div>
+        <div style="display:flex; gap:8px; padding:18px 16px 0"><span class="btn b-tonal" style="flex:1; height:48px; font-size:13px">Copy values</span><span class="btn b-tonal" style="flex:1; height:48px; font-size:13px">Show on the TV</span></div>
+      </div></div>
+      <div class="cap"><b>Palette</b><span>Saved picks as equal swatches with their value beneath. The ramp strip shows where they fall on 0 to 100, which is the one thing the picker is for. The selected swatch takes the accent ring.</span></div>
+    </div>
+
+    <!-- 7 palette empty -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div><span class="btn b-tonal" style="height:44px">Exit picker</span></div>
+        <div class="pv" style="height:200px; margin-top:6px"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 6px"><span class="ov">Palette · 0 of 8</span></div>
+        <div style="margin:0 16px; border:1px dashed #4A4A4A; border-radius:14px; padding:26px 16px; text-align:center"><div style="font-size:15px; font-weight:600">No colours saved yet</div><div style="font-size:13px; color:#8F8F8F; line-height:1.5; margin-top:4px">Press the picture, then tap Save to keep a reading here.</div></div>
+        <div style="margin:16px 16px 0; height:10px; border-radius:6px; background:linear-gradient(90deg, #0A0A0A, #F2F2F2)"></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 16px 0; font-size:11px; color:#8F8F8F" class="n"><span>0</span><span>100</span></div>
+        <div style="margin:22px 16px 0; background:rgba(214,169,78,0.12); border:1px solid rgba(214,169,78,0.35); border-radius:14px; padding:12px 14px; display:flex; gap:10px; font-size:13px; line-height:19px"><svg class="s20" viewBox="0 0 24 24" style="color:#D6A94E; margin-top:1px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div style="color:#C8C8C8">The palette is full at 8. Remove one to save another.<br><span style="color:#8F8F8F">(Shown here for the full state.)</span></div></div>
+      </div></div>
+      <div class="cap"><b>Palette · empty and full</b><span>Empty gets a dashed placeholder that says what to do. Full gets an amber note at the limit of 8, mirroring the six-guide limit on the Guides screen.</span></div>
+    </div>
+
+    <!-- 8 controls reference -->
+    <div>
+      <div class="ph"><div class="sc" style="border:1px dashed #4A4A4A; background:#0E0E0E; padding:22px 18px 0">
+        <div class="ov">Slider states</div>
+        <div class="d" style="font-size:22px; font-weight:600; margin:6px 0 10px">One control, four states</div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px 6px 2px; margin-bottom:10px"><div class="sl"><div class="h"><span>Rest</span><span class="n" style="color:#8F8F8F">40</span></div><div class="slr"><i style="width:40%"></i><u style="left:40%"></u></div></div></div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px 6px 2px; margin-bottom:10px"><div class="sl"><div class="h"><span>Dragging</span><span class="n" style="color:#F2F2F2; font-weight:600">55</span></div><div class="slr"><i style="width:55%"></i><u style="left:55%; box-shadow:0 0 0 6px rgba(143,180,204,0.4)"></u></div></div></div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px 6px 2px; margin-bottom:10px"><div class="sl"><div class="h"><span>Signed, positive</span><span class="n" style="color:#8F8F8F">+30</span></div><div class="slr"><i style="width:15%; left:50%"></i><u style="left:65%"></u></div></div></div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px 6px 2px"><div class="sl"><div class="h"><span style="color:#5C5C5C">Disabled</span><span class="n" style="color:#5C5C5C">0</span></div><div class="slr off"><i style="width:0"></i><u style="left:0"></u></div></div></div>
+        <div style="font-size:12px; line-height:1.5; color:#8F8F8F; margin-top:14px">Thumb 24 px with a 48 px touch area. Dragging adds the standard 4 to 6 px accent halo at 40 percent. The number never moves.</div>
+      </div></div>
+      <div class="cap"><b>Reference · slider</b><span>One slider anatomy for Values, Frame zoom, Settings and the TV. Disabled is the single legitimate use of #5C5C5C.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

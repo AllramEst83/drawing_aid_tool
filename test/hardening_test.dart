@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'pairing_and_roles_test.dart' show EmptyScanner, newClient, until;

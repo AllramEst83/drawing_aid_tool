@@ -99,7 +99,7 @@ class TvSettings {
     this.endOfPose = EndOfPose.flash,
     this.restoreLastScene = true,
     this.maxImages = 500,
-    this.maxGb = 1.5,
+    this.maxGb = 3.0,
     this.allowPairing = true,
     this.checkUpdatesAtStart = true,
     this.profilingOverlay = kProfileOverlay,

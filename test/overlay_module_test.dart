@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/settings/tv_settings.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/settings/tv_settings.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

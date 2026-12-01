@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

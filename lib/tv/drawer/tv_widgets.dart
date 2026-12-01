@@ -12,6 +12,7 @@ class TvButton extends StatelessWidget {
     this.autofocus = false,
     this.focusNode,
     this.icon,
+    this.danger = false,
   });
 
   final String label;
@@ -21,6 +22,9 @@ class TvButton extends StatelessWidget {
   final FocusNode? focusNode;
   final IconData? icon;
 
+  /// Filled red: only on the final confirm of a destructive step.
+  final bool danger;
+
   @override
   Widget build(BuildContext context) => TvFocusable(
     autofocus: autofocus,
@@ -28,13 +32,17 @@ class TvButton extends StatelessWidget {
     onTap: onTap,
     focusedColor: TvColors.focusFill,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 64),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       decoration: BoxDecoration(
         color: onTap == null
-            ? TvColors.surfaceHi
-            : (primary ? TvColors.primary : TvColors.surfaceHi),
-        borderRadius: BorderRadius.circular(12),
-        border: primary ? null : Border.all(color: TvColors.border),
+            ? TvColors.row
+            : danger
+            ? TvColors.dangerFill
+            : (primary ? TvColors.accent : TvColors.row),
+        borderRadius: BorderRadius.circular(14),
+        border: primary || danger ? null : Border.all(color: TvColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -45,10 +53,15 @@ class TvButton extends StatelessWidget {
           ],
           Text(
             label,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: onTap == null ? TvColors.mist : null,
+            style: TvText.item.copyWith(
+              fontWeight: FontWeight.w600,
+              color: onTap == null
+                  ? TvColors.disabled
+                  : danger
+                  ? Colors.white
+                  : primary
+                  ? TvColors.onAccent
+                  : TvColors.text,
             ),
           ),
         ],
@@ -65,10 +78,7 @@ class TvPanelTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-    ),
+    child: Text(text, style: TvText.title),
   );
 }
 
@@ -78,6 +88,7 @@ Future<bool> showTvConfirm(
   BuildContext context, {
   required String message,
   required String confirmLabel,
+  String cancelLabel = 'Cancel',
 }) async {
   // Key repeat on OK must pop only once, or it removes the route below.
   var done = false;
@@ -90,11 +101,8 @@ Future<bool> showTvConfirm(
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
-      backgroundColor: TvColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: TvColors.border, width: 2),
-      ),
+      backgroundColor: TvColors.row,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Container(
         width: 640,
         padding: const EdgeInsets.all(28),
@@ -102,19 +110,19 @@ Future<bool> showTvConfirm(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message, style: const TextStyle(fontSize: 26)),
+            Text(message, style: TvText.dialog),
             const SizedBox(height: 24),
             Row(
               children: [
                 TvButton(
-                  label: 'Cancel',
+                  label: cancelLabel,
                   autofocus: true,
                   onTap: () => finish(ctx, false),
                 ),
                 const SizedBox(width: 12),
                 TvButton(
                   label: confirmLabel,
-                  primary: true,
+                  danger: true,
                   onTap: () => finish(ctx, true),
                 ),
               ],

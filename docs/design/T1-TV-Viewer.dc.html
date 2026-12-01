@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — TV screens 1: viewer and overlays</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .tv { position: relative; width: 960px; height: 540px; border-radius: 10px; overflow: hidden; background: #000000; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.5); }
+  .dk .ti { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(0.5); transform-origin: 0 0; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; overflow: hidden; }
+  .dk .cap { width: 960px; margin-top: 14px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .t-btn { height: 64px; padding: 0 32px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; font-weight: 600; background: #2B2B2B; color: #F2F2F2; white-space: nowrap; }
+  .dk .t-pri { background: #8FB4CC; color: #0C1A22; }
+  .dk .t-foc { outline: 4px solid #8FB4CC; outline-offset: 3px; }
+  .dk .veil { background: rgba(0,0,0,0.8); color: #FFFFFF; }
+  .dk .fill { position: absolute; inset: 0; }
+  .dk .chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 20px; line-height: 26px; font-weight: 500; background: rgba(0,0,0,0.8); color: #FFFFFF; white-space: nowrap; }
+  .dk .qr { background: repeating-conic-gradient(#F2F2F2 0 25%, #121212 0 50%) 0 0 / 24px 24px; border: 16px solid #F2F2F2; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:2080px; height:4380px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:30px">
+
+  <div>
+    <div class="ov">TV screens · 1 of 3</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Viewer and picture overlays</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1100px; margin-top:8px">All frames are 1920 by 1080 logical pixels, shown half size. Text never drops under 20 px. Overlays are neutral black at 80 percent with white text, so none of them tints the picture. The picture itself is never eased, faded or filtered by the interface.</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:960px 960px; gap:48px 48px; align-items:start">
+
+    <!-- 1 welcome -->
+    <div>
+      <div class="tv"><div class="ti" style="background:radial-gradient(ellipse at 50% 40%, #1A1A1A, #000000 75%)">
+        <div style="position:absolute; left:140px; top:190px; width:880px">
+          <div style="display:flex; align-items:center; gap:20px"><span style="width:84px; height:84px; border-radius:22px; background:#1A1A1A; border:1px solid #2B2B2B; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg viewBox="0 0 24 24" style="width:44px; height:44px; stroke-width:1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><span class="d" style="font-size:32px; font-weight:600">Drawing Aid</span></div>
+          <div class="d" style="font-size:56px; line-height:64px; font-weight:700; letter-spacing:-0.02em; margin-top:36px">Show a picture here.<br>Draw it on paper.</div>
+          <div style="font-size:26px; line-height:36px; color:#C8C8C8; margin-top:24px; max-width:760px">Pair a phone to choose and move the picture. Open the Drawing Aid app, then scan the code or type the PIN.</div>
+          <div style="margin-top:44px; display:flex; gap:20px"><span class="t-btn t-pri t-foc">Pair a phone</span><span class="t-btn">Settings</span></div>
+        </div>
+        <div style="position:absolute; right:150px; top:210px; width:420px; background:#1A1A1A; border:1px solid #2B2B2B; border-radius:28px; padding:28px; text-align:center">
+          <div class="qr" style="width:364px; height:364px; margin:0 auto"></div>
+          <div class="n" style="font-size:96px; line-height:104px; font-weight:700; letter-spacing:0.08em; margin-top:18px">4829</div>
+          <div style="font-size:20px; line-height:26px; color:#8F8F8F">Expires in 4:52</div>
+        </div>
+        <div style="position:absolute; left:140px; bottom:70px; font-size:20px; line-height:26px; color:#8F8F8F">Back opens the menu · OK selects</div>
+      </div></div>
+      <div class="cap"><b>Welcome · nothing paired</b><span>Left: what this is and the one action. Right: QR with the 96 px PIN beneath. Focus starts on Pair a phone. The PIN refreshes on its own and shows a countdown.</span></div>
+    </div>
+
+    <!-- 2 welcome failed -->
+    <div>
+      <div class="tv"><div class="ti" style="background:radial-gradient(ellipse at 50% 40%, #1A1A1A, #000000 75%)">
+        <div style="position:absolute; left:140px; top:190px; width:880px">
+          <div style="display:flex; align-items:center; gap:20px"><span style="width:84px; height:84px; border-radius:22px; background:#1A1A1A; border:1px solid #2B2B2B; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg viewBox="0 0 24 24" style="width:44px; height:44px; stroke-width:1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><span class="d" style="font-size:32px; font-weight:600">Drawing Aid</span></div>
+          <div style="margin-top:40px; background:rgba(229,140,128,0.12); border:2px solid rgba(229,140,128,0.4); border-radius:20px; padding:28px 32px; display:flex; gap:22px"><svg viewBox="0 0 24 24" style="width:44px; height:44px; color:#E58C80; margin-top:2px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div><div class="d" style="font-size:32px; line-height:40px; font-weight:600; color:#E58C80">Could not start the connection</div><div style="font-size:22px; line-height:30px; color:#C8C8C8; margin-top:8px">Another app may be using port 8080. Check that the TV is on Wi-Fi, then try again.</div></div></div>
+          <div style="margin-top:36px; display:flex; gap:20px"><span class="t-btn t-pri t-foc"><svg viewBox="0 0 24 24" style="width:30px; height:30px"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Try again</span><span class="t-btn">Settings</span></div>
+        </div>
+        <div style="position:absolute; left:140px; bottom:70px; font-size:20px; line-height:26px; color:#8F8F8F">The QR code returns here as soon as the connection starts.</div>
+      </div></div>
+      <div class="cap"><b>Welcome · connection failed</b><span>Coral panel with an icon, a plain reason and one fix to try. Try again takes focus. No QR is shown, since there is nothing to pair with.</span></div>
+    </div>
+
+    <!-- 3 viewer + status -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div>
+        <div style="position:absolute; left:0; right:0; bottom:0; height:120px; display:flex; align-items:center; justify-content:center"><span class="chip" style="height:56px; padding:0 26px; font-size:22px; gap:14px"><span style="width:12px; height:12px; border-radius:999px; background:#6FB58E"></span>Living room TV · Anna's phone is connected<span style="color:#8F8F8F">·</span><span class="n">3 of 12</span></span></div>
+      </div></div>
+      <div class="cap"><b>Viewer · status strip</b><span>The picture is full bleed with no frame or border. The strip is a black pill, centred at the foot, visible for a few seconds after a change and then gone. Auto-hide, always show and off are chosen in Settings.</span></div>
+    </div>
+
+    <!-- 4 shortcut labels + tip -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v2"></div>
+        <div style="position:absolute; left:0; right:0; top:34px; display:flex; justify-content:center"><span class="chip">Up<span style="color:#8F8F8F">·</span>Next image</span></div>
+        <div style="position:absolute; left:0; right:0; bottom:34px; display:flex; justify-content:center"><span class="chip">Down<span style="color:#8F8F8F">·</span>Previous image</span></div>
+        <div style="position:absolute; left:34px; top:50%; margin-top:-22px"><span class="chip">Left<span style="color:#8F8F8F">·</span>Zoom out</span></div>
+        <div style="position:absolute; right:34px; top:50%; margin-top:-22px"><span class="chip">Right<span style="color:#8F8F8F">·</span>Zoom in</span></div>
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:640px" class="veil"><div style="border-radius:22px; padding:26px 30px; background:rgba(0,0,0,0.8)"><div class="ov" style="font-size:20px; letter-spacing:0.14em">Tip</div><div style="font-size:26px; line-height:36px; margin-top:6px">Press OK to hide these labels. They return when you press a direction.</div></div></div>
+      </div></div>
+      <div class="cap"><b>Remote shortcut labels and tip</b><span>One 20 px chip per edge says what each key does, set apart from the picture on black. The tip sits in the middle and goes away on the first key press. Both are optional in Settings.</span></div>
+    </div>
+
+    <!-- 5 diagnostics -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v3"></div>
+        <div style="position:absolute; left:36px; top:36px; width:520px; background:rgba(0,0,0,0.8); border-radius:20px; padding:24px 28px">
+          <div class="ov" style="font-size:20px">This TV</div>
+          <div class="n" style="font-size:40px; line-height:46px; font-weight:700; margin-top:6px">192.168.0.24:8080</div>
+          <div style="height:1px; background:#363636; margin:18px 0"></div>
+          <div class="ov" style="font-size:20px">Profiling</div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:6px 24px; margin-top:8px; font-size:22px; line-height:30px"><span style="color:#C8C8C8">Frame rate</span><span class="n" style="font-weight:600">60 fps</span><span style="color:#C8C8C8">Decode time</span><span class="n" style="font-weight:600">12 ms</span><span style="color:#C8C8C8">Memory</span><span class="n" style="font-weight:600">212 MB</span><span style="color:#C8C8C8">Phones</span><span class="n" style="font-weight:600">2 of 4</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Address and profiling</b><span>Top left card for setup and debugging. The address is in Space Grotesk at 40 px so it can be read from the sofa and typed on a phone. Shown on a key combination, never by default.</span></div>
+    </div>
+
+    <!-- 6 timer overlay -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill"></div>
+        <div style="position:absolute; right:40px; top:40px; background:rgba(0,0,0,0.8); border-radius:22px; padding:16px 30px; text-align:right"><div class="n" style="font-size:56px; line-height:64px; font-weight:700">18:42</div><div style="font-size:20px; line-height:26px; color:#C8C8C8">Next eye rest in 1:18</div></div>
+      </div></div>
+      <div class="cap"><b>Timer overlay</b><span>Top right, 56 px, the same figure as the phone's chip. The caption is the 20 px floor. The overlay can be set to corner, minimal or hidden in Settings.</span></div>
+    </div>
+
+    <!-- 7 break screen -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill" style="filter:brightness(0.4)"></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center">
+          <svg viewBox="0 0 24 24" style="width:96px; height:96px; color:#A9A3D4; stroke-width:1.2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="d" style="font-size:56px; line-height:64px; font-weight:700; color:#A9A3D4">Rest your eyes</div>
+          <div style="font-size:26px; line-height:36px; color:#C8C8C8">Look at something far away</div>
+          <div class="n" style="font-size:96px; line-height:104px; font-weight:700; color:#A9A3D4; margin-top:8px">0:14</div>
+          <div style="font-size:20px; line-height:26px; color:#8F8F8F; margin-top:6px">Press OK to skip</div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Eye rest · break</b><span>The picture dims to 40 percent, never to black, so the place is not lost. Lavender carries the icon, title and countdown. OK skips, which is the only control.</span></div>
+    </div>
+
+    <!-- 8 session complete -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v2" style="filter:brightness(0.35)"></div>
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:900px; background:#232323; border:2px solid #363636; border-radius:28px; padding:48px; text-align:center">
+          <div class="d" style="font-size:56px; line-height:64px; font-weight:700">Session complete</div>
+          <div class="n" style="font-size:96px; line-height:104px; font-weight:700; margin-top:14px">18:42</div>
+          <div style="font-size:26px; line-height:36px; color:#C8C8C8; margin-top:6px">1 eye rest taken · saved to Portraits</div>
+          <div style="margin-top:34px; display:flex; justify-content:center"><span class="t-btn t-pri t-foc">Done</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Session complete</b><span>A single dialog on L3, 28 px radius, over a picture dimmed to 35 percent. One action, which takes focus. It also closes on its own after a minute.</span></div>
+    </div>
+
+    <!-- 9 pose + toast -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v3"></div>
+        <div style="position:absolute; left:0; right:0; top:0; height:10px; background:rgba(0,0,0,0.6)"><i style="display:block; height:100%; width:62%; background:#F2F2F2"></i></div>
+        <div style="position:absolute; left:40px; top:40px"><span class="chip" style="height:52px; font-size:22px; padding:0 22px"><span class="n" style="font-weight:600">Pose 3 of 10</span><span style="color:#8F8F8F">·</span><span class="n">0:45</span></span></div>
+        <div style="position:absolute; right:40px; bottom:40px; width:700px; background:#2B2B2B; border:2px solid #4A4A4A; border-radius:20px; padding:22px 26px; display:flex; align-items:center; gap:20px"><svg viewBox="0 0 24 24" style="width:36px; height:36px; color:#8FB4CC"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><div style="flex:1"><div style="font-size:26px; line-height:32px; font-weight:600">Update ready</div><div style="font-size:20px; line-height:26px; color:#C8C8C8">Version 1.5.0 is downloaded.</div></div><span class="t-btn t-pri t-foc" style="height:56px; padding:0 24px; font-size:24px">Install</span></div>
+      </div></div>
+      <div class="cap"><b>Pose flash and update toast</b><span>Timed poses show a thin progress line along the top and a count chip, both neutral. The update toast is the only thing that can take focus while a picture is showing, and it leaves after 1.2 seconds unless focused.</span></div>
+    </div>
+
+    <!-- 10 idle dim -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill" style="filter:brightness(0.3)"></div>
+        <div style="position:absolute; left:0; right:0; bottom:60px; text-align:center"><span class="chip" style="height:52px; font-size:22px; padding:0 26px">Dimmed to save the screen · press any key</span></div>
+      </div></div>
+      <div class="cap"><b>Idle dim</b><span>After the chosen idle time the picture drops to 30 percent, never to black, and one chip says how to wake it. Any key or any phone action restores it at once.</span></div>
+    </div>
+
+    <!-- 11 phone gone -->
+    <div>
+      <div class="tv"><div class="ti">
+        <div class="still fill v2"></div>
+        <div style="position:absolute; left:0; right:0; bottom:0; height:120px; display:flex; align-items:center; justify-content:center"><span class="chip" style="height:56px; padding:0 26px; font-size:22px; gap:14px; border:2px solid rgba(214,169,78,0.6)"><span style="width:12px; height:12px; border-radius:999px; background:#D6A94E"></span>Anna's phone disconnected<span style="color:#8F8F8F">·</span>The picture stays</span></div>
+      </div></div>
+      <div class="cap"><b>Status strip · phone gone</b><span>Amber dot and amber outline. The picture stays on screen, because the drawing is still going on. No other screen reacts.</span></div>
+    </div>
+
+    <!-- 12 remote key map -->
+    <div>
+      <div class="tv"><div class="ti" style="background:#0A0A0A">
+        <div style="position:absolute; left:80px; top:70px"><div class="ov" style="font-size:20px">Reference</div><div class="d" style="font-size:56px; line-height:64px; font-weight:700; margin-top:4px">Remote key map</div></div>
+        <div style="position:absolute; left:80px; top:240px; width:560px; height:560px; position:absolute">
+          <div style="position:absolute; left:150px; top:150px; width:260px; height:260px; border-radius:999px; background:#232323"></div>
+          <div style="position:absolute; left:210px; top:210px; width:140px; height:140px; border-radius:999px; background:rgba(143,180,204,0.14); outline:4px solid #8FB4CC; outline-offset:-4px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:600">OK</div>
+          <div style="position:absolute; left:250px; top:166px; font-size:22px">Up</div><div style="position:absolute; left:236px; top:366px; font-size:22px">Down</div><div style="position:absolute; left:164px; top:268px; font-size:22px">L</div><div style="position:absolute; left:372px; top:268px; font-size:22px">R</div>
+        </div>
+        <div style="position:absolute; left:760px; top:250px; width:1080px; display:grid; grid-template-columns:200px 1fr; gap:14px 28px; font-size:26px; line-height:34px">
+          <span class="d" style="font-weight:600">OK</span><span style="color:#C8C8C8">Select the focused item. On the picture, hide or show labels.</span>
+          <span class="d" style="font-weight:600">Up, Down</span><span style="color:#C8C8C8">Move focus. On the picture, next or previous image.</span>
+          <span class="d" style="font-weight:600">Left, Right</span><span style="color:#C8C8C8">Change a value. On the picture, zoom out or in.</span>
+          <span class="d" style="font-weight:600">Back</span><span style="color:#C8C8C8">Open the menu. Closes whatever is open first.</span>
+          <span class="d" style="font-weight:600">Long OK</span><span style="color:#C8C8C8">Show the address and profiling card.</span>
+        </div>
+      </div></div>
+      <div class="cap"><b>Remote key map</b><span>Shown full screen from Remote shortcuts. The five-way pad is drawn, with OK shown focused so the focus language is taught by example.</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2080,"height":4380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -13,19 +13,20 @@ A pruning view of the images stored on the TV. It adds to the library (CAP-4) an
 
 Header: total used vs the cap ("2.1 of 3 GB · 412 images") and the space the current selection frees. Sort: date added (default), size, name.
 
-## Phone: Library → "Manage"
+## Phone: "Manage storage"
 
-- Owner only. Controllers don't see the "Manage" entry.
-- Multi-select by tapping thumbnails, plus "Select all in view". Delete selected → one confirm: "Delete 12 images? Frees 48 MB." If any selected image is used in a scene: "3 are used in scenes. They'll show as missing there."
+- Owner only: a storage icon in the library header and a "Manage storage" row in the Image tab. Controllers don't see them.
+- A list of every image: thumbnail, name, resolution and size, and "On screen" / "In N scenes" badges. Header: used vs cap with a bar. Sort: Newest, Size (largest first), Name.
+- Tap rows to select, or "Select all" / "Clear". The delete button says what it frees ("Delete 12 (frees 48.0 MB)"). One confirm: "Delete 12 images? Frees 48.0 MB." plus "3 are used in saved scenes. They will show as missing there." and "One is on the TV screen now." when they apply.
 
 ## TV: drawer → "Images"
 
-- Thumbnail grid browsed with the D-pad. OK marks or unmarks the focused image. A "Delete marked" button sits at the top of the grid.
-- The confirm dialog matches the phone's. Focus starts on "Cancel".
-- The TV remote counts as owner. Add an "Images" item to the drawer in base `tv-ui.md`, above Settings.
+- A thumbnail grid browsed with the D-pad. OK marks or unmarks the focused image; "Mark all" / "Clear marks"; "Delete N marked" with "Frees X MB" shown under it.
+- The confirm dialog carries the same text as the phone's. Focus starts on "Cancel".
+- The TV remote counts as owner. "Images" sits above Settings in the drawer.
 
 ## Wire and effects
 
-- `library.delete {ids: [...]}` (owner) → one `library.deleted {id}` event per image. A single `id` is still accepted.
-- `library.list` entries add `bytes`, `w`, `h` and `sceneRefs`. `library.stats` supplies the header totals.
+- `library.delete {ids: [...]}` (owner) → one `library.deleted {id}` event per image. A single `id` is still accepted; `ids` takes up to 200 and skips unknown ones, replying `{deleted: [ids]}`.
+- `library.list` takes `sort` (`added`, `size`, `name`) and its entries add `bytes`, `onScreen` and `scenes` (named scenes using the image). `library.stats` supplies the header totals.
 - A deleted image's layer leaves the current scene. Named scenes show the missing-image placeholder (`composite-layers.md`).

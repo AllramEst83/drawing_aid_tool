@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/clock_offset.dart';
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/lan/clock_offset.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_phone_harness.dart';

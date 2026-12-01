@@ -59,14 +59,66 @@ class _GuidesPanelState extends State<GuidesPanel> {
     }
   }
 
-  Widget addTile(GuideTile tile, bool on) => ListTile(
-    key: ValueKey('guide-add-${tile.kind}'),
-    contentPadding: EdgeInsets.zero,
-    enabled: on,
-    leading: Icon(tile.icon),
-    title: Text(tile.label),
-    subtitle: Text(tile.explanation),
-    onTap: on ? () => _add(tile) : null,
+  /// One tile: an icon, a name and its one-line explanation.
+  Widget addTile(GuideTile tile, bool on) => Material(
+    color: Neutral.i200,
+    borderRadius: BorderRadius.circular(Radii.m),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      key: ValueKey('guide-add-${tile.kind}'),
+      onTap: on ? () => _add(tile) : null,
+      child: Padding(
+        padding: const EdgeInsets.all(Gap.s),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(tile.icon, color: on ? null : Neutral.i500),
+            const SizedBox(height: Gap.xs),
+            Text(
+              tile.label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DarkroomText.label.copyWith(
+                color: on ? Neutral.i900 : Neutral.i500,
+              ),
+            ),
+            Text(
+              tile.explanation,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: DarkroomText.caption.copyWith(
+                color: on ? Neutral.i600 : Neutral.i500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// Two columns of tiles; each grows with the text size instead of
+  /// clipping its explanation.
+  Widget tiles(List<GuideTile> list, bool on) => LayoutBuilder(
+    builder: (context, box) {
+      final w = (box.maxWidth - Gap.s) / 2;
+      return Wrap(
+        spacing: Gap.s,
+        runSpacing: Gap.s,
+        children: [
+          for (final t in list)
+            SizedBox(
+              width: w,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 84),
+                child: addTile(t, on),
+              ),
+            ),
+        ],
+      );
+    },
   );
 
   @override
@@ -97,7 +149,11 @@ class _GuidesPanelState extends State<GuidesPanel> {
           onChanged: tools.online ? (v) => c.setGuidesHidden(v) : null,
         ),
         if (overlays.isNotEmpty) ...[
-          Text('Your guides', style: theme.textTheme.titleMedium),
+          Text(
+            'Your guides · ${overlays.length} of $kMaxGuides',
+            key: const ValueKey('guides-count'),
+            style: theme.textTheme.titleMedium,
+          ),
           for (final o in overlays) ...[
             ListTile(
               key: ValueKey('guide-item-${o.id}'),
@@ -141,10 +197,10 @@ class _GuidesPanelState extends State<GuidesPanel> {
               key: ValueKey('guides-limit'),
             ),
           ),
-        for (final tile in kGuideTiles) addTile(tile, on),
+        tiles(kGuideTiles, on),
         const Divider(),
         Text('Measure', style: theme.textTheme.titleMedium),
-        for (final tile in kMeasureTiles) addTile(tile, on),
+        tiles(kMeasureTiles, on),
       ],
     );
   }

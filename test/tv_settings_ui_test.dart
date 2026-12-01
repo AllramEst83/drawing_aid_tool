@@ -1,19 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/main_tv.dart' as tv;
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/drawer/about.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
-import 'package:drawing_poc/tv/library/library_module.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
-import 'package:drawing_poc/tv/server/hub_server.dart';
-import 'package:drawing_poc/tv/settings/storage_actions.dart';
-import 'package:drawing_poc/tv/settings/tv_settings.dart';
-import 'package:drawing_poc/tv/settings/idle_dimmer.dart';
-import 'package:drawing_poc/tv/tv_store.dart';
-import 'package:drawing_poc/tv/update/updater.dart';
+import 'package:drawing_aid_tool/main_tv.dart' as tv;
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/drawer/about.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/library/library_module.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_server.dart';
+import 'package:drawing_aid_tool/tv/settings/storage_actions.dart';
+import 'package:drawing_aid_tool/tv/settings/tv_settings.dart';
+import 'package:drawing_aid_tool/tv/settings/idle_dimmer.dart';
+import 'package:drawing_aid_tool/tv/tv_store.dart';
+import 'package:drawing_aid_tool/tv/update/updater.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -182,8 +182,8 @@ void main() {
       await focusRow(t, 'max-gb');
       await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await t.pump();
-      expect(settings.value.maxGb, 2.0);
-      expect(valueOf(t, 'max-gb'), '2.0');
+      expect(settings.value.maxGb, 3.5);
+      expect(valueOf(t, 'max-gb'), '3.5');
     });
 
     testWidgets('usage bar shows over 100 % when the cap is below the count', (

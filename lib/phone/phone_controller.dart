@@ -131,7 +131,22 @@ class PhoneAppController extends ChangeNotifier {
 
   /// The scene the TV shows, from the snapshot and events. Its `view` is kept
   /// current too, but listen to [view] for per-frame changes.
-  Scene scene = const Scene();
+  Scene get scene => _scene;
+  set scene(Scene next) {
+    final layersChanged = !listEquals(_scene.layers, next.layers);
+    _scene = next;
+    // New layers from the TV replace whatever was being dragged.
+    if (layersChanged) {
+      liveLayers.value = next.layers;
+      final sel = selectedLayer.value;
+      if (sel != null &&
+          (next.layers.length < 2 || !next.layers.any((l) => l.id == sel))) {
+        selectedLayer.value = null;
+      }
+    }
+  }
+
+  Scene _scene = const Scene();
 
   /// The live view of the preview. Local gestures write it directly; remote
   /// changes are applied unless [gestureActive].
@@ -140,6 +155,15 @@ class PhoneAppController extends ChangeNotifier {
   /// The overlays as painted: `scene.overlays`, replaced live while a guide
   /// is dragged here or on another phone. Only the overlay painter listens.
   final ValueNotifier<List<OverlaySpec>> liveOverlays = ValueNotifier(const []);
+
+  /// The layers as drawn on the phone: the scene's, with another phone's
+  /// live drag applied. Only the composite listens.
+  final ValueNotifier<List<Layer>> liveLayers = ValueNotifier(const []);
+
+  /// The layer the gestures move (phone only; the TV never sees it), or null
+  /// when gestures move the whole view.
+  final ValueNotifier<String?> selectedLayer = ValueNotifier(null);
+  int _layerSeq = 0;
 
   /// The guide whose editor is open (null when none). A custom-lines guide
   /// being edited shows endpoint handles on the preview.
@@ -266,6 +290,10 @@ class PhoneAppController extends ChangeNotifier {
       _applyRemoteGuide(frame['id'], frame['params']);
       return;
     }
+    if (type == 'layer.live') {
+      _applyRemoteLayer(frame);
+      return;
+    }
     if (type != 'event') return;
     final data = frame['data'];
     if (frame['module'] == 'scene' && data is Map) {
@@ -352,6 +380,31 @@ class PhoneAppController extends ChangeNotifier {
         libraryRevision.value++;
       case ('library', 'library.full'):
         libraryFullSignal.value++;
+      case ('scene', 'scene.layers') when data is Map:
+        _toastFor(data['by'], 'the images');
+        final layers = _parseLayers(data['layers']);
+        if (layers == null) {
+          // Malformed: ask the TV for the whole state again.
+          _sendFrame('sync', {'sinceRev': client.lastRev});
+          return;
+        }
+        var crop = scene.crop;
+        final rawCrop = data['crop'];
+        if (rawCrop is Map) {
+          try {
+            crop = Crop.fromJson(rawCrop);
+          } on FormatException {
+            // Keep the crop we have.
+          }
+        }
+        scene = scene.copyWith(
+          layers: layers,
+          crop: crop,
+          rev: _rev(data['rev']),
+        );
+        liveLayers.value = layers;
+        scenesRevision.value++;
+        notifyListeners();
       case ('scene', 'scene.image') when data is Map:
         _toastFor(data['by'], 'the image');
         final id = data['imageId'];
@@ -365,6 +418,7 @@ class PhoneAppController extends ChangeNotifier {
             view: ViewState.fit,
             rev: _rev(data['rev']),
           );
+          liveLayers.value = const [];
           view.value = ViewState.fit;
           _selecting = false;
           notifyListeners();
@@ -373,10 +427,11 @@ class PhoneAppController extends ChangeNotifier {
         if (id is! String) return;
         _cancelGesture();
         scene = scene.copyWith(
-          imageId: id,
+          layers: _parseLayers(data['layers']) ?? [Layer.base(id)],
           crop: Crop.full,
           rev: _rev(data['rev']),
         );
+        liveLayers.value = scene.layers;
         _selecting = false;
         _applyRemoteView(data['v'], force: true);
         notifyListeners();
@@ -502,6 +557,7 @@ class PhoneAppController extends ChangeNotifier {
     _timerChanged();
     _tvFilters = restored.filters;
     _pendingFilters.clear();
+    liveLayers.value = restored.layers;
     liveOverlays.value = restored.overlays;
     _clearDrags();
     _selecting = false;
@@ -554,10 +610,45 @@ class PhoneAppController extends ChangeNotifier {
     _pendingFilters.clear();
     _filtersTimer?.cancel();
     _filtersTimer = null;
+    liveLayers.value = scene.layers;
     liveOverlays.value = scene.overlays;
     _clearDrags();
     _selecting = false;
     if (!gestureActive) view.value = scene.view;
+  }
+
+  /// The layers in [raw], or null when it is not a valid layer list.
+  static List<Layer>? _parseLayers(Object? raw) {
+    if (raw is! List || raw.length > kMaxLayers) return null;
+    try {
+      return [for (var i = 0; i < raw.length; i++) Layer.fromJson(raw[i], i)];
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Another phone is dragging a layer: show it moving.
+  void _applyRemoteLayer(Map<String, dynamic> frame) {
+    final id = frame['id'];
+    final list = liveLayers.value;
+    final i = list.indexWhere((l) => l.id == id);
+    if (i < 0) return;
+    double? n(String k) {
+      final v = frame[k];
+      return v is num && v.isFinite ? v.toDouble() : null;
+    }
+
+    final next = list[i].copyWith(
+      x: n('x'),
+      y: n('y'),
+      scale: n('scale'),
+      rot: n('rot'),
+      flipH: frame['flipH'] is bool ? frame['flipH'] as bool : null,
+      flipV: frame['flipV'] is bool ? frame['flipV'] as bool : null,
+    );
+    liveLayers.value = [
+      for (var k = 0; k < list.length; k++) k == i ? next : list[k],
+    ];
   }
 
   void _applyRemoteView(Object? raw, {bool force = false}) {
@@ -1236,6 +1327,73 @@ class PhoneAppController extends ChangeNotifier {
     );
   }
 
+  // ---- Layers ----
+
+  /// Runs a layer request; null on success, else a message for the user.
+  Future<String?> _layerRequest(String type, Map<String, Object?> args) async {
+    try {
+      await _request(type, args);
+      return null;
+    } on HubError catch (e) {
+      return e.message ?? "Couldn't change the image. Try again.";
+    } catch (_) {
+      return "Couldn't change the image. Try again.";
+    }
+  }
+
+  /// Adds [imageId] to the composite. The TV places it; a second image is
+  /// selected so the next gesture moves it. Null on success, else why not.
+  Future<String?> addToCanvas(String imageId) async {
+    final before = {for (final l in scene.layers) l.id};
+    final error = await _layerRequest('layer.add', {'imageId': imageId});
+    if (error != null) return error;
+    final added = [
+      for (final l in scene.layers)
+        if (!before.contains(l.id)) l,
+    ];
+    if (before.isNotEmpty && added.isNotEmpty && scene.layers.length > 1) {
+      selectedLayer.value = added.last.id;
+    }
+    return null;
+  }
+
+  /// Sets fields of layer [id] on the TV (one undoable step).
+  Future<String?> setLayer(String id, Map<String, Object?> fields) async {
+    final error = await _layerRequest('layer.set', {'id': id, ...fields});
+    // A failed change must not leave the dragged picture behind.
+    if (error != null) liveLayers.value = scene.layers;
+    return error;
+  }
+
+  Future<String?> removeLayer(String id) =>
+      _layerRequest('layer.remove', {'id': id});
+
+  /// Moves layer [id] to position [to] (0 is the back).
+  Future<String?> reorderLayer(String id, int to) =>
+      _layerRequest('layer.reorder', {'id': id, 'to': to});
+
+  /// Shows [layer] moving here and on the TV: at most one per display frame
+  /// (the preview coalesces); never a history step.
+  void sendLayerLive(Layer layer) {
+    final list = liveLayers.value;
+    final i = list.indexWhere((l) => l.id == layer.id);
+    if (i >= 0) {
+      liveLayers.value = [
+        for (var k = 0; k < list.length; k++) k == i ? layer : list[k],
+      ];
+    }
+    _sendFrame('layer.live', {
+      'id': layer.id,
+      'seq': ++_layerSeq,
+      'x': layer.x,
+      'y': layer.y,
+      'scale': layer.scale,
+      'rot': layer.rot,
+      'flipH': layer.flipH,
+      'flipV': layer.flipV,
+    });
+  }
+
   // ---- Timer ----
 
   /// The TV's session timer.
@@ -1404,12 +1562,14 @@ class PhoneAppController extends ChangeNotifier {
     String? albumId,
     String? q,
     String? cursor,
+    String? sort,
   }) async {
     final r = await _request('library.list', {
       'view': view,
       'albumId': ?albumId,
       if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
       'cursor': ?cursor,
+      'sort': ?sort,
     });
     final raw = r['items'];
     final next = r['next'];
@@ -1445,6 +1605,22 @@ class PhoneAppController extends ChangeNotifier {
   Future<void> deleteImage(String id) async {
     await _request('library.delete', {'id': id});
   }
+
+  /// Deletes many images at once (owner). Returns the ids that were removed;
+  /// ones already gone are skipped.
+  Future<List<String>> deleteImages(List<String> ids) async {
+    final r = await _request('library.delete', {'ids': ids});
+    final deleted = r['deleted'];
+    return [
+      if (deleted is List)
+        for (final id in deleted)
+          if (id is String) id,
+    ];
+  }
+
+  /// How full the TV's library is.
+  Future<LibraryStats> libraryStats() async =>
+      LibraryStats.fromJson(await _request('library.stats', const {}));
 
   /// Creates an album and returns its id.
   Future<String> createAlbum(String name) async {
@@ -1530,6 +1706,8 @@ class PhoneAppController extends ChangeNotifier {
     scenesRevision.dispose();
     view.dispose();
     liveOverlays.dispose();
+    liveLayers.dispose();
+    selectedLayer.dispose();
     editingGuide.dispose();
     placing.dispose();
     pendingPoints.dispose();
@@ -1623,6 +1801,9 @@ class LibraryItem {
     required this.w,
     required this.h,
     this.favourite = false,
+    this.bytes = 0,
+    this.onScreen = false,
+    this.scenes = 0,
   });
 
   factory LibraryItem.fromJson(Map<String, dynamic> j) => LibraryItem(
@@ -1631,6 +1812,9 @@ class LibraryItem {
     w: (j['w'] as num?)?.toInt() ?? 0,
     h: (j['h'] as num?)?.toInt() ?? 0,
     favourite: j['favourite'] == true,
+    bytes: (j['bytes'] as num?)?.toInt() ?? 0,
+    onScreen: j['onScreen'] == true,
+    scenes: (j['scenes'] as num?)?.toInt() ?? 0,
   );
 
   final String id;
@@ -1638,6 +1822,37 @@ class LibraryItem {
   final int w;
   final int h;
   final bool favourite;
+
+  /// Size on disk of the stored image (and its thumbnail and preview).
+  final int bytes;
+
+  /// The TV shows this image right now.
+  final bool onScreen;
+
+  /// How many named scenes use this image.
+  final int scenes;
+}
+
+/// What the TV's library holds and may hold.
+class LibraryStats {
+  const LibraryStats({
+    required this.count,
+    required this.bytes,
+    required this.maxCount,
+    required this.maxBytes,
+  });
+
+  factory LibraryStats.fromJson(Map<String, dynamic> j) => LibraryStats(
+    count: (j['count'] as num?)?.toInt() ?? 0,
+    bytes: (j['bytes'] as num?)?.toInt() ?? 0,
+    maxCount: (j['maxCount'] as num?)?.toInt() ?? 0,
+    maxBytes: (j['maxBytes'] as num?)?.toInt() ?? 0,
+  );
+
+  final int count;
+  final int bytes;
+  final int maxCount;
+  final int maxBytes;
 }
 
 class LibraryPage {

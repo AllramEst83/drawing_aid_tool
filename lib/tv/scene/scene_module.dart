@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui' show Rect;
 
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/foundation.dart';
@@ -39,6 +40,12 @@ ViewState? validView(Object? raw) {
 ///   phone as `view.live {by, seq, v}` and applied to the TV, no DB access
 /// - `view.set {v}` / `view.reset`: event `view.changed {v, by, rev}`
 ///
+/// - `layer.add {imageId}` -> `{id}`, `layer.set {id, x?, y?, scale?, rot?,
+///   flipH?, flipV?, crop?, visible?}`, `layer.remove {id}`, `layer.reorder
+///   {id, to}` (any role): the composite of up to [kMaxLayers] images, one
+///   undoable step each; event `scene.layers {layers, by, rev, history}`.
+///   `layer.live {id, seq, x?, y?, scale?, rot?, flipH?, flipV?}` (hot, no
+///   reply): relayed to the other phones and applied to [layersLive] only
 /// - `crop.set {x, y, w, h}` / `crop.reset`: crop of the image in normalized
 ///   coordinates (w, h >= 0.05, inside 0..1); keeps flips and rotation, resets
 ///   position and scale to fit; event `crop.changed {crop, view, by, rev}`
@@ -201,6 +208,14 @@ class SceneModule implements HubModule {
     _scene.overlays,
   );
 
+  /// The layers as drawn: `scene.layers`, replaced live while one is dragged.
+  /// Only the composite listens.
+  late final ValueNotifier<List<Layer>> layersLive = ValueNotifier(
+    _scene.layers,
+  );
+  final Map<String, ({String device, DateTime at})> _layerClaims = {};
+  final Map<String, (String, int)> _layerSeq = {};
+
   /// True while any phone holds hold-to-compare: the image is shown
   /// unfiltered. TV-local, never saved.
   final ValueNotifier<bool> peeking = ValueNotifier(false);
@@ -227,6 +242,11 @@ class SceneModule implements HubModule {
   Map<String, HubHandlerSpec> get handlers => {
     'image.select': HubHandlerSpec(handler: _select),
     'scene.step': HubHandlerSpec(handler: _step),
+    'layer.add': HubHandlerSpec(handler: _layerAdd),
+    'layer.set': HubHandlerSpec(handler: _layerSet),
+    'layer.remove': HubHandlerSpec(handler: _layerRemove),
+    'layer.reorder': HubHandlerSpec(handler: _layerReorder),
+    'layer.live': HubHandlerSpec(hot: true, handler: _layerLive),
     'view.live': HubHandlerSpec(hot: true, handler: _live),
     'view.set': HubHandlerSpec(handler: _set),
     'view.reset': HubHandlerSpec(handler: _reset),
@@ -277,6 +297,13 @@ class SceneModule implements HubModule {
     _overlaySeq.removeWhere(
       (deviceId, _) => !onlineDeviceIds.contains(deviceId),
     );
+    _layerSeq.removeWhere((deviceId, _) => !onlineDeviceIds.contains(deviceId));
+    _releaseLayers(
+      _layerClaims.entries
+          .where((e) => !onlineDeviceIds.contains(e.value.device))
+          .map((e) => e.key)
+          .toList(),
+    );
     _releaseGuides(
       _overlayClaims.entries
           .where((e) => !onlineDeviceIds.contains(e.value.device))
@@ -315,11 +342,16 @@ class SceneModule implements HubModule {
           crop: _safeCrop(loaded.crop),
           overlays: cleanOverlays(loaded.overlays),
         );
-        final imageId = scene.imageId;
-        if (imageId != null &&
-            await images.byId(imageId) != null &&
-            await images.fileFor(imageId, 'full').exists()) {
-          restored = scene;
+        final sized = await _sizedLayers(scene.layers);
+        var anyImage = false;
+        for (final l in sized) {
+          if (await images.fileFor(l.imageId, 'full').exists()) {
+            anyImage = true;
+            break;
+          }
+        }
+        if (sized.isNotEmpty && anyImage) {
+          restored = scene.copyWith(layers: sized);
           _imageRev = scene.rev;
         }
       }
@@ -334,6 +366,7 @@ class SceneModule implements HubModule {
     _history.clear();
     view.value = restored.view;
     overlays.value = restored.overlays;
+    layersLive.value = restored.layers;
     sceneState.value = restored;
   }
 
@@ -483,12 +516,13 @@ class SceneModule implements HubModule {
     // A timer pose that is no longer the current one must not show.
     if (stillWanted != null && !stillWanted()) return {'skipped': true};
     final next = _scene.copyWith(
-      imageId: image.id,
+      layers: [Layer.fit('L1', image.id, image.w, image.h)],
       view: ViewState.fit,
       crop: Crop.full,
     );
     final data = <String, Object?>{
       'imageId': image.id,
+      'layers': [for (final l in next.layers) l.toJson()],
       'w': image.w,
       'h': image.h,
       'v': ViewState.fit.toJson(),
@@ -526,7 +560,38 @@ class SceneModule implements HubModule {
     // A pose whose image is gone is skipped at once.
     _timer.imageUnavailable(imageId);
     final purged = _history.purgeImage(imageId);
-    if (_scene.imageId != imageId) {
+    final shown = _scene.layers.any((l) => l.imageId == imageId);
+    final remaining = [
+      for (final l in _scene.layers)
+        if (l.imageId != imageId) l,
+    ];
+    if (shown && remaining.isNotEmpty) {
+      // Other images stay: only this layer goes.
+      _scene = _scene.copyWith(
+        layers: remaining,
+        crop: Crop.full,
+        rev: _scene.rev + 1,
+      );
+      _committed = SceneSnapshot.of(_scene);
+      _imageRev = _scene.rev;
+      _publishScene();
+      _emit(
+        HubOutboundEvent.broadcast(
+          module: id,
+          kind: 'scene.layers',
+          data: {
+            'layers': [for (final l in remaining) l.toJson()],
+            'crop': Crop.full.toJson(),
+            'rev': _scene.rev,
+            'by': DeviceInfo.tv.id,
+            'history': _counts,
+          },
+        ),
+      );
+      _scheduleSave();
+      return;
+    }
+    if (!shown) {
       if (purged) {
         _emit(
           HubOutboundEvent.broadcast(
@@ -1158,6 +1223,304 @@ class SceneModule implements HubModule {
     _scheduleSave();
   }
 
+  // ---- Layers ----
+
+  /// [layers] with the stored size filled in for layers that do not know it
+  /// yet (a scene saved before layers existed).
+  Future<List<Layer>> _sizedLayers(List<Layer> layers) async {
+    final out = <Layer>[];
+    for (final l in layers) {
+      if (l.sized) {
+        out.add(l);
+        continue;
+      }
+      final info = await images.byId(l.imageId);
+      out.add(
+        info == null
+            ? l
+            : Layer.fit(
+                l.id,
+                l.imageId,
+                info.w,
+                info.h,
+              ).copyWith(crop: l.crop, visible: l.visible),
+      );
+    }
+    return out;
+  }
+
+  static double? _finite(Object? v, double min, double max) {
+    if (v is! num) return null;
+    final d = v.toDouble();
+    return d.isFinite && d >= min && d <= max ? d : null;
+  }
+
+  /// [l] with the fields in [args] applied; null when one is invalid.
+  /// [live] frames carry only the geometry.
+  static Layer? _withFields(Layer l, Map<String, Object?> args, bool live) {
+    var next = l;
+    if (args.containsKey('x')) {
+      final v = _finite(args['x'], -1e6, 1e6);
+      if (v == null) return null;
+      next = next.copyWith(x: v);
+    }
+    if (args.containsKey('y')) {
+      final v = _finite(args['y'], -1e6, 1e6);
+      if (v == null) return null;
+      next = next.copyWith(y: v);
+    }
+    if (args.containsKey('scale')) {
+      final v = _finite(args['scale'], 0.01, 100);
+      if (v == null) return null;
+      next = next.copyWith(scale: v);
+    }
+    if (args.containsKey('rot')) {
+      final v = _finite(args['rot'], -10000, 10000);
+      if (v == null) return null;
+      next = next.copyWith(rot: v);
+    }
+    for (final key in ['flipH', 'flipV']) {
+      if (!args.containsKey(key)) continue;
+      final v = args[key];
+      if (v is! bool) return null;
+      next = key == 'flipH' ? next.copyWith(flipH: v) : next.copyWith(flipV: v);
+    }
+    if (!live) {
+      if (args.containsKey('visible')) {
+        final v = args['visible'];
+        if (v is! bool) return null;
+        next = next.copyWith(visible: v);
+      }
+      if (args.containsKey('crop')) {
+        final raw = args['crop'];
+        if (raw is! Map) return null;
+        double n(String k) {
+          final v = raw[k];
+          return v is num ? v.toDouble() : double.nan;
+        }
+
+        final c = clampCrop(n('x'), n('y'), n('w'), n('h'));
+        if (c == null) return null;
+        next = next.copyWith(crop: c);
+      }
+    }
+    return next;
+  }
+
+  /// Applies a changed layer list as one undoable step. A crop of the whole
+  /// composite no longer fits when the frame changed, so it resets.
+  Object? _commitLayers(
+    List<Layer> next, {
+    required String by,
+    required String label,
+    Map<String, Object?> extra = const {},
+  }) {
+    final before = compositeFrame(_scene.layers);
+    final after = compositeFrame(next);
+    final frameChanged = before != after;
+    final crop = frameChanged ? Crop.full : _scene.crop;
+    _layerClaims.clear();
+    commit(
+      _scene.copyWith(layers: next, crop: crop),
+      by: by,
+      label: label,
+      kind: 'scene.layers',
+      data: {
+        'layers': [for (final l in next) l.toJson()],
+        'crop': crop.toJson(),
+        ...extra,
+      },
+    );
+    return {'rev': _scene.rev, ...extra};
+  }
+
+  Layer _layerById(String id) {
+    final i = _scene.layers.indexWhere((l) => l.id == id);
+    if (i < 0) throw const HubError(HubErrorCode.notFound, 'Unknown layer');
+    return _scene.layers[i];
+  }
+
+  String _layerIdArg(HubCall call) {
+    final raw = call.args['id'];
+    if (raw is! String || raw.isEmpty) {
+      throw const HubError(HubErrorCode.invalid, 'id is missing');
+    }
+    return raw;
+  }
+
+  Future<Object?> _layerAdd(HubCall call) async {
+    final raw = call.args['imageId'];
+    if (raw is! String || raw.isEmpty) {
+      throw const HubError(HubErrorCode.invalid, 'imageId is missing');
+    }
+    if (_scene.layers.isEmpty) {
+      // Nothing on the canvas yet: the image becomes the base layer.
+      await _selectId(raw, call.device.id);
+      return {'id': 'L1', 'rev': _scene.rev};
+    }
+    if (_scene.layers.length >= kMaxLayers) {
+      throw const HubError(
+        HubErrorCode.conflict,
+        'A composite holds up to 6 images',
+      );
+    }
+    final image = await images.byId(raw);
+    if (image == null || !await images.fileFor(image.id, 'full').exists()) {
+      throw const HubError(HubErrorCode.notFound, 'Unknown image');
+    }
+    final base = await _sizedLayers(_scene.layers);
+    // Look again with no await before the update.
+    if (_deletedIds.contains(image.id) ||
+        !images.fileFor(image.id, 'full').existsSync()) {
+      throw const HubError(HubErrorCode.notFound, 'Image was deleted');
+    }
+    if (_scene.layers.length >= kMaxLayers) {
+      throw const HubError(
+        HubErrorCode.conflict,
+        'A composite holds up to 6 images',
+      );
+    }
+    final frame =
+        compositeFrame(base) ??
+        Rect.fromLTWH(0, 0, image.w.toDouble(), image.h.toDouble());
+    final (x, y, scale) = placeNewLayer(frame, image.w, image.h, base.length);
+    final layer = Layer(
+      id: nextLayerId(base),
+      imageId: image.id,
+      iw: image.w,
+      ih: image.h,
+      x: x,
+      y: y,
+      scale: scale,
+    );
+    final result = _commitLayers(
+      [...base, layer],
+      by: call.device.id,
+      label: 'Image added',
+      extra: {'id': layer.id},
+    );
+    try {
+      await db.touchImage(image.id, now().millisecondsSinceEpoch);
+    } catch (_) {}
+    return result;
+  }
+
+  Future<Object?> _layerSet(HubCall call) async {
+    final id = _layerIdArg(call);
+    final old = _layerById(id);
+    final next = _withFields(old, call.args, false);
+    if (next == null) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid layer');
+    }
+    if (next == old) {
+      _layerClaims.remove(id);
+      layersLive.value = _scene.layers;
+      return {'rev': _scene.rev};
+    }
+    return _commitLayers(
+      [
+        for (final l in _scene.layers)
+          if (l.id == id) next else l,
+      ],
+      by: call.device.id,
+      label: 'Layer changed',
+    );
+  }
+
+  Future<Object?> _layerRemove(HubCall call) async {
+    final id = _layerIdArg(call);
+    _layerById(id);
+    final next = [
+      for (final l in _scene.layers)
+        if (l.id != id) l,
+    ];
+    if (next.isEmpty) {
+      throw const HubError(
+        HubErrorCode.invalid,
+        'The last image cannot be removed',
+      );
+    }
+    return _commitLayers(next, by: call.device.id, label: 'Image removed');
+  }
+
+  Future<Object?> _layerReorder(HubCall call) async {
+    final id = _layerIdArg(call);
+    final layer = _layerById(id);
+    final to = call.args['to'];
+    if (to is! int || to < 0 || to >= _scene.layers.length) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid position');
+    }
+    final list = [
+      for (final l in _scene.layers)
+        if (l.id != id) l,
+    ]..insert(to, layer);
+    if (listEquals(list, _scene.layers)) return {'rev': _scene.rev};
+    return _commitLayers(list, by: call.device.id, label: 'Order changed');
+  }
+
+  /// Hot path for a dragged layer: no `await`, no database, relay first. The
+  /// closing `layer.set` records the one history step.
+  Future<Object?> _layerLive(HubCall call) async {
+    if (_disposed) return null;
+    final deviceId = call.device.id;
+    final seq = call.args['seq'];
+    if (seq is! int || seq < 0 || seq > _maxSeq) return null;
+    final known = _layerSeq[deviceId];
+    final last = known != null && known.$1 == call.connectionId
+        ? known.$2
+        : null;
+    if (last != null && seq <= last) return null;
+    final layerId = call.args['id'];
+    if (layerId is! String) return null;
+    final shown = layersLive.value;
+    final index = shown.indexWhere((l) => l.id == layerId);
+    if (index < 0) return null;
+    final next = _withFields(shown[index], call.args, true);
+    if (next == null) return null;
+    _layerSeq[deviceId] = (call.connectionId, seq);
+
+    final at = now();
+    final claim = _layerClaims[layerId];
+    if (claim != null && claim.device != deviceId) {
+      final age = at.difference(claim.at);
+      if (!age.isNegative && age < claimWindow) return null;
+    }
+    _layerClaims[layerId] = (device: deviceId, at: at);
+    _armLiveTimer();
+
+    _events.add(
+      HubOutboundEvent.unrevisioned(
+        module: id,
+        rawFrameType: 'layer.live',
+        data: {
+          'by': deviceId,
+          'id': layerId,
+          'seq': seq,
+          'x': next.x,
+          'y': next.y,
+          'scale': next.scale,
+          'rot': next.rot,
+          'flipH': next.flipH,
+          'flipV': next.flipV,
+        },
+        excludeConnectionId: call.connectionId,
+      ),
+    );
+    layersLive.value = [
+      for (var i = 0; i < shown.length; i++) i == index ? next : shown[i],
+    ];
+    return null;
+  }
+
+  /// Snaps the dragged layers [ids] back to their committed geometry.
+  void _releaseLayers(List<String> ids) {
+    if (ids.isEmpty || _disposed) return;
+    for (final id in ids) {
+      _layerClaims.remove(id);
+    }
+    layersLive.value = _scene.layers;
+  }
+
   // ---- Timer ----
 
   void _onTimerChanged(TimerState t, String by) {
@@ -1353,6 +1716,7 @@ class SceneModule implements HubModule {
       );
     }
     _overlayClaims.clear();
+    _layerClaims.clear();
     _publishChange(
       step.snapshot.applyTo(_scene, rev: 0),
       by: call.device.id,
@@ -1380,6 +1744,30 @@ class SceneModule implements HubModule {
       throw const HubError(HubErrorCode.invalid, 'The name has bad characters');
     }
     return name;
+  }
+
+  /// Which images the scene shows now and how many named scenes use each
+  /// (the manage view).
+  Future<Map<String, ({bool onScreen, int scenes})>> imageUsage() async {
+    final onScreen = {for (final l in _scene.layers) l.imageId};
+    final scenes = <String, int>{};
+    for (final row in await db.allSavedScenes()) {
+      try {
+        final ids = {
+          for (final l in SceneSnapshot.fromJson(jsonDecode(row.json)).layers)
+            l.imageId,
+        };
+        for (final id in ids) {
+          scenes[id] = (scenes[id] ?? 0) + 1;
+        }
+      } catch (_) {
+        // A damaged saved scene uses nothing.
+      }
+    }
+    return {
+      for (final id in {...onScreen, ...scenes.keys})
+        id: (onScreen: onScreen.contains(id), scenes: scenes[id] ?? 0),
+    };
   }
 
   bool _imageExists(String? imageId) =>
@@ -1447,15 +1835,23 @@ class SceneModule implements HubModule {
     final out = <Map<String, Object?>>[];
     for (final row in await db.allSavedScenes()) {
       String? imageId;
+      var layerCount = 0;
+      var missing = true;
       try {
-        imageId = SceneSnapshot.fromJson(jsonDecode(row.json)).imageId;
+        final snap = SceneSnapshot.fromJson(jsonDecode(row.json));
+        imageId = snap.imageId;
+        layerCount = snap.layers.length;
+        missing =
+            snap.layers.isEmpty ||
+            snap.layers.any((l) => !_imageExists(l.imageId));
       } catch (_) {}
       out.add({
         'id': row.id,
         'name': row.name,
         'imageId': imageId,
+        'layers': layerCount,
         'updatedAt': row.updatedAt,
-        'missing': !_imageExists(imageId),
+        'missing': missing,
       });
     }
     return {'scenes': out};
@@ -1479,11 +1875,22 @@ class SceneModule implements HubModule {
       throw const HubError(HubErrorCode.notFound, 'The saved scene is damaged');
     }
     final imageId = snap.imageId;
-    if (imageId == null || await images.byId(imageId) == null) {
+    if (imageId == null) {
       throw const HubError(HubErrorCode.notFound, 'The image is missing');
     }
+    // A layer whose image is gone stays as a placeholder; at least one image
+    // must still exist.
+    final sizedLayers = await _sizedLayers(snap.layers);
+    snap = SceneSnapshot(
+      layers: sizedLayers,
+      view: snap.view,
+      crop: snap.crop,
+      overlays: snap.overlays,
+      filters: snap.filters,
+      background: snap.background,
+    );
     // Look again with no await before the update.
-    if (!_imageExists(imageId)) {
+    if (!snap.layers.any((l) => _imageExists(l.imageId))) {
       throw const HubError(HubErrorCode.notFound, 'The image is missing');
     }
     if (validView(snap.view.toJson()) == null) {
@@ -1557,11 +1964,15 @@ class SceneModule implements HubModule {
 
   void _armLiveTimer() {
     _liveTimer?.cancel();
-    if (_overlayClaims.isEmpty || _disposed) return;
+    if ((_overlayClaims.isEmpty && _layerClaims.isEmpty) || _disposed) return;
     _liveTimer = Timer(liveGuideTimeout, () {
       final at = now();
       _releaseGuides([
         for (final e in _overlayClaims.entries)
+          if (at.difference(e.value.at) >= liveGuideTimeout) e.key,
+      ]);
+      _releaseLayers([
+        for (final e in _layerClaims.entries)
           if (at.difference(e.value.at) >= liveGuideTimeout) e.key,
       ]);
       _armLiveTimer();
@@ -1571,6 +1982,7 @@ class SceneModule implements HubModule {
   void _publishScene() {
     view.value = _scene.view;
     overlays.value = _paintedOverlays();
+    layersLive.value = _scene.layers;
     sceneState.value = _scene;
   }
 
@@ -1590,6 +2002,7 @@ class SceneModule implements HubModule {
     await _events.close();
     view.dispose();
     overlays.dispose();
+    layersLive.dispose();
     peeking.dispose();
     sceneState.dispose();
     liveGapMs.dispose();

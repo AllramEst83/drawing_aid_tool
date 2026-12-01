@@ -14,7 +14,11 @@ import 'tool_panel_registry.dart';
 ToolPanel valuesPanel() => ToolPanel(
   tab: ToolTab.valuesTab,
   title: 'Values',
-  builder: (context, tools) => ValuesPanel(tools: tools),
+  builder: (context, tools) => ValuesPanel(tools: tools, pinCompare: true),
+  footer: (context, tools) => CompareButton(
+    controller: tools.controller,
+    enabled: tools.online && tools.controller.scene.imageId != null,
+  ),
   onReset: (tools) async {
     if (tools.controller.scene.filters.isOff) return;
     if (!await tools.controller.resetFilters()) {
@@ -47,9 +51,12 @@ Map<String, dynamic> presetRequest(Filters f) {
 }
 
 class ValuesPanel extends StatelessWidget {
-  const ValuesPanel({super.key, required this.tools});
+  const ValuesPanel({super.key, required this.tools, this.pinCompare = false});
 
   final ToolPanelContext tools;
+
+  /// The sheet pins Hold to compare at its foot, so the body leaves it out.
+  final bool pinCompare;
 
   @override
   Widget build(BuildContext context) {
@@ -192,8 +199,10 @@ class ValuesPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Gap.m),
-        _CompareButton(controller: c, enabled: on),
-        const SizedBox(height: Gap.xs),
+        if (!pinCompare) ...[
+          CompareButton(controller: c, enabled: on),
+          const SizedBox(height: Gap.xs),
+        ],
         SwitchListTile(
           key: const ValueKey('values-split'),
           contentPadding: EdgeInsets.zero,
@@ -416,17 +425,21 @@ class _ThresholdTile extends StatelessWidget {
 
 /// Press and hold: the phone and the TV show the original; let go and the
 /// filters come back.
-class _CompareButton extends StatefulWidget {
-  const _CompareButton({required this.controller, required this.enabled});
+class CompareButton extends StatefulWidget {
+  const CompareButton({
+    super.key,
+    required this.controller,
+    required this.enabled,
+  });
 
   final PhoneAppController controller;
   final bool enabled;
 
   @override
-  State<_CompareButton> createState() => _CompareButtonState();
+  State<CompareButton> createState() => _CompareButtonState();
 }
 
-class _CompareButtonState extends State<_CompareButton> {
+class _CompareButtonState extends State<CompareButton> {
   bool _down = false;
 
   void _set(bool on) {
@@ -436,7 +449,7 @@ class _CompareButtonState extends State<_CompareButton> {
   }
 
   @override
-  void didUpdateWidget(_CompareButton old) {
+  void didUpdateWidget(CompareButton old) {
     super.didUpdateWidget(old);
     if (!widget.enabled && _down) _set(false);
   }
@@ -480,10 +493,13 @@ class _CompareButtonState extends State<_CompareButton> {
                 color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
               ),
               const SizedBox(width: Gap.s),
-              Text(
-                _down ? 'Showing the original' : 'Hold to compare',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
+              Flexible(
+                child: Text(
+                  _down ? 'Showing the original' : 'Hold to compare',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: _down ? scheme.onPrimary : scheme.onPrimaryContainer,
+                  ),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../display_report.dart';
 import '../library/image_store.dart';
 import '../server/hub_server.dart';
 import '../tv_theme.dart';
@@ -56,6 +57,7 @@ class _AboutPanelState extends State<AboutPanel> {
         host == null ? 'Not connected to Wi-Fi' : '$host:${widget.server.port}',
       ),
       ('Hub id', widget.server.hubId),
+      ('Screen', DisplayReport.read()?.summary ?? 'unknown'),
       (
         'Library',
         stats == null
@@ -88,7 +90,7 @@ class _AboutPanelState extends State<AboutPanel> {
                       children: [
                         TextSpan(
                           text: '$k: ',
-                          style: const TextStyle(color: TvColors.mist),
+                          style: const TextStyle(color: TvColors.textMid),
                         ),
                         TextSpan(text: v),
                       ],

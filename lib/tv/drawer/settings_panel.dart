@@ -119,7 +119,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 22,
-                  color: valueColor ?? TvColors.sky,
+                  color: valueColor ?? TvColors.accent,
                 ),
               ),
             ),
@@ -199,7 +199,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       style: const TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w800,
-        color: TvColors.mist,
+        color: TvColors.textMid,
       ),
     ),
   );
@@ -355,7 +355,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             key: const ValueKey('storage-usage-text'),
             style: TextStyle(
               fontSize: 20,
-              color: over ? TvColors.amber : TvColors.mist,
+              color: over ? TvColors.warn : TvColors.textMid,
             ),
           ),
           const SizedBox(height: 6),
@@ -363,8 +363,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
             key: const ValueKey('storage-usage-bar'),
             value: used.clamp(0.0, 1.0),
             minHeight: 10,
-            color: over ? Colors.redAccent : TvColors.primary,
-            backgroundColor: TvColors.surfaceHi,
+            color: over ? TvColors.danger : TvColors.accent,
+            backgroundColor: TvColors.row,
           ),
         ],
       ),
@@ -532,7 +532,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                         key: const ValueKey('storage-message'),
                         style: const TextStyle(
                           fontSize: 20,
-                          color: TvColors.amber,
+                          color: TvColors.warn,
                         ),
                       ),
                     ),

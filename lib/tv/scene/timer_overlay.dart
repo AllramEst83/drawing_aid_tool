@@ -154,11 +154,11 @@ class _CornerTimer extends StatelessWidget {
       child: IgnorePointer(
         child: Container(
           key: const ValueKey('timer-corner'),
-          width: 220,
+          width: 280,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
           decoration: BoxDecoration(
-            color: const Color(0xCC000000),
-            borderRadius: BorderRadius.circular(16),
+            color: TvColors.veil,
+            borderRadius: BorderRadius.circular(TvGap.s),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -170,7 +170,7 @@ class _CornerTimer extends StatelessWidget {
                     const Icon(
                       Icons.pause,
                       key: ValueKey('timer-paused'),
-                      color: TvColors.amber,
+                      color: TvColors.warn,
                       size: 36,
                     ),
                     const SizedBox(width: 8),
@@ -180,12 +180,7 @@ class _CornerTimer extends StatelessWidget {
                       formatClock(ms, countdown: t.isGesture),
                       key: const ValueKey('timer-time'),
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
-                        fontSize: 44,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
+                      style: TvText.timer.copyWith(color: Colors.white),
                     ),
                   ),
                 ],
@@ -195,7 +190,7 @@ class _CornerTimer extends StatelessWidget {
                   _poseLabel(t),
                   key: const ValueKey('timer-pose'),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(fontSize: 22, color: TvColors.mist),
+                  style: TvText.caption.copyWith(color: TvColors.textMid),
                 ),
               if (progress != null) ...[
                 const SizedBox(height: 8),
@@ -205,8 +200,8 @@ class _CornerTimer extends StatelessWidget {
                     key: const ValueKey('timer-progress'),
                     value: progress,
                     minHeight: 4,
-                    color: TvColors.focusRing,
-                    backgroundColor: TvColors.border,
+                    color: TvColors.accent,
+                    backgroundColor: TvColors.track,
                   ),
                 ),
               ],
@@ -228,36 +223,43 @@ class _BreakScreen extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
     child: ColoredBox(
       key: const ValueKey('break-screen'),
-      color: const Color(0xFF0F1426),
+      color: TvColors.canvas,
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.self_improvement, size: 96, color: TvColors.sky),
+              const Icon(
+                Icons.self_improvement,
+                size: 96,
+                color: TvColors.rest,
+              ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Break',
-                style: TextStyle(fontSize: 56, fontWeight: FontWeight.w800),
+                style: TvText.banner.copyWith(color: TvColors.rest),
               ),
               const SizedBox(height: 24),
               Text(
                 'Next pose in '
                 '${formatClock(timer.remainingMs(nowMs) ?? 0, countdown: true)}',
                 key: const ValueKey('break-countdown'),
-                style: const TextStyle(fontSize: 40, color: TvColors.mist),
+                style: TvText.pin.copyWith(
+                  fontSize: 40,
+                  color: TvColors.textMid,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 _poseLabel(timer),
                 key: const ValueKey('break-pose'),
-                style: const TextStyle(fontSize: 28, color: TvColors.mist),
+                style: TvText.dialog.copyWith(color: TvColors.textMid),
               ),
               if (timer.isPaused)
                 const Padding(
                   padding: EdgeInsets.only(top: 16),
-                  child: Icon(Icons.pause, size: 48, color: TvColors.amber),
+                  child: Icon(Icons.pause, size: 48, color: TvColors.warn),
                 ),
             ],
           ),
@@ -279,12 +281,9 @@ class _CompleteCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: TvColors.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: TvColors.border, width: 2),
+          border: Border.all(color: TvColors.hairline, width: 2),
         ),
-        child: const Text(
-          'Session complete',
-          style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800),
-        ),
+        child: Text('Session complete', style: TvText.banner),
       ),
     ),
   );
@@ -304,13 +303,13 @@ class _ReminderBanner extends StatelessWidget {
           key: const ValueKey('reminder-banner'),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
           decoration: BoxDecoration(
-            color: const Color(0xE6181D33),
+            color: TvColors.veil,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: TvColors.sky, width: 2),
+            border: Border.all(color: TvColors.rest, width: 2),
           ),
-          child: const Text(
+          child: Text(
             'Rest your eyes for 20 seconds',
-            style: TextStyle(fontSize: 34, color: Colors.white),
+            style: TvText.dialog.copyWith(color: Colors.white),
           ),
         ),
       ),

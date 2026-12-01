@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Foundations: type, space, shape, motion, icons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .card { background: #1A1A1A; border: 1px solid #2B2B2B; border-radius: 18px; padding: 22px; }
+  .dk .tr { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid #262626; }
+  .dk .tr .k { font-family: "Space Grotesk", Inter, sans-serif; font-size: 14px; font-weight: 600; }
+  .dk .tr .s { font-size: 12px; color: #8F8F8F; margin-top: 2px; }
+  .dk .bar { height: 14px; border-radius: 4px; background: #8FB4CC; }
+  .dk .brow { display: grid; grid-template-columns: 70px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; }
+  .dk .ic { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 4px; border-radius: 14px; background: #1A1A1A; border: 1px solid #2B2B2B; color: #F2F2F2; font-size: 12px; color: #C8C8C8; }
+  .dk .ic svg { color: #F2F2F2; }
+  .dk .rule { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #262626; font-size: 14px; line-height: 1.5; color: #C8C8C8; }
+  .dk .rule b { color: #F2F2F2; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2500px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:40px">
+
+  <div>
+    <div class="ov">Foundations · 2 of 2</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Type, space, shape, motion, icons</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:900px; margin-top:8px">Space Grotesk carries titles and every number, so values and timers read as measurements. Inter carries the interface. Phone sizes are sp; TV sizes are px at 1080p logical.</div>
+  </div>
+
+  <!-- A: type -->
+  <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px">
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:6px">Phone scale · sp, scales with system font size to 200%</div>
+      <div class="tr"><div><div class="k">phone.display</div><div class="s">Space Grotesk 700 · 32 / 38</div></div><div class="d" style="font-size:32px; line-height:38px; font-weight:700; letter-spacing:-0.015em">Scan the QR code</div></div>
+      <div class="tr"><div><div class="k">phone.title</div><div class="s">Space Grotesk 600 · 22 / 28</div></div><div class="d" style="font-size:22px; line-height:28px; font-weight:600">Saved scenes</div></div>
+      <div class="tr"><div><div class="k">phone.heading</div><div class="s">Inter 600 · 17 / 24</div></div><div style="font-size:17px; line-height:24px; font-weight:600">On the canvas (3 of 6)</div></div>
+      <div class="tr"><div><div class="k">phone.body</div><div class="s">Inter 400 · 15 / 22</div></div><div style="font-size:15px; line-height:22px">Pinch to zoom, the TV follows.</div></div>
+      <div class="tr"><div><div class="k">phone.button</div><div class="s">Inter 600 · 15 / 20</div></div><div style="font-size:15px; line-height:20px; font-weight:600">Start session</div></div>
+      <div class="tr"><div><div class="k">phone.label</div><div class="s">Inter 500 · 14 / 20</div></div><div style="font-size:14px; line-height:20px; font-weight:500">Grid 3×3</div></div>
+      <div class="tr"><div><div class="k">phone.caption</div><div class="s">Inter 400 · 12 / 16 · text low</div></div><div style="font-size:12px; line-height:16px; color:#8F8F8F">Original on the left, filtered on the right</div></div>
+      <div class="tr"><div><div class="k">phone.overline</div><div class="s">Inter 600 · 11 / 16 · caps +0.16em</div></div><div class="ov">Active tools</div></div>
+      <div class="tr"><div><div class="k">phone.numeric</div><div class="s">Space Grotesk 600 · 40 / 44 · tabular</div></div><div class="n" style="font-size:40px; line-height:44px; font-weight:600">04:32</div></div>
+      <div class="tr" style="border-bottom:none"><div><div class="k">phone.data</div><div class="s">Space Grotesk 500 · 14 · tabular</div></div><div class="n" style="font-size:14px; font-weight:500">#A1B2C3 · RGB 161 178 195 · value 7 of 10</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:6px">TV scale · px at 1080p, shown at true size · 20 px is the floor</div>
+      <div class="tr"><div><div class="k">tv.pin</div><div class="s">Space Grotesk 700 · 96</div></div><div class="n" style="font-size:96px; line-height:100px; font-weight:700; letter-spacing:0.12em">4827</div></div>
+      <div class="tr"><div><div class="k">tv.banner</div><div class="s">Space Grotesk 700 · 56 / 64</div></div><div class="d" style="font-size:56px; line-height:64px; font-weight:700; letter-spacing:-0.01em">Session complete</div></div>
+      <div class="tr"><div><div class="k">tv.timer</div><div class="s">Space Grotesk 600 · 56 · tabular</div></div><div class="n" style="font-size:56px; line-height:64px; font-weight:600">04:32</div></div>
+      <div class="tr"><div><div class="k">tv.title</div><div class="s">Space Grotesk 700 · 32 / 40</div></div><div class="d" style="font-size:32px; line-height:40px; font-weight:700">Connected phones</div></div>
+      <div class="tr"><div><div class="k">tv.dialog</div><div class="s">Inter 500 · 28 / 38</div></div><div style="font-size:28px; line-height:38px; font-weight:500">Forget all phones?</div></div>
+      <div class="tr"><div><div class="k">tv.item</div><div class="s">Inter 500 · 26 / 32</div></div><div style="font-size:26px; line-height:32px; font-weight:500">Check for updates</div></div>
+      <div class="tr"><div><div class="k">tv.body</div><div class="s">Inter 400 · 22 / 30</div></div><div style="font-size:22px; line-height:30px">Status strip · Auto-hide</div></div>
+      <div class="tr" style="border-bottom:none"><div><div class="k">tv.caption</div><div class="s">Inter 500 · 20 / 26 · the floor</div></div><div class="n" style="font-size:20px; line-height:26px; font-weight:500">4096×3072 · 3.2 MB · On screen</div></div>
+    </div>
+  </div>
+
+  <!-- B: space, radius, surfaces, motion -->
+  <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px">
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:12px">Spacing</div>
+      <div style="font-size:12px; color:#8F8F8F; margin-bottom:4px">Phone · Gap · dp</div>
+      <div class="brow"><span class="d" style="font-weight:600">xs</span><div class="bar" style="width:4px"></div><span class="n" style="color:#8F8F8F">4</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">s</span><div class="bar" style="width:8px"></div><span class="n" style="color:#8F8F8F">8</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">m</span><div class="bar" style="width:16px"></div><span class="n" style="color:#8F8F8F">16</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">l</span><div class="bar" style="width:24px"></div><span class="n" style="color:#8F8F8F">24</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">xl</span><div class="bar" style="width:32px"></div><span class="n" style="color:#8F8F8F">32</span></div>
+      <div style="font-size:12px; color:#8F8F8F; margin:14px 0 4px">TV · TvGap · px at 1080p</div>
+      <div class="brow"><span class="d" style="font-weight:600">xs</span><div class="bar" style="width:8px; background:#C8C8C8"></div><span class="n" style="color:#8F8F8F">8</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">s</span><div class="bar" style="width:16px; background:#C8C8C8"></div><span class="n" style="color:#8F8F8F">16</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">m</span><div class="bar" style="width:24px; background:#C8C8C8"></div><span class="n" style="color:#8F8F8F">24</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">l</span><div class="bar" style="width:32px; background:#C8C8C8"></div><span class="n" style="color:#8F8F8F">32</span></div>
+      <div class="brow"><span class="d" style="font-weight:600">xl</span><div class="bar" style="width:48px; background:#C8C8C8"></div><span class="n" style="color:#8F8F8F">48</span></div>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:16px"><div style="width:48px; height:48px; border-radius:10px; border:1px dashed #8FB4CC"></div><div style="font-size:13px; color:#C8C8C8; line-height:1.4"><span class="d" style="font-weight:600; color:#F2F2F2">kTapTarget</span> 48 dp</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:12px">Radius</div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:56px; background:#363636; border-radius:8px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">radius.s · 8</div><div style="font-size:12px; color:#8F8F8F">Thumbnails, badges, filmstrip</div></div></div>
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:56px; background:#363636; border-radius:12px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">radius.m · 12</div><div style="font-size:12px; color:#8F8F8F">Buttons, fields, segments</div></div></div>
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:56px; background:#363636; border-radius:18px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">radius.l · 18</div><div style="font-size:12px; color:#8F8F8F">Cards, preview frame (14)</div></div></div>
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:56px; background:#363636; border-radius:28px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">radius.xl · 28</div><div style="font-size:12px; color:#8F8F8F">Dialogs, sheet top (26)</div></div></div>
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:32px; background:#363636; border-radius:999px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">radius.pill</div><div style="font-size:12px; color:#8F8F8F">Chips, switches, status</div></div></div>
+        <div style="display:flex; align-items:center; gap:14px"><div style="width:56px; height:56px; background:#363636; border-radius:10px; flex:none"></div><div><div class="d" style="font-size:14px; font-weight:600">tv.row · 10</div><div style="font-size:12px; color:#8F8F8F">TV rows and cells. TV cards use 18.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:12px">Surfaces · lightness, not shadow</div>
+      <div style="display:flex; flex-direction:column; gap:10px">
+        <div style="padding:14px; border-radius:12px; background:#121212; border:1px solid #2B2B2B"><div class="d" style="font-size:14px; font-weight:600">L0 shell</div><div style="font-size:12px; color:#8F8F8F">ink-100 · app background</div></div>
+        <div style="padding:14px; border-radius:12px; background:#1A1A1A; border:1px solid #2B2B2B"><div class="d" style="font-size:14px; font-weight:600">L1 surface</div><div style="font-size:12px; color:#8F8F8F">ink-150 · sheets, cards, TV panel</div></div>
+        <div style="padding:14px; border-radius:12px; background:#232323; border:1px solid #363636"><div class="d" style="font-size:14px; font-weight:600">L2 raised</div><div style="font-size:12px; color:#8F8F8F">ink-200 · chips, fields, rows, dialogs</div></div>
+        <div style="padding:14px; border-radius:12px; background:#363636"><div class="d" style="font-size:14px; font-weight:600">L3 pressed</div><div style="font-size:12px; color:#C8C8C8">ink-300 · pressed and hover</div></div>
+      </div>
+      <div style="font-size:12px; line-height:1.5; color:#8F8F8F; margin-top:14px">Shadows only where a layer floats: sheet 0 -12 40 at 50%, dialog 0 24 60 at 60%. The picture gets a neutral white glow, 1 px ring at 6% plus 40 px at 5%, so it sits forward like a lit print.</div>
+    </div>
+
+    <div class="card">
+      <div class="ov" style="margin-bottom:12px">Motion</div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">tap</div><div style="font-size:13px; color:#C8C8C8">100 ms · fill change only</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">control</div><div style="font-size:13px; color:#C8C8C8">150 ms · chip, switch, segment</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">dialog</div><div style="font-size:13px; color:#C8C8C8">180 ms · fade and 8 dp rise</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">sheet snap</div><div style="font-size:13px; color:#C8C8C8">240 ms · cubic-bezier(0.2, 0, 0, 1)</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">tv focus</div><div style="font-size:13px; color:#C8C8C8">120 ms · ring only, no scale</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0"><div class="k" style="font-size:13px">toast</div><div style="font-size:13px; color:#C8C8C8">2.4 s phone · 1.2 s TV label</div></div>
+      <div class="tr" style="grid-template-columns:110px minmax(0, 1fr); padding:8px 0; border-bottom:none"><div class="k" style="font-size:13px">picture</div><div style="font-size:13px; color:#C8C8C8">Never eased. Frames apply as they arrive.</div></div>
+      <div style="font-size:12px; line-height:1.5; color:#8F8F8F; margin-top:12px">Reduce motion: sheet and dialog become fades. The reconnect spinner stays, it is information.</div>
+    </div>
+  </div>
+
+  <!-- C: icons -->
+  <div>
+    <div class="ov" style="margin-bottom:14px">Icons · 24 grid, 1.7 stroke, round caps and joins. Never alone: a label or tooltip always goes with them.</div>
+    <div style="display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:12px">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 18 5-5 4 4 3-3 4 4"></path></svg>Image</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"></path><path d="M2 6h14a2 2 0 0 1 2 2v14"></path></svg>Frame</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path></svg>Guides</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"></path></svg>Values</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 13.5V9.5M9.5 3h5"></path></svg>Timer</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>Undo</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg>Redo</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M8 7 3 12l5 5z"></path><path d="m16 7 5 5-5 5z"></path></svg>Mirror</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"></path></svg>Fit</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Lock</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>Settings</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"></rect><path d="M3 7v12a2 2 0 0 0 2 2h12"></path></svg>Library</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Camera</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>Close</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>Check</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"></path></svg>Delete</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"></path></svg>Favourite</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Album</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>Search</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"></path><path d="M5 12v7h14v-7"></path></svg>Share</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>Pause</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"></path></svg>Play</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l9-7zM18 5v14"></path></svg>Skip</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Stop</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>TV</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M14 21h3m4-4v4"></path></svg>QR code</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>Back</div>
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>More</div>
+    </div>
+  </div>
+
+  <!-- D: accessibility -->
+  <div style="display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); gap:24px">
+    <div class="card">
+      <div class="ov" style="margin-bottom:16px">Targets and focus</div>
+      <div style="display:flex; gap:28px; align-items:center">
+        <div style="position:relative; width:96px; height:96px; border:1px dashed #8FB4CC; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none">
+          <div style="height:32px; padding:0 12px; border-radius:999px; background:#232323; border:1px solid #363636; font-size:12px; display:flex; align-items:center">Grid</div>
+        </div>
+        <div style="font-size:14px; line-height:1.5; color:#C8C8C8">A 32 dp chip carries a 48 dp hit area. The dashed box is what responds to touch. Neighbouring targets stay at least 8 dp apart.</div>
+      </div>
+      <div style="display:flex; gap:28px; align-items:center; margin-top:22px">
+        <div style="width:96px; height:96px; display:flex; align-items:center; justify-content:center; flex:none"><div style="width:84px; height:44px; border-radius:10px; background:rgba(143,180,204,0.14); outline:4px solid #8FB4CC; outline-offset:-1px"></div></div>
+        <div style="font-size:14px; line-height:1.5; color:#C8C8C8">TV focus: a 4 px accent ring plus a 14% fill. It stays inside the calibrated screen edges and is never clipped by a scrolling list.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ov" style="margin-bottom:6px">Rules that hold everywhere</div>
+      <div class="rule"><div><b>Labels.</b> Every icon has a visible label or a tooltip. Gesture surfaces have semantic labels, for example "Preview. Pinch to zoom, drag to move, twist to rotate."</div></div>
+      <div class="rule"><div><b>Not by colour alone.</b> State is colour plus icon plus words, and the colours differ in lightness as well as hue.</div></div>
+      <div class="rule"><div><b>Contrast.</b> 4.5 to 1 for text, 3 to 1 for icons and focus rings. The focus ring measures 8.5 to 1.</div></div>
+      <div class="rule"><div><b>Text size.</b> Phone text follows system font size to 200%: layouts wrap and lists grow, values are never truncated. TV text is 20 px or more.</div></div>
+      <div class="rule"><div><b>Haptics.</b> A tick when the picture snaps to fit or to 0, 90, 180 and 270 degrees, paired with a visible snap mark.</div></div>
+      <div class="rule" style="border-bottom:none"><div><b>Reduce motion.</b> Respect the system setting. Sheets and dialogs fade, nothing slides or springs.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

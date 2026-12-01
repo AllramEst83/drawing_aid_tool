@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 /// Hub Protocol v1 constants and frame codecs shared between TV and phone.
-const kProtocolVersion = 1;
+const kProtocolVersion = 2;
 const kHubService = '_drawaid._tcp';
 const kDefaultHubPort = 8771;
 const kWsPath = '/ws';

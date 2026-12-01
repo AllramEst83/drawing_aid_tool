@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'manage_sheet.dart';
+
 import 'package:drawing_scene/drawing_scene.dart' show kTimerMaxPlaylist;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../../lan/protocol.dart';
 import '../../tv/server/hub_module.dart';
 import '../phone_controller.dart';
+import '../theme/phone_theme.dart';
 
 /// Opens the library as a bottom sheet. Tapping an image shows it on the TV
 /// and closes the sheet.
@@ -522,56 +525,91 @@ class _LibrarySheetState extends State<LibrarySheet> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(item.name, overflow: TextOverflow.ellipsis),
-                subtitle: Text('${item.w} x ${item.h}'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.edit),
-                title: const Text('Rename'),
-                onTap: () => Navigator.pop(ctx, 'rename'),
-              ),
-              ListTile(
-                leading: Icon(item.favourite ? Icons.star : Icons.star_border),
-                title: Text(
-                  item.favourite
-                      ? 'Remove from favourites'
-                      : 'Add to favourites',
-                ),
-                onTap: () => Navigator.pop(ctx, 'favourite'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.photo_album),
-                title: const Text('Add to album'),
-                onTap: () => Navigator.pop(ctx, 'album'),
-              ),
-              if (_album != null)
+        child: ListTileTheme(
+          data: const ListTileThemeData(minTileHeight: 56),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 ListTile(
-                  leading: const Icon(Icons.remove_circle_outline),
-                  title: const Text('Remove from this album'),
-                  onTap: () => Navigator.pop(ctx, 'unalbum'),
+                  title: Text(
+                    item.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: DarkroomText.heading,
+                  ),
+                  subtitle: Text('${item.w} x ${item.h}'),
                 ),
-              ListTile(
-                leading: const Icon(Icons.check_circle_outline),
-                title: const Text('Select several'),
-                onTap: () => Navigator.pop(ctx, 'select'),
-              ),
-              if (_c.isOwner)
+                if (_c.scene.imageId != null)
+                  ListTile(
+                    key: const ValueKey('menu-add-to-canvas'),
+                    leading: const Icon(Icons.add_photo_alternate_outlined),
+                    title: const Text('Add to canvas'),
+                    subtitle: const Text(
+                      'Build a composite from several pictures',
+                    ),
+                    onTap: () => Navigator.pop(ctx, 'canvas'),
+                  ),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: const Text('Delete'),
-                  onTap: () => Navigator.pop(ctx, 'delete'),
+                  leading: const Icon(Icons.edit),
+                  title: const Text('Rename'),
+                  onTap: () => Navigator.pop(ctx, 'rename'),
                 ),
-            ],
+                ListTile(
+                  leading: Icon(
+                    item.favourite ? Icons.star : Icons.star_border,
+                  ),
+                  title: Text(
+                    item.favourite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites',
+                  ),
+                  onTap: () => Navigator.pop(ctx, 'favourite'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_album),
+                  title: const Text('Add to album'),
+                  onTap: () => Navigator.pop(ctx, 'album'),
+                ),
+                if (_album != null)
+                  ListTile(
+                    leading: const Icon(Icons.remove_circle_outline),
+                    title: const Text('Remove from this album'),
+                    onTap: () => Navigator.pop(ctx, 'unalbum'),
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.check_circle_outline),
+                  title: const Text('Select several'),
+                  onTap: () => Navigator.pop(ctx, 'select'),
+                ),
+                if (_c.isOwner) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.delete_outline,
+                      color: Theme.of(ctx).colorScheme.error,
+                    ),
+                    title: Text(
+                      'Delete',
+                      style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                    ),
+                    onTap: () => Navigator.pop(ctx, 'delete'),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
     );
     switch (action) {
+      case 'canvas':
+        final error = await _c.addToCanvas(item.id);
+        if (!mounted) return;
+        if (error != null) {
+          _toast(error);
+        } else {
+          widget.onShown?.call();
+        }
       case 'rename':
         await _rename(item);
       case 'favourite':
@@ -759,6 +797,13 @@ class _LibrarySheetState extends State<LibrarySheet> {
               ),
             ),
           ),
+          if (_c.isOwner && !_picking)
+            IconButton(
+              key: const ValueKey('library-manage'),
+              tooltip: 'Manage storage',
+              icon: const Icon(Icons.storage_outlined),
+              onPressed: () => showManageSheet(context, _c),
+            ),
           if (widget.onAdd != null)
             IconButton.filledTonal(
               key: const ValueKey('library-add'),
@@ -828,29 +873,17 @@ class _LibrarySheetState extends State<LibrarySheet> {
     );
   }
 
-  Widget _albumList() => ListView(
+  Widget _albumList() => GridView.count(
+    padding: const EdgeInsets.all(Gap.m),
+    crossAxisCount: 2,
+    mainAxisSpacing: Gap.m,
+    crossAxisSpacing: Gap.m,
+    childAspectRatio: 0.85,
     children: [
-      ListTile(
-        key: const ValueKey('new-album'),
-        leading: const Icon(Icons.add),
-        title: const Text('New album'),
-        onTap: _newAlbum,
-      ),
-      if (_albums.isEmpty)
-        const Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'No albums yet. Albums group images; the images stay in the '
-            'library.',
-            textAlign: TextAlign.center,
-          ),
-        ),
       for (final a in _albums)
-        ListTile(
+        InkWell(
           key: ValueKey('album-${a.id}'),
-          leading: const Icon(Icons.photo_album),
-          title: Text(a.name),
-          subtitle: Text('${a.count} ${a.count == 1 ? 'image' : 'images'}'),
+          borderRadius: BorderRadius.circular(Radii.m),
           onTap: () {
             setState(() {
               _album = a;
@@ -860,18 +893,94 @@ class _LibrarySheetState extends State<LibrarySheet> {
             });
             unawaited(_reload());
           },
-          trailing: PopupMenuButton<String>(
-            tooltip: 'Album options',
-            onSelected: (v) =>
-                v == 'rename' ? _renameAlbum(a) : _deleteAlbum(a),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'rename', child: Text('Rename')),
-              PopupMenuItem(value: 'delete', child: Text('Delete album')),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Neutral.i200,
+                        borderRadius: BorderRadius.circular(Radii.m),
+                      ),
+                      child: const Icon(Icons.photo_album, size: 40),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: PopupMenuButton<String>(
+                        tooltip: 'Album options',
+                        onSelected: (v) =>
+                            v == 'rename' ? _renameAlbum(a) : _deleteAlbum(a),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'rename', child: Text('Rename')),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text('Delete album'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Gap.xs),
+              Text(a.name, style: DarkroomText.heading, maxLines: 1),
+              Text(
+                '${a.count} ${a.count == 1 ? 'image' : 'images'}',
+                style: DarkroomText.caption,
+              ),
             ],
           ),
         ),
+      InkWell(
+        key: const ValueKey('new-album'),
+        borderRadius: BorderRadius.circular(Radii.m),
+        onTap: _newAlbum,
+        child: CustomPaint(
+          painter: _DashedBorder(Neutral.i400, Radii.m),
+          child: const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [Icon(Icons.add), Text('New album')],
+            ),
+          ),
+        ),
+      ),
+      if (_albums.isEmpty) const SizedBox.shrink(),
     ],
   );
+}
+
+/// A dashed rounded outline: the "New album" tile, not a floating button.
+class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 12) {
+        canvas.drawPath(m.extractPath(d, d + 6), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) =>
+      old.color != color || old.radius != radius;
 }
 
 class _Tile extends StatefulWidget {
@@ -938,10 +1047,14 @@ class _TileState extends State<_Tile> {
                 },
               ),
             if (widget.item.favourite)
-              const Positioned(
+              Positioned(
                 top: 4,
                 right: 4,
-                child: Icon(Icons.star, color: Colors.amber, size: 20),
+                child: Icon(
+                  Icons.star,
+                  color: DarkroomColors.dark.warn,
+                  size: 20,
+                ),
               ),
             if (widget.selecting)
               Positioned(
@@ -951,9 +1064,34 @@ class _TileState extends State<_Tile> {
                   widget.selected
                       ? Icons.check_circle
                       : Icons.radio_button_unchecked,
-                  color: widget.selected ? scheme.primary : Colors.white70,
+                  color: widget.selected ? scheme.primary : Neutral.i700,
                 ),
               ),
+            if (widget.item.onScreen && !widget.selecting) ...[
+              DecoratedBox(
+                key: ValueKey('on-tv-${widget.item.id}'),
+                decoration: BoxDecoration(
+                  border: Border.all(color: scheme.primary, width: 2),
+                ),
+              ),
+              Positioned(
+                left: 4,
+                bottom: 4,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC000000),
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    child: Text('On TV', style: DarkroomText.caption),
+                  ),
+                ),
+              ),
+            ],
             if (widget.selected)
               DecoratedBox(
                 decoration: BoxDecoration(

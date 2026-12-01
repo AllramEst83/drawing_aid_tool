@@ -7,6 +7,7 @@ import '../../lan/hub_client.dart';
 import '../../lan/hub_scanner.dart';
 import '../../lan/multicast_lock.dart';
 import '../../lan/protocol.dart';
+import '../theme/phone_theme.dart';
 
 /// Pairing screen: scan the TV's QR code, or pick a TV found on the Wi-Fi and
 /// enter its PIN, or type the address by hand.
@@ -98,10 +99,11 @@ class _ConnectScreenState extends State<ConnectScreen> {
   }
 
   Future<void> _openQrScanner() async {
-    final scanned = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _QrScannerSheet(),
+    final scanned = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const _QrScannerPage(),
+      ),
     );
     if (scanned != null && scanned.isNotEmpty) {
       await widget.client.connectFromQrUri(scanned);
@@ -127,6 +129,66 @@ class _ConnectScreenState extends State<ConnectScreen> {
     );
   }
 
+  Future<void> _typeAddress(bool busy) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: Gap.m,
+          right: Gap.m,
+          top: Gap.s,
+          bottom: MediaQuery.viewInsetsOf(ctx).bottom + Gap.m,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Type the address', style: DarkroomText.title),
+            const SizedBox(height: Gap.m),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    key: const ValueKey('manual-host'),
+                    controller: _hostCtrl,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'TV address',
+                      hintText: '192.168.0.24',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Gap.s),
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('manual-port'),
+                    controller: _portCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Port'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Gap.m),
+            FilledButton(
+              key: const ValueKey('manual-connect'),
+              onPressed: busy
+                  ? null
+                  : () {
+                      Navigator.of(ctx).pop();
+                      _connectManual();
+                    },
+              child: const Text('Connect with PIN'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = widget.client.state.value;
@@ -137,54 +199,67 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Connect to a TV'),
+        backgroundColor: Neutral.i100,
+        title: Text('Connect to a TV', style: DarkroomText.title),
         actions: [
-          IconButton(
-            tooltip: 'Search again',
-            onPressed: _scanning ? null : _startScan,
-            icon: _scanning
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+          Padding(
+            padding: const EdgeInsets.only(right: Gap.s),
+            child: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                ? IconButton.filledTonal(
+                    key: const ValueKey('search-again'),
+                    tooltip: 'Search again',
+                    onPressed: _scanning ? null : _startScan,
+                    icon: const Icon(Icons.refresh),
                   )
-                : const Icon(Icons.refresh),
+                : FilledButton.tonalIcon(
+                    key: const ValueKey('search-again'),
+                    onPressed: _scanning ? null : _startScan,
+                    icon: _scanning
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh),
+                    label: const Text('Search again'),
+                  ),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Gap.m),
         children: [
           Text(
             'On the TV, open Drawing Aid and choose "Pair a phone". Then scan '
             'the QR code, or pick the TV below and type the PIN.',
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: DarkroomText.body.copyWith(color: Neutral.i700),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Gap.m),
           SizedBox(
-            height: 56,
+            height: 72,
             child: FilledButton.icon(
               onPressed: busy ? null : _openQrScanner,
-              icon: const Icon(Icons.qr_code_scanner),
+              icon: const Icon(Icons.qr_code_scanner, size: 28),
               label: const Text('Scan QR code on the TV'),
             ),
           ),
           if (st.lastError != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.m),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(Gap.m),
               decoration: BoxDecoration(
-                color: scheme.errorContainer,
-                borderRadius: BorderRadius.circular(12),
+                color: Neutral.i200,
+                border: Border.all(color: scheme.error),
+                borderRadius: BorderRadius.circular(Radii.m),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: scheme.onErrorContainer),
-                  const SizedBox(width: 10),
+                  Icon(Icons.error_outline, color: scheme.error),
+                  const SizedBox(width: Gap.s),
                   Expanded(
                     child: Text(
                       st.lastError!,
-                      style: TextStyle(color: scheme.onErrorContainer),
+                      style: DarkroomText.body.copyWith(color: scheme.error),
                     ),
                   ),
                 ],
@@ -192,85 +267,87 @@ class _ConnectScreenState extends State<ConnectScreen> {
             ),
           ],
           if (busy) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.m),
             const LinearProgressIndicator(),
-            const SizedBox(height: 6),
+            const SizedBox(height: Gap.xs),
             Text(
               st.phase == HubConnectionPhase.reconnecting
                   ? 'Reconnecting to ${st.hubName ?? 'the TV'}...'
                   : 'Connecting to the TV...',
+              style: DarkroomText.body,
             ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: Gap.l),
           Row(
             children: [
-              Text(
-                'TVs on this Wi-Fi',
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  'TVS ON THIS NETWORK',
+                  style: DarkroomText.overline,
+                ),
               ),
-              const Spacer(),
-              if (_scanning) const Text('Searching...'),
+              if (_scanning) Text('Searching...', style: DarkroomText.caption),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Gap.s),
           if (_discovered.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                _scanning
-                    ? 'Looking for TVs...'
-                    : 'No TV found. Check the Wi-Fi, scan the QR code, or '
-                          'type the address below.',
+            Container(
+              padding: const EdgeInsets.all(Gap.m),
+              decoration: BoxDecoration(
+                color: Neutral.i150,
+                borderRadius: BorderRadius.circular(Radii.l),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _scanning ? 'Looking for TVs...' : 'No TVs found',
+                    style: DarkroomText.heading,
+                  ),
+                  if (!_scanning) ...[
+                    const SizedBox(height: Gap.xs),
+                    Text(
+                      'Check that the phone and the TV are on the same Wi-Fi, '
+                      'then search again or type the address.',
+                      style: DarkroomText.body.copyWith(color: Neutral.i700),
+                    ),
+                  ],
+                ],
               ),
             )
           else
             for (final ep in _discovered)
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.tv),
-                  title: Text(ep.name),
-                  subtitle: Text('${ep.host}:${ep.port}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: busy ? null : () => widget.client.connectEndpoint(ep),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Gap.s),
+                child: Material(
+                  color: Neutral.i200,
+                  borderRadius: BorderRadius.circular(Radii.m),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    minTileHeight: 64,
+                    leading: const Icon(Icons.tv),
+                    title: Text(ep.name, style: DarkroomText.heading),
+                    subtitle: Text(
+                      '${ep.host}:${ep.port}',
+                      style: DarkroomText.data.copyWith(color: Neutral.i600),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: busy
+                        ? null
+                        : () => widget.client.connectEndpoint(ep),
+                  ),
                 ),
               ),
-          const SizedBox(height: 8),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Type the address'),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _hostCtrl,
-                      keyboardType: TextInputType.url,
-                      decoration: const InputDecoration(
-                        labelText: 'TV address',
-                        hintText: '192.168.0.24',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _portCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Port'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: busy ? null : _connectManual,
-                  child: const Text('Connect with PIN'),
-                ),
-              ),
-            ],
+          const SizedBox(height: Gap.s),
+          Text(
+            'Tapping a TV asks for the 4-digit PIN shown on it.',
+            style: DarkroomText.caption,
+          ),
+          const SizedBox(height: Gap.s),
+          TextButton(
+            key: const ValueKey('type-address'),
+            onPressed: () => _typeAddress(busy),
+            child: const Text('Type the address'),
           ),
         ],
       ),
@@ -279,6 +356,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
 }
 
 /// 4-digit PIN entry dialog shown when pairing over mDNS or a typed address.
+/// Four cells, the active one rimmed in accent; a hidden field takes the
+/// digits so the numeric keyboard and paste keep working.
 class PinPromptDialog extends StatefulWidget {
   const PinPromptDialog({super.key, required this.client});
   final HubClient client;
@@ -294,6 +373,7 @@ class _PinPromptDialogState extends State<PinPromptDialog> {
   void initState() {
     super.initState();
     widget.client.state.addListener(_onState);
+    _pinCtrl.addListener(() => setState(() {}));
   }
 
   @override
@@ -328,31 +408,90 @@ class _PinPromptDialogState extends State<PinPromptDialog> {
   @override
   Widget build(BuildContext context) {
     final st = widget.client.state.value;
+    final scheme = Theme.of(context).colorScheme;
+    final text = _pinCtrl.text;
+    final ready = text.trim().length == 4;
     return AlertDialog(
+      alignment: Alignment.topCenter,
+      insetPadding: const EdgeInsets.fromLTRB(Gap.m, Gap.xl * 2, Gap.m, Gap.m),
       title: const Text('Enter the PIN from the TV'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text('Type the 4-digit code shown on the TV screen.'),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _pinCtrl,
-            autofocus: true,
-            maxLength: 4,
-            keyboardType: TextInputType.number,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 30, letterSpacing: 12),
-            decoration: const InputDecoration(
-              counterText: '',
-              hintText: '----',
-            ),
-            onSubmitted: (_) => _submit(),
+          const SizedBox(height: Gap.m),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: TextField(
+                  key: const ValueKey('pin-field'),
+                  controller: _pinCtrl,
+                  autofocus: true,
+                  maxLength: 4,
+                  showCursor: false,
+                  enableInteractiveSelection: false,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(color: Colors.transparent),
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                  ),
+                  onSubmitted: (_) => _submit(),
+                ),
+              ),
+              IgnorePointer(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      Container(
+                        key: ValueKey('pin-cell-$i'),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: 52,
+                        height: 64,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Neutral.i150,
+                          borderRadius: BorderRadius.circular(Radii.m),
+                          border: Border.all(
+                            color: i == text.length.clamp(0, 3)
+                                ? scheme.primary
+                                : Neutral.i300,
+                            width: i == text.length.clamp(0, 3) ? 2 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          i < text.length ? text[i] : '-',
+                          style: DarkroomText.numeric.copyWith(
+                            fontSize: 28,
+                            color: i < text.length
+                                ? Neutral.i900
+                                : Neutral.i500,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
           if (st.lastError != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              st.lastError!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: Gap.s),
+            Row(
+              children: [
+                Icon(Icons.error_outline, size: 18, color: scheme.error),
+                const SizedBox(width: Gap.xs),
+                Expanded(
+                  child: Text(
+                    st.lastError!,
+                    style: TextStyle(color: scheme.error),
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -365,64 +504,76 @@ class _PinPromptDialogState extends State<PinPromptDialog> {
           },
           child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Pair')),
+        FilledButton(
+          onPressed: ready ? _submit : null,
+          child: const Text('Pair'),
+        ),
       ],
     );
   }
 }
 
-class _QrScannerSheet extends StatefulWidget {
-  const _QrScannerSheet();
+/// Full screen, camera only. A good scan pairs at once, with no PIN.
+class _QrScannerPage extends StatefulWidget {
+  const _QrScannerPage();
 
   @override
-  State<_QrScannerSheet> createState() => _QrScannerSheetState();
+  State<_QrScannerPage> createState() => _QrScannerPageState();
 }
 
-class _QrScannerSheetState extends State<_QrScannerSheet> {
+class _QrScannerPageState extends State<_QrScannerPage> {
   bool _handled = false;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.72,
-      child: Column(
+    return Scaffold(
+      backgroundColor: Neutral.i000,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Text(
-                  "Point the camera at the TV's QR code",
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
+          MobileScanner(
+            onDetect: (capture) {
+              if (_handled) return;
+              for (final barcode in capture.barcodes) {
+                final raw = barcode.rawValue;
+                if (raw != null && PairQrData.tryParse(raw) != null) {
+                  _handled = true;
+                  Navigator.of(context).pop(raw);
+                  return;
+                }
+              }
+            },
           ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: MobileScanner(
-                onDetect: (capture) {
-                  if (_handled) return;
-                  for (final barcode in capture.barcodes) {
-                    final raw = barcode.rawValue;
-                    if (raw != null && PairQrData.tryParse(raw) != null) {
-                      _handled = true;
-                      Navigator.of(context).pop(raw);
-                      return;
-                    }
-                  }
-                },
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Gap.m),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('scanner-close'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                    label: const Text('Close'),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(Gap.m),
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC000000),
+                      borderRadius: BorderRadius.circular(Radii.m),
+                    ),
+                    child: Text(
+                      "Point this phone at the TV's QR code",
+                      textAlign: TextAlign.center,
+                      style: DarkroomText.heading,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
         ],
       ),
     );

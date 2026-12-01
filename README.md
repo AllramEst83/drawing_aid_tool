@@ -1,4 +1,4 @@
-# drawing_poc
+# drawing_aid_tool
 
 A new Flutter project.
 

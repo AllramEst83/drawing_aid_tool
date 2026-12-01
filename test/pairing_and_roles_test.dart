@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/tv_store.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/tv_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_phone_harness.dart';
@@ -233,7 +233,7 @@ void main() {
 
     test('hello with a newer protocol version gets upgrade_tv', () async {
       final p = await rig.connectPhone();
-      p.send(HubMsg.hello, {'v': 2, 'client': 'Future'});
+      p.send(HubMsg.hello, {'v': kProtocolVersion + 1, 'client': 'Future'});
       final err = await p.expectType(HubMsg.err);
       expect(err['code'], HubErrorCode.upgradeTv);
       await until(() => p.closed);

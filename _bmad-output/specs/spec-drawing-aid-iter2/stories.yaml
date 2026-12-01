@@ -1,0 +1,80 @@
+- id: "1"
+  title: Darkroom foundation on phone and TV
+  description: >-
+    Bundle Inter and Space Grotesk, give the phone a Darkroom ColorScheme with a theme extension, replace the TvColors values, add the
+    Radii/Motion/TvGap scales, restyle the shared widgets (LabeledIconButton, TvFocusable ring), and make the phone dark only
+    (CAP-23; darkroom-tokens.md; SPEC constraints Dark only, Token names, Fonts).
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Keep the names Gap, kTapTarget and TvColors; only their values change. Gap m/l/xl become 16/24/32, so check layouts for overflow.
+    Fetch the OFL font files with their OFL.txt from the google/fonts GitHub repo into assets/fonts/. After this story no widget
+    outside the token files should need a colour literal for chrome. Remove ThemeMode/Appearance from phone settings and migrate the
+    stored value away silently.
+- id: "2"
+  title: Phone main screen and docked sheets
+  description: >-
+    Re-lay out the main screen as top bar, clean preview, active-tool strip, Undo/Redo/Mirror/Fit quick row, Recent filmstrip and
+    toolbar, and turn the tool panels into non-modal docked sheets at 30/50/92 % (CAP-24; phone-screens.md §Components, §Main).
+  done_checkpoint: true
+  invoke_dev_with: >-
+    The preview must keep taking gestures while a sheet is open; verify the CAP-5 latency budget is unchanged. Recent uses the existing
+    library recents query; no protocol change.
+- id: "3"
+  title: Phone first run, connect and connection states
+  description: >-
+    Restyle onboarding, Connect, QR scanner and the PIN dialog per board P1, and replace the single banner with the four connection
+    states (CAP-25; phone-screens.md §First run and Connect, §Connection states).
+  invoke_dev_with: >-
+    Keep every pairing and error message word for word.
+- id: "4"
+  title: Phone Image tab and Library
+  description: >-
+    Restyle the Image tab, layers section, upload list, Library tabs, item menu, selection mode, albums and pick mode per board P3
+    (CAP-23, CAP-28; phone-screens.md §Image and Library, §Components upload rows).
+- id: "5"
+  title: Phone Frame, crop, scenes and storage
+  description: >-
+    Restyle the Frame sheet, crop editor, saved scenes and Manage storage, including the storage states, the "TV is full" dialog and
+    the worded delete confirm per board P4 (CAP-23, CAP-28; phone-screens.md §Frame, crop, scenes, storage).
+- id: "6"
+  title: Phone Guides, Values and picker
+  description: >-
+    Restyle the guides list, Add a guide grid, every guide editor, the Values sheet with compare pinned at the foot, Notan splits and
+    picker mode per boards P5 and P6 (CAP-23; phone-screens.md §Guides, §Values and picker).
+  invoke_dev_with: >-
+    Guide types and filters the boards don't draw (golden spiral, squint, posterize, presets, split compare) get the nearest
+    component; nothing is removed. Limits stay as the code has them (12 guides).
+- id: "7"
+  title: Phone Timer, eye rest and slide-to-unlock lock
+  description: >-
+    Restyle the Timer sheet, eye rest in lavender and the stop confirm, and rebuild lock mode with a slide-to-unlock bar replacing
+    press-and-hold (CAP-29; phone-screens.md §Timer, eye rest, lock).
+  invoke_dev_with: >-
+    Keep the three existing timer modes (Stopwatch, Gesture session, Eye rest); no Countdown mode or session-to-album save.
+- id: "8"
+  title: Phone Settings and interface dimming
+  description: >-
+    Rebuild Settings as grouped cards with the connected-TV card, add the Feel group with interface dimming 0–60 % that never dims the
+    picture, and restyle Saved TVs, Tips and About (CAP-26, CAP-28; phone-screens.md §Settings).
+- id: "9"
+  title: TV viewer and picture overlays
+  description: >-
+    Restyle the welcome and failure screens, status pill, shortcut labels, profiling card, timer overlay, eye-rest break, session
+    complete, pose flash, update toast and idle dim with neutral black overlays (CAP-27; tv-screens.md §Components, §Viewer and overlays).
+  invoke_dev_with: >-
+    Overlays must add no per-frame work to the picture layer on the X90K. The status pill sits bottom centre and the update toast
+    lasts 8 s unless focused.
+- id: "10"
+  title: TV drawer and panels
+  description: >-
+    Restyle the drawer, pairing dialog and states, Connected phones, the 1100 px Images panel, Settings groups with the danger zone,
+    Remote shortcuts, Check for updates, About, calibration and every TV confirm with focus on Cancel (CAP-27, CAP-28;
+    tv-screens.md §Drawer and panels, §Settings, shortcuts, updates, about, calibration).
+- id: "11"
+  title: Accessibility and board audit
+  description: >-
+    Check every phone and TV screen at 200 % text, with reduce motion, with a screen reader and against the contrast and 20 px floors,
+    fix what fails, and walk the SPEC success signal side by side with the boards (CAP-30; SPEC success signal).
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Also grep for colour literals and font families outside the token files and for any red fill outside final confirms.

@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter/foundation.dart';
 
 /// Scene model, serialized as in connection spec section 8.
@@ -929,13 +931,188 @@ class Background {
   String toString() => 'Background(${toJson()})';
 }
 
+// ------------------------------------------------------------------ Layer --
+
+/// Most images one composite holds.
+const int kMaxLayers = 6;
+
+/// One image placed on the canvas of a composite.
+///
+/// Canvas units start as the base image's stored pixels. [x], [y] is the
+/// layer's centre in canvas units; [scale] is canvas units per stored image
+/// pixel; [rot] is degrees clockwise; the flips mirror the layer around its
+/// own centre. [crop] is normalized to the layer's image. [iw] x [ih] is the
+/// stored image size in pixels (0 when not known yet, as for a scene saved
+/// before layers existed: such a layer is placed at the canvas origin).
+@immutable
+class Layer {
+  const Layer({
+    required this.id,
+    required this.imageId,
+    this.iw = 0,
+    this.ih = 0,
+    this.x = 0,
+    this.y = 0,
+    this.scale = 1,
+    this.rot = 0,
+    this.flipH = false,
+    this.flipV = false,
+    this.crop = Crop.full,
+    this.visible = true,
+  });
+
+  /// The only layer of a scene that shows [imageId] alone: unsized, identity.
+  const Layer.base(String imageId) : this(id: 'L1', imageId: imageId);
+
+  /// A layer showing the whole image, upright, centred at its own size.
+  factory Layer.fit(String id, String imageId, int iw, int ih) =>
+      Layer(id: id, imageId: imageId, iw: iw, ih: ih, x: iw / 2, y: ih / 2);
+
+  final String id;
+  final String imageId;
+  final int iw;
+  final int ih;
+  final double x;
+  final double y;
+  final double scale;
+  final double rot;
+  final bool flipH;
+  final bool flipV;
+  final Crop crop;
+  final bool visible;
+
+  /// Whether the stored image size is known.
+  bool get sized => iw > 0 && ih > 0;
+
+  /// Size of the cropped layer in canvas units.
+  Size get size =>
+      sized ? Size(iw * crop.w * scale, ih * crop.h * scale) : Size.zero;
+
+  /// True when the layer is the whole image, upright and unmoved: a scene with
+  /// only such a layer renders its image directly.
+  bool get isIdentity =>
+      !sized ||
+      (x == iw / 2 &&
+          y == ih / 2 &&
+          scale == 1 &&
+          rot == 0 &&
+          !flipH &&
+          !flipV &&
+          crop == Crop.full);
+
+  factory Layer.fromJson(Object? json, [int index = 0]) {
+    final m = _map(json, 'layers[$index]');
+    final id = m['id'];
+    final imageId = m['imageId'];
+    if (id is! String || id.isEmpty) _bad('layers[$index].id', 'a string', id);
+    if (imageId is! String || imageId.isEmpty) {
+      _bad('layers[$index].imageId', 'a string', imageId);
+    }
+    final p = 'layers[$index].';
+    return Layer(
+      id: id,
+      imageId: imageId,
+      iw: _int(m, 'iw', 0, p),
+      ih: _int(m, 'ih', 0, p),
+      x: _num(m, 'x', 0, p),
+      y: _num(m, 'y', 0, p),
+      scale: _num(m, 'scale', 1, p),
+      rot: _num(m, 'rot', 0, p),
+      flipH: _bool(m, 'flipH', false, p),
+      flipV: _bool(m, 'flipV', false, p),
+      crop: m['crop'] == null ? Crop.full : Crop.fromJson(m['crop']),
+      visible: _bool(m, 'visible', true, p),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'imageId': imageId,
+    'iw': iw,
+    'ih': ih,
+    'x': x,
+    'y': y,
+    'scale': scale,
+    'rot': rot,
+    'flipH': flipH,
+    'flipV': flipV,
+    'crop': crop.toJson(),
+    'visible': visible,
+  };
+
+  Layer copyWith({
+    String? imageId,
+    int? iw,
+    int? ih,
+    double? x,
+    double? y,
+    double? scale,
+    double? rot,
+    bool? flipH,
+    bool? flipV,
+    Crop? crop,
+    bool? visible,
+  }) => Layer(
+    id: id,
+    imageId: imageId ?? this.imageId,
+    iw: iw ?? this.iw,
+    ih: ih ?? this.ih,
+    x: x ?? this.x,
+    y: y ?? this.y,
+    scale: scale ?? this.scale,
+    rot: rot ?? this.rot,
+    flipH: flipH ?? this.flipH,
+    flipV: flipV ?? this.flipV,
+    crop: crop ?? this.crop,
+    visible: visible ?? this.visible,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Layer &&
+      other.id == id &&
+      other.imageId == imageId &&
+      other.iw == iw &&
+      other.ih == ih &&
+      other.x == x &&
+      other.y == y &&
+      other.scale == scale &&
+      other.rot == rot &&
+      other.flipH == flipH &&
+      other.flipV == flipV &&
+      other.crop == crop &&
+      other.visible == visible;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    imageId,
+    iw,
+    ih,
+    x,
+    y,
+    scale,
+    rot,
+    flipH,
+    flipV,
+    crop,
+    visible,
+  );
+
+  @override
+  String toString() => 'Layer(${toJson()})';
+}
+
 // ------------------------------------------------------------------ Scene --
 
 /// Everything the TV is showing. The TV owns it; phones keep a copy.
 @immutable
 class Scene {
+  /// [imageId] is shorthand for a scene of one unsized base layer; it is
+  /// ignored when [layers] is given.
   const Scene({
-    this.imageId,
+    String? imageId,
+    List<Layer>? layers,
     this.view = ViewState.fit,
     this.crop = Crop.full,
     this.overlays = const [],
@@ -944,9 +1121,22 @@ class Scene {
     this.background = const Background(),
     this.guidesHidden = false,
     this.rev = 0,
-  });
+    // ignore: prefer_initializing_formals
+  }) : _layers = layers,
+       // ignore: prefer_initializing_formals
+       _imageId = imageId;
 
-  final String? imageId;
+  final List<Layer>? _layers;
+  final String? _imageId;
+
+  /// The images on the canvas, back to front. Empty shows nothing.
+  List<Layer> get layers =>
+      _layers ?? (_imageId == null ? const [] : [Layer.base(_imageId)]);
+
+  /// The image of the first (base) layer: what a single-image flow means by
+  /// "the image on the TV". Null when the canvas is empty.
+  String? get imageId => layers.isEmpty ? null : layers.first.imageId;
+
   final ViewState view;
   final Crop crop;
   final List<OverlaySpec> overlays;
@@ -974,8 +1164,24 @@ class Scene {
     } else {
       _bad('overlays', 'a list', rawOverlays);
     }
+    final rawLayers = m['layers'];
+    final List<Layer> layers;
+    if (rawLayers == null) {
+      final legacy = _strOrNull(m, 'imageId', '');
+      layers = legacy == null ? const [] : [Layer.base(legacy)];
+    } else if (rawLayers is List) {
+      if (rawLayers.length > kMaxLayers) {
+        _bad('layers', 'at most $kMaxLayers layers', rawLayers.length);
+      }
+      layers = [
+        for (var i = 0; i < rawLayers.length; i++)
+          Layer.fromJson(rawLayers[i], i),
+      ];
+    } else {
+      _bad('layers', 'a list', rawLayers);
+    }
     return Scene(
-      imageId: _strOrNull(m, 'imageId', ''),
+      layers: layers,
       view: m['view'] == null ? ViewState.fit : ViewState.fromJson(m['view']),
       crop: m['crop'] == null ? Crop.full : Crop.fromJson(m['crop']),
       overlays: overlays,
@@ -995,6 +1201,7 @@ class Scene {
 
   Map<String, dynamic> toJson() => {
     if (imageId != null) 'imageId': imageId,
+    'layers': [for (final l in layers) l.toJson()],
     'view': view.toJson(),
     'crop': crop.toJson(),
     'overlays': [for (final o in overlays) o.toJson()],
@@ -1005,8 +1212,11 @@ class Scene {
     'rev': rev,
   };
 
+  /// [imageId] replaces the canvas by one unsized base layer of that image.
+  /// [layers] replaces the layers; [clearImage] empties the canvas.
   Scene copyWith({
     String? imageId,
+    List<Layer>? layers,
     bool clearImage = false,
     ViewState? view,
     Crop? crop,
@@ -1017,7 +1227,9 @@ class Scene {
     bool? guidesHidden,
     int? rev,
   }) => Scene(
-    imageId: clearImage ? null : (imageId ?? this.imageId),
+    layers: clearImage
+        ? const []
+        : (layers ?? (imageId == null ? this.layers : [Layer.base(imageId)])),
     view: view ?? this.view,
     crop: crop ?? this.crop,
     overlays: overlays ?? this.overlays,
@@ -1031,7 +1243,7 @@ class Scene {
   @override
   bool operator ==(Object other) =>
       other is Scene &&
-      other.imageId == imageId &&
+      listEquals(other.layers, layers) &&
       other.view == view &&
       other.crop == crop &&
       listEquals(other.overlays, overlays) &&
@@ -1043,7 +1255,7 @@ class Scene {
 
   @override
   int get hashCode => Object.hash(
-    imageId,
+    Object.hashAll(layers),
     view,
     crop,
     Object.hashAll(overlays),

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/scene/scene_preview.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/scene/scene_preview.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

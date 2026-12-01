@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:drawing_poc/lan/advertiser.dart';
-import 'package:drawing_poc/main_tv.dart' as tv;
-import 'package:drawing_poc/tv/app_shutdown.dart';
-import 'package:drawing_poc/tv/db/hub_database.dart';
-import 'package:drawing_poc/tv/drawer/about.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
-import 'package:drawing_poc/tv/scene/scene_module.dart';
-import 'package:drawing_poc/tv/server/hub_server.dart';
-import 'package:drawing_poc/tv/tv_store.dart';
-import 'package:drawing_poc/tv/update/updater.dart';
+import 'package:drawing_aid_tool/lan/advertiser.dart';
+import 'package:drawing_aid_tool/main_tv.dart' as tv;
+import 'package:drawing_aid_tool/tv/app_shutdown.dart';
+import 'package:drawing_aid_tool/tv/db/hub_database.dart';
+import 'package:drawing_aid_tool/tv/drawer/about.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/tv/scene/scene_module.dart';
+import 'package:drawing_aid_tool/tv/server/hub_server.dart';
+import 'package:drawing_aid_tool/tv/tv_store.dart';
+import 'package:drawing_aid_tool/tv/update/updater.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,6 +103,10 @@ void main() {
 
   Future<void> openPanel(WidgetTester t, String item) async {
     await openDrawer(t);
+    // The drawer scrolls: with Images in it the last items sit below a 540 px
+    // screen until the D-pad reaches them.
+    await t.ensureVisible(find.text(item));
+    await t.pump();
     await t.tap(find.text(item));
     await t.pump();
     await t.pump();
@@ -117,6 +121,7 @@ void main() {
     for (final label in [
       'Pair a phone',
       'Connected phones',
+      'Images',
       'Settings',
       'Check for updates',
       'About',
@@ -173,11 +178,13 @@ void main() {
       find.text('Close Drawing Aid? Connected phones will go offline.'),
       findsOneWidget,
     );
-    await t.tap(find.text('Cancel'));
+    await t.tap(find.text('Stay'));
     await t.pumpAndSettle();
     expect(exits, 0);
     expect(advertiser.stopped, isFalse);
 
+    await t.ensureVisible(find.text('Exit app'));
+    await t.pump();
     await t.tap(find.text('Exit app'));
     await t.pumpAndSettle();
     await t.tap(find.text('Exit'));

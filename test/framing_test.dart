@@ -3,16 +3,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/settings/phone_settings.dart';
-import 'package:drawing_poc/phone/theme/phone_theme.dart';
-import 'package:drawing_poc/phone/tools/active_tool_chips.dart';
-import 'package:drawing_poc/phone/tools/crop_editor.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/settings/phone_settings.dart';
+import 'package:drawing_aid_tool/phone/theme/phone_theme.dart';
+import 'package:drawing_aid_tool/phone/tools/active_tool_chips.dart';
+import 'package:drawing_aid_tool/phone/tools/crop_editor.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,7 +204,7 @@ void main() {
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: CropEditor(
             controller: c,
             settings: PhoneSettingsController(settings),

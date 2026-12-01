@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 4: frame, crop, scenes, storage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .still { position: relative; overflow: hidden; --wa:#4D463C; --wb:#2A2621; --sa:#F0B48E; --sb:#C8704A; --sc:#5E2B18; --ca:#A8BAC7; --cb:#4B5A66; --cc:#72838F; background: radial-gradient(ellipse at 28% 18%, rgba(255,236,208,0.32), transparent 62%), linear-gradient(180deg, var(--wa) 0 63%, var(--wb) 63% 100%); }
+  .dk .still::before { content: ""; position: absolute; left: 55%; bottom: 22%; width: 22%; aspect-ratio: 1 / 1.16; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, var(--ca) 0 120deg, var(--cb) 0 240deg, var(--cc) 0 360deg); }
+  .dk .still::after { content: ""; position: absolute; left: 20%; bottom: 16%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--sa), var(--sb) 45%, var(--sc) 100%); box-shadow: 16px 12px 22px -6px rgba(0,0,0,0.55); }
+  .dk .still.sm::after { box-shadow: 3px 2px 6px -1px rgba(0,0,0,0.55); }
+  .dk .v2 { --wa:#39424B; --wb:#1F252B; --sa:#C9D9A8; --sb:#7E9A58; --sc:#34452A; --ca:#E3C58F; --cb:#8A6E3B; --cc:#B79A63; }
+  .dk .v3 { --wa:#52403A; --wb:#2B211E; --sa:#E8C3C0; --sb:#B7706E; --sc:#5A2C2D; --ca:#9FB3A5; --cb:#4C6154; --cc:#73897A; }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-out { background: transparent; border: 1px solid #4A4A4A; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .b-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .b-dout { background: transparent; border: 1px solid rgba(229,140,128,0.5); color: #E58C80; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .tb { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; flex: none; }
+  .dk .stc { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2B2B2B; }
+  .dk .stc b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .dk .stc i { display: block; font-style: normal; font-size: 11px; line-height: 14px; color: #8F8F8F; }
+  .dk .pv { position: relative; margin: 4px 12px 0; height: 206px; border-radius: 14px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px rgba(255,255,255,0.05); }
+  .dk .sh { position: absolute; left: 0; right: 0; bottom: 0; background: #1A1A1A; border-radius: 28px 28px 0 0; border-top: 1px solid #2B2B2B; box-shadow: 0 -12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+  .dk .grab { width: 40px; height: 4px; border-radius: 4px; background: #4A4A4A; margin: 10px auto 0; flex: none; }
+  .dk .sh-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 20px; flex: none; min-height: 52px; }
+  .dk .sh-h .t { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; font-weight: 600; }
+  .dk .ibtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #C8C8C8; }
+  .dk .seg { display: flex; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; padding: 3px; margin: 0 16px; }
+  .dk .seg > div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #8F8F8F; }
+  .dk .seg > div.on { background: rgba(143,180,204,0.16); color: #D6E4EE; box-shadow: inset 0 0 1px 1px #8FB4CC; font-weight: 600; }
+  .dk .row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; }
+  .dk .row .th { width: 64px; height: 44px; border-radius: 8px; flex: none; }
+  .dk .row .tx { flex: 1; min-width: 0; }
+  .dk .row .tx b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; }
+  .dk .row .tx i { display: block; font-style: normal; font-size: 12px; color: #8F8F8F; line-height: 16px; }
+  .dk .chp { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 999px; background: #232323; border: 1px solid #363636; font-size: 14px; font-weight: 500; }
+  .dk .chp.on { background: rgba(143,180,204,0.16); border-color: #8FB4CC; color: #D6E4EE; font-weight: 600; }
+  .dk .fld { height: 52px; border-radius: 12px; background: #0E0E0E; border: 1px solid #363636; padding: 0 14px; display: flex; align-items: center; font-size: 16px; }
+  .dk .sw { width: 52px; height: 32px; border-radius: 999px; background: #363636; position: relative; flex: none; }
+  .dk .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: #C8C8C8; }
+  .dk .sw.on { background: #8FB4CC; }
+  .dk .sw.on::after { left: 24px; background: #0C1A22; }
+  .dk .pbar { height: 8px; border-radius: 8px; background: #2B2B2B; overflow: hidden; display: flex; }
+  .dk .pbar > i { display: block; height: 100%; }
+  .dk .h { position: absolute; width: 22px; height: 22px; background: #F2F2F2; border: 1px solid #000000; border-radius: 4px; }
+  .dk .lbl { padding: 14px 20px 8px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 4 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Frame, crop, scenes and storage</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">How the picture sits on the TV, how it is cropped, which arrangements are saved, and how much room the TV has left. Destructive steps always end in a labelled confirm.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 frame -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:300px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Frame</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="lbl ov" style="padding-top:8px">Fit on the TV</div>
+          <div class="seg"><div class="on">Fit whole</div><div>Fill screen</div><div>Actual size</div></div>
+          <div class="lbl ov">Turn</div>
+          <div style="display:flex; gap:8px; padding:0 16px"><span class="btn b-tonal" style="flex:1; height:48px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Left</span><span class="btn b-tonal" style="flex:1; height:48px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Right</span><span class="btn b-tonal" style="flex:1; height:48px; font-size:13px"><svg class="s20" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg>Mirror</span></div>
+          <div class="row" style="margin-top:12px"><div class="tx"><b>Zoom</b><i>Pinch on the preview to change</i></div><span class="n" style="font-size:20px; font-weight:600">125%</span><span class="btn b-text" style="padding:0 8px; height:40px">Reset</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Frame panel</b><span>Half height sheet over the live preview. Segmented control for fit, three equal turn buttons, and the zoom figure in Space Grotesk with a Reset text action.</span></div>
+    </div>
+
+    <!-- 2 crop -->
+    <div>
+      <div class="ph"><div class="sc" style="background:#000000">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px; flex:none"><span class="btn b-text" style="color:#F2F2F2">Cancel</span><span class="d" style="font-size:17px; font-weight:600">Crop</span><span class="btn b-fill" style="height:44px">Apply</span></div>
+        <div style="position:relative; margin:18px 20px 0; height:420px">
+          <div class="still" style="position:absolute; inset:0"></div>
+          <div style="position:absolute; inset:0; background:rgba(0,0,0,0.6)"></div>
+          <div style="position:absolute; left:34px; top:50px; right:48px; bottom:70px; overflow:hidden; box-shadow:0 0 0 1.5px #F2F2F2">
+            <div class="still" style="position:absolute; left:-34px; top:-50px; width:318px; height:420px"></div>
+            <div style="position:absolute; inset:0; background-image:linear-gradient(90deg, rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.55) 1px, transparent 1px); background-size:33.3333% 100%, 100% 33.3333%"></div>
+          </div>
+          <div class="h" style="left:23px; top:39px"></div><div class="h" style="right:37px; top:39px"></div><div class="h" style="left:23px; bottom:59px"></div><div class="h" style="right:37px; bottom:59px"></div>
+          <div class="h" style="left:50%; top:39px; width:30px; height:10px; margin-left:-15px"></div><div class="h" style="left:50%; bottom:59px; width:30px; height:10px; margin-left:-15px"></div>
+        </div>
+        <div style="display:flex; gap:8px; padding:20px 20px 0; overflow:hidden"><span class="chp on">Free</span><span class="chp">1:1</span><span class="chp">4:3</span><span class="chp">3:2</span><span class="chp">16:9</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 20px 0"><span class="btn b-tonal" style="height:44px; font-size:13px"><svg class="s18" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Rotate</span><span class="n" style="font-size:13px; color:#8F8F8F">2520 × 3280</span><span class="btn b-text" style="padding:0 8px">Reset</span></div>
+        <div style="padding:14px 20px 0; font-size:12px; line-height:1.5; color:#8F8F8F; text-align:center">Pure black surround, so the crop edge reads against any picture. The grid inside is white at 55 percent and fixed.</div>
+      </div></div>
+      <div class="cap"><b>Crop editor</b><span>Full screen, pure black. Cancel and Apply are in the same corners as every other editor. The result is cropped on the phone and the cropped copy is what gets sent.</span></div>
+    </div>
+
+    <!-- 3 scenes -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still v2" style="position:absolute; inset:0"></div></div>
+        <div class="sh" style="top:300px">
+          <div class="grab"></div>
+          <div class="sh-h"><span class="t">Saved scenes</span><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div style="padding:4px 16px 8px"><span class="btn b-fill" style="width:100%; height:48px"><svg class="s20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Save the current view</span></div>
+          <div class="row"><div class="th still sm"></div><div class="tx"><b>Hands, grid 4×4</b><i>Greyscale · 2 layers</i></div><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></span></div>
+          <div class="row"><div class="th still sm v3"></div><div class="tx"><b>Portrait, notan</b><i>Notan 3 · 1 layer</i></div><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></span></div>
+          <div class="row"><div class="th still sm v2"></div><div class="tx"><b>Harbour, thirds</b><i>Grid 3×3 · 1 layer</i></div><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Saved scenes</b><span>A scene remembers the picture or layers, frame, guides and values. Tap a row to restore it on the TV. The overflow menu offers Rename and Delete.</span></div>
+    </div>
+
+    <!-- 4 save dialog -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still v2" style="position:absolute; inset:0"></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:150px">
+          <h3>Save this scene</h3>
+          <p style="margin-bottom:14px">Give it a name you will recognise.</p>
+          <div class="fld" style="border-color:#8FB4CC">Harbour, thirds<span style="width:1.5px; height:22px; background:#8FB4CC; margin-left:2px"></span></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:16px; font-size:15px"><span>Include the guides</span><span class="sw on"></span></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:15px"><span>Include the values</span><span class="sw on"></span></div>
+          <div class="acts"><span class="btn b-text">Cancel</span><span class="btn b-fill">Save</span></div>
+        </div>
+        <div style="position:absolute; left:0; right:0; bottom:0; height:300px; background:#1A1A1A; border-radius:18px 18px 0 0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#5C5C5C">keyboard</div>
+      </div></div>
+      <div class="cap"><b>Save scene dialog</b><span>The dialog sits high so the keyboard never hides it. Two switches decide what the scene keeps. Save is filled and enabled once there is a name.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 storage -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div style="display:flex; align-items:center; gap:4px; padding:10px 8px 6px 8px; flex:none"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Manage storage</span></div>
+        <div style="margin:10px 16px 0; background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:18px">
+          <div style="display:flex; align-items:baseline; justify-content:space-between"><div><span class="n" style="font-size:40px; font-weight:700; line-height:44px">412</span><span class="n" style="font-size:16px; color:#8F8F8F"> MB used</span></div><span class="n" style="font-size:14px; color:#8F8F8F">of 1.0 GB</span></div>
+          <div class="pbar" style="margin-top:12px"><i style="width:41%; background:#8FB4CC"></i></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#8F8F8F; margin-top:8px"><span>38 images</span><span>588 MB free</span></div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:18px 20px 4px"><span class="ov">Largest first</span><span class="btn b-text" style="height:40px; font-size:14px">Select</span></div>
+        <div class="row"><div class="th still sm"></div><div class="tx"><b>still-life-03.jpg</b><i class="n">18.4 MB · 3024 × 4032</i></div></div>
+        <div class="row"><div class="th still sm v3"></div><div class="tx"><b>portrait-study.jpg</b><i class="n">14.1 MB · 3024 × 4032</i></div></div>
+        <div class="row"><div class="th still sm v2"></div><div class="tx"><b>harbour.jpg</b><i class="n">11.9 MB · 4000 × 3000</i></div></div>
+        <div class="row"><div class="th still sm"></div><div class="tx"><b>hands-07.jpg</b><i class="n">9.2 MB · 2400 × 3200</i></div></div>
+        <div class="row"><div class="th still sm v2"></div><div class="tx"><b>fruit-bowl.jpg</b><i class="n">8.7 MB · 3000 × 2000</i></div></div>
+        <div style="margin:auto 16px 22px; background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px; font-size:12px; line-height:1.5; color:#8F8F8F">Deleting here removes the image from the TV and from every album and scene that uses it.</div>
+      </div></div>
+      <div class="cap"><b>Manage storage</b><span>A single summary card with the used figure at 40 px, one bar, and a size-sorted list. The usage bar is accent until 80 percent, then amber, then coral at 95.</span></div>
+    </div>
+
+    <!-- 6 delete confirm -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div style="display:flex; align-items:center; gap:4px; padding:10px 8px 6px 8px; flex:none"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></span><span class="d" style="font-size:20px; font-weight:600">3 selected</span></div>
+        <div class="row" style="background:rgba(143,180,204,0.16)"><span style="width:22px; height:22px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center; flex:none"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div class="th still sm"></div><div class="tx"><b>still-life-03.jpg</b><i class="n">18.4 MB</i></div></div>
+        <div class="row" style="background:rgba(143,180,204,0.16)"><span style="width:22px; height:22px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center; flex:none"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div class="th still sm v3"></div><div class="tx"><b>portrait-study.jpg</b><i class="n">14.1 MB</i></div></div>
+        <div class="row"><span style="width:22px; height:22px; border-radius:999px; border:2px solid #8F8F8F; flex:none"></span><div class="th still sm v2"></div><div class="tx"><b>harbour.jpg</b><i class="n">11.9 MB</i></div></div>
+        <div class="row" style="background:rgba(143,180,204,0.16)"><span style="width:22px; height:22px; border-radius:999px; background:#8FB4CC; color:#0C1A22; display:flex; align-items:center; justify-content:center; flex:none"><svg class="s14" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div class="th still sm"></div><div class="tx"><b>hands-07.jpg</b><i class="n">9.2 MB</i></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:230px">
+          <h3>Delete 3 images?</h3>
+          <p>This frees <span class="n" style="color:#F2F2F2; font-weight:600">41.7 MB</span> on the TV. The images are also removed from 2 albums and 1 saved scene. This cannot be undone.</p>
+          <div class="acts"><span class="btn b-text">Keep them</span><span class="btn b-dng">Delete 3 images</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Delete confirm</b><span>The only filled red in the product. The button names the action and the count. The cancel side says "Keep them", so neither choice is a bare Yes or No.</span></div>
+    </div>
+
+    <!-- 7 states -->
+    <div>
+      <div class="ph"><div class="sc" style="border:1px dashed #4A4A4A; background:#0E0E0E; padding:22px 18px 0">
+        <div class="ov">Storage states</div>
+        <div class="d" style="font-size:22px; font-weight:600; margin:6px 0 14px">Loading, empty, error, full</div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px; margin-bottom:10px"><div style="display:flex; align-items:center; gap:10px; font-size:14px; font-weight:500"><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg>Asking the TV how much space it has...</div></div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px; margin-bottom:10px"><div style="font-size:14px; font-weight:600">The TV has no images</div><div style="font-size:12px; color:#8F8F8F; line-height:1.5; margin-top:4px">Nothing to delete. Add images from the Image tab.</div></div>
+        <div style="background:rgba(229,140,128,0.12); border:1px solid rgba(229,140,128,0.35); border-radius:14px; padding:14px; margin-bottom:10px"><div style="display:flex; gap:10px; font-size:14px; font-weight:600"><svg class="s20" viewBox="0 0 24 24" style="color:#E58C80"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>Could not reach the TV</div><div style="font-size:12px; color:#C8C8C8; line-height:1.5; margin:4px 0 0 30px">Sizes are shown from the last time it was online.</div><span class="btn b-text" style="height:40px; margin-left:18px">Try again</span></div>
+        <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:14px; padding:14px"><div class="pbar"><i style="width:97%; background:#E58C80"></i></div><div style="display:flex; gap:10px; font-size:14px; font-weight:600; margin-top:12px"><svg class="s20" viewBox="0 0 24 24" style="color:#E58C80"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>Storage is almost full</div><div style="font-size:12px; color:#C8C8C8; line-height:1.5; margin:4px 0 0 30px">New images will not fit until some are deleted.</div></div>
+      </div></div>
+      <div class="cap"><b>Reference · storage states</b><span>Four cards, one pattern: icon, short plain sentence, one action only when there is one. Almost full turns the bar coral and reuses the same wording as the Library full dialog.</span></div>
+    </div>
+
+    <!-- 8 library full -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="tb"><div class="stc"><svg class="s20" viewBox="0 0 24 24" style="color:#6FB58E"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg><div><b>Living room TV</b><i>Connected</i></div></div></div>
+        <div class="pv"><div class="still" style="position:absolute; inset:0"></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:250px">
+          <svg class="s28" viewBox="0 0 24 24" style="color:#E58C80; margin-bottom:10px"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <h3>The TV is full</h3>
+          <p>2 of 3 images were sent. "harbour.jpg" did not fit. Free up some space, then send it again.</p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px"><span class="btn b-fill" style="height:52px">Manage storage</span><span class="btn b-text" style="height:44px">Not now</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Library full</b><span>Says what happened to the batch and points straight at Manage storage, which is the primary action. It never offers to delete anything by itself.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -99,48 +99,88 @@ class FramePanel extends StatelessWidget {
       );
     }
 
-    return Wrap(
-      spacing: Gap.s,
-      runSpacing: Gap.s,
+    Widget head(String text) => Padding(
+      padding: const EdgeInsets.only(top: Gap.m, bottom: Gap.s),
+      child: Text(text.toUpperCase(), style: DarkroomText.overline),
+    );
+    Widget group(List<Widget> children) =>
+        Wrap(spacing: Gap.s, runSpacing: Gap.s, children: children);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        button(
-          'frame-rotate-left',
-          Icons.rotate_90_degrees_ccw,
-          'Rotate -90°',
-          () => c.rotateBy(-90),
+        head('Fit on the TV'),
+        group([
+          button('frame-fit', Icons.fit_screen, 'Fit', c.fitView),
+          button('frame-fill', Icons.fullscreen, 'Fill', c.fill),
+        ]),
+        head('Turn'),
+        group([
+          button(
+            'frame-rotate-left',
+            Icons.rotate_90_degrees_ccw,
+            'Rotate -90°',
+            () => c.rotateBy(-90),
+          ),
+          button(
+            'frame-rotate-right',
+            Icons.rotate_90_degrees_cw,
+            'Rotate +90°',
+            () => c.rotateBy(90),
+          ),
+          button('frame-mirror-h', Icons.flip, 'Mirror H', () => c.mirror()),
+          button(
+            'frame-mirror-v',
+            Icons.flip,
+            'Mirror V',
+            () => c.mirror(horizontal: false),
+          ),
+        ]),
+        head('Zoom'),
+        Wrap(
+          spacing: Gap.m,
+          runSpacing: Gap.s,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ValueListenableBuilder<ViewState>(
+              valueListenable: c.view,
+              builder: (context, v, _) => Text(
+                '${(v.scale * 100).round()}%',
+                key: const ValueKey('frame-zoom'),
+                style: DarkroomText.numeric,
+              ),
+            ),
+            Text('Pinch on the preview to change', style: DarkroomText.caption),
+            button('frame-reset', Icons.restart_alt, 'Reset view', c.resetView),
+          ],
         ),
-        button(
-          'frame-rotate-right',
-          Icons.rotate_90_degrees_cw,
-          'Rotate +90°',
-          () => c.rotateBy(90),
-        ),
-        button('frame-mirror-h', Icons.flip, 'Mirror H', () => c.mirror()),
-        button(
-          'frame-mirror-v',
-          Icons.flip,
-          'Mirror V',
-          () => c.mirror(horizontal: false),
-        ),
-        button('frame-fit', Icons.fit_screen, 'Fit', c.fitView),
-        button('frame-fill', Icons.fullscreen, 'Fill', c.fill),
-        OutlinedButton.icon(
-          key: const ValueKey('frame-crop'),
-          onPressed: on
-              ? () => CropEditor.open(
-                  context,
-                  controller: c,
-                  settings: tools.settings,
-                )
-              : null,
-          icon: const Icon(Icons.crop),
-          label: const Text('Crop'),
-        ),
-        button('frame-reset-crop', Icons.crop_free, 'Reset crop', c.resetCrop),
-        button('frame-reset', Icons.restart_alt, 'Reset view', c.resetView),
-        swatch('black', 'Black', const Color(0xFF000000)),
-        swatch('grey18', 'Grey 18%', const Color(0xFF2E2E2E)),
-        swatch('white', 'White', const Color(0xFFFFFFFF)),
+        head('Crop'),
+        group([
+          OutlinedButton.icon(
+            key: const ValueKey('frame-crop'),
+            onPressed: on
+                ? () => CropEditor.open(
+                    context,
+                    controller: c,
+                    settings: tools.settings,
+                  )
+                : null,
+            icon: const Icon(Icons.crop),
+            label: const Text('Crop'),
+          ),
+          button(
+            'frame-reset-crop',
+            Icons.crop_free,
+            'Reset crop',
+            c.resetCrop,
+          ),
+        ]),
+        head('Background'),
+        group([
+          swatch('black', 'Black', const Color(0xFF000000)),
+          swatch('grey18', 'Grey 18%', const Color(0xFF2E2E2E)),
+          swatch('white', 'White', const Color(0xFFFFFFFF)),
+        ]),
       ],
     );
   }

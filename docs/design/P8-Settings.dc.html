@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom — Phone screens 8: settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; }
+  .dk { font-family: Inter, system-ui, sans-serif; color: #F2F2F2; }
+  .dk * { box-sizing: border-box; }
+  .dk svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dk .s14 { width: 14px; height: 14px; } .dk .s16 { width: 16px; height: 16px; } .dk .s18 { width: 18px; height: 18px; } .dk .s20 { width: 20px; height: 20px; } .dk .s22 { width: 22px; height: 22px; } .dk .s24 { width: 24px; height: 24px; } .dk .s28 { width: 28px; height: 28px; }
+  .dk .d { font-family: "Space Grotesk", Inter, sans-serif; }
+  .dk .n { font-family: "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .dk .ov { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #8F8F8F; }
+  .dk .ph { width: 406px; flex: none; background: #050505; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1px #262626, 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .sc { position: relative; width: 390px; height: 844px; background: #121212; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+  .dk .cap { width: 406px; margin-top: 16px; }
+  .dk .cap b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dk .cap span { display: block; font-size: 13px; line-height: 1.5; color: #8F8F8F; }
+  .dk .btn { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; border: 0; white-space: nowrap; }
+  .dk .b-fill { background: #8FB4CC; color: #0C1A22; }
+  .dk .b-tonal { background: #2B2B2B; color: #F2F2F2; }
+  .dk .b-text { background: transparent; color: #8FB4CC; padding: 0 12px; }
+  .dk .b-dng { background: #B64A3E; color: #FFFFFF; }
+  .dk .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.62); }
+  .dk .dlg { position: absolute; left: 32px; right: 32px; background: #232323; border: 1px solid #363636; border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .dk .dlg h3 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .dk .dlg p { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: #C8C8C8; }
+  .dk .acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 18px; }
+  .dk .ah { display: flex; align-items: center; gap: 4px; padding: 10px 8px 6px; flex: none; }
+  .dk .ibtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #C8C8C8; }
+  .dk .gh { padding: 20px 20px 8px; }
+  .dk .grp { margin: 0 12px; background: #1A1A1A; border: 1px solid #2B2B2B; border-radius: 18px; overflow: hidden; }
+  .dk .row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border-top: 1px solid #262626; }
+  .dk .row:first-child { border-top: 0; }
+  .dk .row .tx { flex: 1; min-width: 0; }
+  .dk .row .tx b { display: block; font-size: 15px; font-weight: 500; line-height: 20px; }
+  .dk .row .tx i { display: block; font-style: normal; font-size: 12px; color: #8F8F8F; line-height: 16px; }
+  .dk .row .v { font-size: 14px; color: #8F8F8F; }
+  .dk .ri { width: 36px; height: 36px; border-radius: 10px; background: #232323; display: flex; align-items: center; justify-content: center; color: #C8C8C8; flex: none; }
+  .dk .sw { width: 52px; height: 32px; border-radius: 999px; background: #363636; position: relative; flex: none; }
+  .dk .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: #C8C8C8; }
+  .dk .sw.on { background: #8FB4CC; }
+  .dk .sw.on::after { left: 24px; background: #0C1A22; }
+  .dk .seg { display: flex; background: #0E0E0E; border: 1px solid #2B2B2B; border-radius: 12px; padding: 3px; }
+  .dk .seg > div { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #8F8F8F; padding: 0 12px; }
+  .dk .seg > div.on { background: rgba(143,180,204,0.16); color: #D6E4EE; box-shadow: inset 0 0 1px 1px #8FB4CC; font-weight: 600; }
+  .dk .slr { position: relative; height: 4px; border-radius: 4px; background: #363636; margin: 0 12px; }
+  .dk .slr > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #8FB4CC; }
+  .dk .slr > u { position: absolute; top: -10px; width: 24px; height: 24px; border-radius: 999px; background: #F2F2F2; margin-left: -12px; }
+  .dk .fld { height: 52px; border-radius: 12px; background: #0E0E0E; border: 1px solid #363636; padding: 0 14px; display: flex; align-items: center; font-size: 16px; }
+  .dk .cols { display: flex; gap: 8px; }
+  .dk .cols > span { width: 28px; height: 28px; border-radius: 999px; box-shadow: 0 0 0 1px rgba(255,255,255,0.22); flex: none; }
+  .dk .cols > span.on { box-shadow: 0 0 0 2px #1A1A1A, 0 0 0 4px #8FB4CC; }
+  .dk .tvc { margin: 8px 12px 0; background: #1A1A1A; border: 1px solid #2B2B2B; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+</helmet>
+
+<div class="dk" style="width:1920px; height:2300px; background:#0E0E0E; padding:56px; display:flex; flex-direction:column; gap:36px">
+
+  <div>
+    <div class="ov">Phone screens · 8 of 8</div>
+    <div class="d" style="font-size:48px; font-weight:700; letter-spacing:-0.02em; margin-top:8px">Settings, saved TVs, tips and about</div>
+    <div style="font-size:17px; line-height:1.5; color:#C8C8C8; max-width:1000px; margin-top:8px">Settings is the one full-screen list in the product. Rows are grouped into rounded cards, 60 px tall, with the current value on the right. The Feel group is new: it holds interface dimming, left-handed layout and haptics.</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 1 top -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Settings</span></div>
+        <div class="tvc" style="margin-top:6px"><span class="ri" style="width:44px; height:44px; color:#6FB58E"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div style="flex:1"><div style="font-size:16px; font-weight:600">Living room TV</div><div class="n" style="font-size:12px; color:#8F8F8F">192.168.0.24 · Connected</div></div><svg class="s20" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+        <div class="gh ov">Preferences</div>
+        <div class="grp">
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></span><div class="tx"><b>Appearance</b></div><span class="v">Dark</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M3 15a9 9 0 0 1 18 0"/><path d="M12 12v8"/></svg></span><div class="tx"><b>Feel</b></div><span class="v">Dimming, hand, haptics</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><div class="tx"><b>Drawing defaults</b></div><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+        </div>
+        <div class="gh ov">Devices</div>
+        <div class="grp">
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="tx"><b>Saved TVs</b></div><span class="v n">2</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><div class="tx"><b>This phone</b></div><span class="v">Pixel 8</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+        </div>
+        <div class="gh ov">Help</div>
+        <div class="grp">
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><div class="tx"><b>Tips</b></div><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row"><span class="ri"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><div class="tx"><b>About</b></div><span class="v n">1.4.0</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Settings · top level</b><span>The connected TV is promoted to a card at the top, since it is the thing people look for. Rows sit in three rounded groups with icon tiles.</span></div>
+    </div>
+
+    <!-- 2 appearance + feel -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Feel</span></div>
+        <div class="gh ov">Interface dimming</div>
+        <div class="grp" style="padding:16px 4px 20px">
+          <div style="display:flex; justify-content:space-between; padding:0 16px 14px; font-size:15px; font-weight:500"><span>Dim the controls</span><span class="n" style="color:#8F8F8F">30%</span></div>
+          <div class="slr"><i style="width:50%"></i><u style="left:50%"></u></div>
+          <div style="padding:16px 16px 0; font-size:12px; line-height:1.5; color:#8F8F8F">Lowers the brightness of everything except the picture, for drawing in a dark room. 0 to 60 percent. The picture is never touched.</div>
+        </div>
+        <div class="gh ov">Layout</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Left-handed layout</b><i>Mirrors the top bar and quick row</i></div><span class="sw"></span></div>
+        </div>
+        <div class="gh ov">Touch</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Haptic feedback</b></div><span class="sw on"></span></div>
+          <div class="row"><div class="tx"><b>Keep the screen awake</b><i>While a TV is connected</i></div><span class="sw on"></span></div>
+        </div>
+        <div class="gh ov">Appearance</div>
+        <div class="grp" style="padding:12px 12px">
+          <div class="seg"><div>Light</div><div class="on" style="flex:1">Dark</div><div>System</div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Feel and appearance</b><span>Interface dimming is the new control, with a plain figure and a one line reason. Dark is the default and the designed theme. A Light option is listed only as a placeholder to confirm.</span></div>
+    </div>
+
+    <!-- 3 defaults -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Drawing defaults</span></div>
+        <div style="padding:2px 20px 0; font-size:13px; line-height:1.5; color:#8F8F8F">Used when a new picture is shown. Each picture can still be changed on its own.</div>
+        <div class="gh ov">Fit</div>
+        <div class="grp" style="padding:12px"><div class="seg"><div class="on">Fit whole</div><div>Fill screen</div><div>Actual</div></div></div>
+        <div class="gh ov">Guides</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Default grid</b></div><span class="v n">3 × 3</span><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row" style="flex-direction:column; align-items:stretch; padding:14px 16px; gap:12px"><div style="font-size:15px; font-weight:500">Default guide colour</div><div class="cols"><span style="background:#FFFFFF"></span><span style="background:#000000"></span><span class="on" style="background:#FFD60A"></span><span style="background:#00D8FF"></span><span style="background:#FF3EA5"></span><span style="background:#FF453A"></span><span style="background:#A6F03C"></span></div></div>
+        </div>
+        <div class="gh ov">Sending</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Show the first image automatically</b><i>When the TV is empty</i></div><span class="sw on"></span></div>
+          <div class="row"><div class="tx"><b>Reduce large photos</b><i>Sends smaller copies, up to 4096 px</i></div><span class="sw on"></span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Drawing defaults</b><span>Defaults live apart from per-picture choices, and the opening line says so. The colour row repeats the exact seven swatches used in the Guides editors.</span></div>
+    </div>
+
+    <!-- 4 saved tvs -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Saved TVs</span></div>
+        <div class="gh ov">Connected</div>
+        <div class="grp"><div class="row" style="min-height:72px"><span class="ri" style="width:44px; height:44px; color:#6FB58E"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="tx"><b style="font-size:16px; font-weight:600">Living room TV</b><i class="n">192.168.0.24:8080</i></div><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></span></div></div>
+        <div class="gh ov">Other TVs</div>
+        <div class="grp"><div class="row" style="min-height:72px"><span class="ri" style="width:44px; height:44px"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="tx"><b style="font-size:16px; font-weight:600">Bedroom TV</b><i class="n">192.168.0.31:8080</i></div><span class="btn b-tonal" style="height:40px; padding:0 14px; font-size:13px">Connect</span><span class="ibtn" style="width:40px; height:40px"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></span></div></div>
+        <div style="padding:16px 12px 0"><span class="btn b-tonal" style="width:100%; height:52px"><svg class="s20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Connect to another TV</span></div>
+        <div style="margin:auto 20px 20px; font-size:12px; line-height:1.5; color:#8F8F8F; opacity:1">Each row's menu offers Rename and Forget.</div>
+      </div></div>
+      <div class="cap"><b>Saved TVs</b><span>The connected TV is in its own group with a green icon. Others offer Connect as a tonal button. The overflow menu carries Rename and Forget.</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start">
+
+    <!-- 5 rename -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Saved TVs</span></div>
+        <div class="gh ov">Connected</div>
+        <div class="grp"><div class="row" style="min-height:72px"><span class="ri" style="width:44px; height:44px; color:#6FB58E"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="tx"><b style="font-size:16px; font-weight:600">Living room TV</b></div></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:120px">
+          <h3>Rename this TV</h3>
+          <p style="margin-bottom:14px">The name is only stored on this phone.</p>
+          <div class="fld" style="border-color:#8FB4CC">Studio TV<span style="width:1.5px; height:22px; background:#8FB4CC; margin-left:2px"></span></div>
+          <div class="acts"><span class="btn b-text">Cancel</span><span class="btn b-fill">Save</span></div>
+        </div>
+        <div style="position:absolute; left:0; right:0; bottom:0; height:300px; background:#1A1A1A; border-radius:18px 18px 0 0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#5C5C5C">keyboard</div>
+      </div></div>
+      <div class="cap"><b>Rename dialog</b><span>High on the screen, so the keyboard never covers it. The name is local to the phone, and the dialog says so.</span></div>
+    </div>
+
+    <!-- 6 forget -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Saved TVs</span></div>
+        <div class="gh ov">Other TVs</div>
+        <div class="grp"><div class="row" style="min-height:72px"><span class="ri" style="width:44px; height:44px"><svg class="s22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="tx"><b style="font-size:16px; font-weight:600">Bedroom TV</b></div></div></div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:230px">
+          <h3>Forget Bedroom TV?</h3>
+          <p>This phone will no longer be paired with it. To use it again, scan its QR code or enter its PIN.</p>
+          <div class="acts"><span class="btn b-text">Keep it</span><span class="btn b-dng">Forget TV</span></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Forget confirm</b><span>Filled red, the same treatment as Delete images, because it is the same kind of step. It says what comes next, so the loss is known before it happens.</span></div>
+    </div>
+
+    <!-- 7 tips -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">Tips</span></div>
+        <div style="margin:8px 12px 0; display:flex; flex-direction:column; gap:10px">
+          <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:16px"><div style="display:flex; gap:12px; align-items:flex-start"><span class="ri" style="width:40px; height:40px; color:#8FB4CC"><svg class="s20" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><div><b style="font-size:15px; font-weight:600">Pinch to zoom, the TV follows</b><div style="font-size:13px; line-height:19px; color:#8F8F8F; margin-top:3px">Pinch and drag on the preview. The TV matches, so you can check a detail at full size.</div></div></div></div>
+          <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:16px"><div style="display:flex; gap:12px; align-items:flex-start"><span class="ri" style="width:40px; height:40px; color:#8FB4CC"><svg class="s20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" style="fill:currentColor"/></svg></span><div><b style="font-size:15px; font-weight:600">Squint with Notan</b><div style="font-size:13px; line-height:19px; color:#8F8F8F; margin-top:3px">Reduce the picture to 2 or 3 tones to judge the big shapes before the detail.</div></div></div></div>
+          <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:16px"><div style="display:flex; gap:12px; align-items:flex-start"><span class="ri" style="width:40px; height:40px; color:#8FB4CC"><svg class="s20" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b style="font-size:15px; font-weight:600">Lock the screen while you draw</b><div style="font-size:13px; line-height:19px; color:#8F8F8F; margin-top:3px">Stops a stray touch moving the picture. Slide to unlock.</div></div></div></div>
+          <div style="background:#1A1A1A; border:1px solid #2B2B2B; border-radius:18px; padding:16px"><div style="display:flex; gap:12px; align-items:flex-start"><span class="ri" style="width:40px; height:40px; color:#A9A3D4"><svg class="s20" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><b style="font-size:15px; font-weight:600">Rest your eyes</b><div style="font-size:13px; line-height:19px; color:#8F8F8F; margin-top:3px">Turn on eye rest in the Timer. Every 20 minutes, look away for 20 seconds.</div></div></div></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>Tips</b><span>Plain cards, one idea each. The icon tile uses accent for features and lavender for rest, matching how they appear in use.</span></div>
+    </div>
+
+    <!-- 8 about -->
+    <div>
+      <div class="ph"><div class="sc">
+        <div class="ah"><span class="ibtn"><svg class="s22" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="d" style="font-size:22px; font-weight:600">About</span></div>
+        <div style="text-align:center; padding:26px 20px 8px"><div style="width:84px; height:84px; border-radius:22px; background:#1A1A1A; border:1px solid #2B2B2B; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; color:#8FB4CC"><svg class="s28" viewBox="0 0 24 24" style="width:40px; height:40px; stroke-width:1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div><div class="d" style="font-size:22px; font-weight:700">Drawing Aid</div><div class="n" style="font-size:13px; color:#8F8F8F; margin-top:2px">Version 1.4.0 · build 62</div></div>
+        <div class="gh ov">This phone</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Phone app</b></div><span class="v n">1.4.0</span></div>
+          <div class="row"><div class="tx"><b>TV app</b><i>Living room TV</i></div><span class="v n">1.4.0</span></div>
+          <div class="row"><div class="tx"><b>Phone ID</b></div><span class="v n">a41f…c9</span></div>
+        </div>
+        <div class="gh ov">More</div>
+        <div class="grp">
+          <div class="row"><div class="tx"><b>Replay the welcome</b></div><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+          <div class="row"><div class="tx"><b>Open source licences</b></div><svg class="s18" viewBox="0 0 24 24" style="color:#8F8F8F"><path d="m9 5 7 7-7 7"/></svg></div>
+        </div>
+      </div></div>
+      <div class="cap"><b>About</b><span>Both app versions are shown side by side, because a mismatch is the most common reason a feature seems missing. Replaying the welcome lives here.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

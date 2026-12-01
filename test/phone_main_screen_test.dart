@@ -2,20 +2,20 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/main_phone.dart' as phone;
-import 'package:drawing_poc/phone/images/share_intake.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/screens/main_screen.dart';
-import 'package:drawing_poc/phone/screens/phone_settings_sheet.dart';
-import 'package:drawing_poc/phone/settings/phone_settings.dart';
-import 'package:drawing_poc/phone/theme/phone_theme.dart';
-import 'package:drawing_poc/phone/tools/tool_panel_registry.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/main_phone.dart' as phone;
+import 'package:drawing_aid_tool/phone/images/share_intake.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/screens/main_screen.dart';
+import 'package:drawing_aid_tool/phone/screens/phone_settings_sheet.dart';
+import 'package:drawing_aid_tool/phone/settings/phone_settings.dart';
+import 'package:drawing_aid_tool/phone/theme/phone_theme.dart';
+import 'package:drawing_aid_tool/phone/tools/tool_panel_registry.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -78,14 +78,12 @@ void main() {
       final c = await PhoneSettingsController.load(
         locale: const Locale('en', 'GB'),
       );
-      expect(c.value.themeMode, ThemeMode.system);
       expect(c.value.units, LengthUnits.cm);
       expect(c.value.paperSize, PaperSize.a4);
       expect(c.value.haptics, isTrue);
       expect(c.value.keepScreenOn, isFalse);
       c.update(
         (s) => s.copyWith(
-          themeMode: ThemeMode.dark,
           leftHanded: true,
           englishOnly: true,
           haptics: false,
@@ -99,7 +97,6 @@ void main() {
       final again = await PhoneSettingsController.load();
       expect(again.value, c.value);
       expect(again.value.previewMaxEdge, 640);
-      expect(again.value.themeMode, ThemeMode.dark);
     });
 
     test('units default from the locale', () async {
@@ -119,7 +116,6 @@ void main() {
         'unknown': 1,
         'haptics': false,
       }, units: LengthUnits.cm);
-      expect(s.themeMode, ThemeMode.system);
       expect(s.leftHanded, isFalse);
       expect(s.paperSize, PaperSize.a4);
       expect(s.haptics, isFalse);
@@ -203,7 +199,7 @@ void main() {
     }) async {
       await t.pumpWidget(
         MaterialApp(
-          theme: PhoneTheme.light(),
+          theme: PhoneTheme.dark(),
           home: MainScreen(
             controller: c,
             settings: settings,
@@ -325,8 +321,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Guides test'), findsOneWidget);
       expect(find.text('guide body'), findsOneWidget);
-      // Half-height sheet.
-      final sheet = t.getSize(find.byType(BottomSheet));
+      // Docked sheet at half height, with no scrim over the preview.
+      final sheet = t.getSize(find.byKey(const ValueKey('docked-sheet')));
       expect(
         sheet.height,
         closeTo(t.view.physicalSize.height / t.view.devicePixelRatio * 0.5, 60),
@@ -346,6 +342,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('tab-frame')));
       await t.pumpAndSettle();
       Future<void> press(String key) async {
+        // The grouped panel scrolls inside the half-height sheet.
+        await t.ensureVisible(find.byKey(ValueKey(key)));
+        await t.pump();
         await t.tap(find.byKey(ValueKey(key)));
         await t.pump();
       }
@@ -446,6 +445,16 @@ void main() {
       await t.pump();
       expect(find.byKey(const ValueKey('scene-preview')), findsNothing);
       await t.longPress(find.byKey(const ValueKey('lock-unlock')));
+      await t.drag(
+        find.byKey(const ValueKey('lock-unlock')),
+        const Offset(60, 0),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('scene-preview')), findsNothing);
+      await t.drag(
+        find.byKey(const ValueKey('lock-unlock')),
+        const Offset(900, 0),
+      );
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('scene-preview')), findsOneWidget);
     });
@@ -613,18 +622,16 @@ void main() {
       await pump(t, c, settings: settings);
       await t.tap(find.byKey(const ValueKey('settings')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Dark'));
       await t.tap(find.byKey(const ValueKey('setting-haptics')));
       await t.tap(find.byKey(const ValueKey('setting-keep-awake')));
       await scrollTo(t, find.text('Data saver'));
       await t.tap(find.text('Data saver'));
       await scrollTo(t, find.byKey(const ValueKey('setting-upload-info')));
-      expect(find.textContaining('2560 px'), findsOneWidget);
+      expect(find.textContaining('4096 px'), findsOneWidget);
       await t.pump();
       expect(settings.value.haptics, isFalse);
       expect(settings.value.keepScreenOn, isTrue);
       expect(settings.value.dataSaver, isTrue);
-      expect(settings.value.themeMode, ThemeMode.dark);
 
       final field = find.byKey(const ValueKey('phone-name-field'));
       await scrollTo(t, field);
@@ -832,7 +839,7 @@ void main() {
       expect(find.byKey(const ValueKey('coach-mark')), findsOneWidget);
       final g = await t.startGesture(
         t.getTopLeft(find.byKey(const ValueKey('scene-preview'))) +
-            const Offset(20, 60),
+            const Offset(20, 120),
       );
       await g.up();
       await t.pump();
@@ -860,17 +867,11 @@ void main() {
       await done(t, client);
     });
 
-    testWidgets('dark theme is applied app-wide and survives a restart', (
+    testWidgets('dark theme is applied app-wide, even on a light system', (
       t,
     ) async {
       var settings = await PhoneSettingsController.load();
-      settings.update(
-        (s) => s.copyWith(
-          themeMode: ThemeMode.dark,
-          guideSeen: true,
-          coachSeen: true,
-        ),
-      );
+      settings.update((s) => s.copyWith(guideSeen: true, coachSeen: true));
       var client = await pumpApp(t, settings);
       expect(
         t.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,

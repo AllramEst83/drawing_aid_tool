@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/protocol.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/screens/lock_screen.dart';
-import 'package:drawing_poc/phone/theme/phone_theme.dart';
-import 'package:drawing_poc/phone/tools/active_tool_chips.dart';
-import 'package:drawing_poc/phone/tools/timer_panel.dart';
-import 'package:drawing_poc/phone/tools/tool_panel_registry.dart';
-import 'package:drawing_poc/tv/server/hub_module.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/protocol.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/screens/lock_screen.dart';
+import 'package:drawing_aid_tool/phone/theme/phone_theme.dart';
+import 'package:drawing_aid_tool/phone/tools/active_tool_chips.dart';
+import 'package:drawing_aid_tool/phone/tools/timer_panel.dart';
+import 'package:drawing_aid_tool/phone/tools/tool_panel_registry.dart';
+import 'package:drawing_aid_tool/tv/server/hub_module.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,7 +132,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         home: Scaffold(
           body: ListenableBuilder(
             listenable: c,
@@ -392,7 +392,7 @@ void main() {
   group('chips', () {
     Future<void> pumpChips(WidgetTester t) => t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         home: Scaffold(
           body: ListenableBuilder(
             listenable: Listenable.merge([c, c.timerTick]),
@@ -470,7 +470,7 @@ void main() {
   group('lock mode', () {
     Future<void> pumpLock(WidgetTester t, {bool online = true}) => t.pumpWidget(
       MaterialApp(
-        theme: PhoneTheme.light(),
+        theme: PhoneTheme.dark(),
         // No wrapper: the lock screen has to follow the controller itself.
         home: LockScreen(controller: c, online: online, onUnlock: () {}),
       ),

@@ -248,12 +248,29 @@ class GuideEditor extends StatelessWidget {
                         0xFF000000 | int.parse(e.value.substring(1), radix: 16),
                       ),
                       border: Border.all(
-                        width: current == e.value ? 3 : 1,
+                        width: current == e.value ? 4 : 1,
                         color: current == e.value
                             ? theme.colorScheme.primary
                             : theme.colorScheme.outline,
                       ),
                     ),
+                    child: current == e.value
+                        ? Icon(
+                            Icons.check,
+                            size: 16,
+                            color:
+                                Color(
+                                      0xFF000000 |
+                                          int.parse(
+                                            e.value.substring(1),
+                                            radix: 16,
+                                          ),
+                                    ).computeLuminance() >
+                                    0.5
+                                ? Colors.black
+                                : Colors.white,
+                          )
+                        : null,
                   ),
                 ),
               ),

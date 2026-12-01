@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/images/share_intake.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/tools/register_tools.dart';
-import 'package:drawing_poc/phone/screens/main_screen.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/images/share_intake.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/tools/register_tools.dart';
+import 'package:drawing_aid_tool/phone/screens/main_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -50,8 +50,9 @@ class _FakePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     multi++;
-    expect(maxWidth, 2560);
-    expect(maxHeight, 2560);
+    expect(maxWidth, isNull);
+    expect(maxHeight, isNull);
+    expect(imageQuality, isNull);
     return [];
   }
 
@@ -65,7 +66,8 @@ class _FakePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     single++;
-    expect(maxWidth, 2560);
+    expect(maxWidth, isNull);
+    expect(imageQuality, isNull);
     return null;
   }
 }
@@ -215,7 +217,7 @@ void main() {
       );
     });
 
-    testWidgets('buttons are enabled when connected and use 2560 px limits', (
+    testWidgets('buttons are enabled when connected and ask for the original', (
       t,
     ) async {
       final controller = connected(t);

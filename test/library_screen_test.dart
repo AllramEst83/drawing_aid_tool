@@ -4,16 +4,16 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:drawing_poc/lan/hub_client.dart';
-import 'package:drawing_poc/lan/hub_scanner.dart';
-import 'package:drawing_poc/lan/token_store.dart';
-import 'package:drawing_poc/phone/images/share_intake.dart';
-import 'package:drawing_poc/phone/images/uploader.dart';
-import 'package:drawing_poc/phone/library/library_sheet.dart';
-import 'package:drawing_poc/phone/library/thumb_cache.dart';
-import 'package:drawing_poc/phone/phone_controller.dart';
-import 'package:drawing_poc/phone/screens/main_screen.dart';
-import 'package:drawing_poc/tv/library/image_store.dart';
+import 'package:drawing_aid_tool/lan/hub_client.dart';
+import 'package:drawing_aid_tool/lan/hub_scanner.dart';
+import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/images/share_intake.dart';
+import 'package:drawing_aid_tool/phone/images/uploader.dart';
+import 'package:drawing_aid_tool/phone/library/library_sheet.dart';
+import 'package:drawing_aid_tool/phone/library/thumb_cache.dart';
+import 'package:drawing_aid_tool/phone/phone_controller.dart';
+import 'package:drawing_aid_tool/phone/screens/main_screen.dart';
+import 'package:drawing_aid_tool/tv/library/image_store.dart';
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -235,10 +235,19 @@ void main() {
 
       // Owner row: cleanup, then the uploads are retried.
       await t.pumpWidget(screen(owner));
-      await t.tap(find.byKey(const ValueKey('tab-image')));
       await t.pumpAndSettle();
+      if (find
+          .byKey(const ValueKey('upload-remove-oldest'))
+          .evaluate()
+          .isEmpty) {
+        await t.tap(find.byKey(const ValueKey('tab-image')));
+        await t.pumpAndSettle();
+      }
       await t.runAsync(() async {
-        await t.tap(find.byKey(const ValueKey('upload-remove-oldest')).first);
+        final remove = find.byKey(const ValueKey('upload-remove-oldest')).first;
+        await t.ensureVisible(remove);
+        await t.pump();
+        await t.tap(remove);
         await Future<void>.delayed(const Duration(milliseconds: 400));
         await owner.uploader.whenIdle();
       });
