@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'layer_gesture.dart';
 import 'layers.dart';
 import 'overlay_geometry.dart';
 import 'scene.dart';
@@ -271,4 +272,140 @@ GuidePlacement placementFromGesture(
     ts: ts,
     tr: tr,
   ).clamped;
+}
+
+/// The box a guide really draws in, in the pixels of its own frame ([size]):
+/// the span of its lines, spiral and handles, a little loose so a single line
+/// still has a box. The whole frame when it draws nothing to measure.
+Rect guideBounds(OverlaySpec o, Size size) {
+  final full = Offset.zero & size;
+  Rect? box;
+  void add(Offset p) {
+    box = box == null
+        ? Rect.fromLTRB(p.dx, p.dy, p.dx, p.dy)
+        : box!.expandToInclude(Rect.fromLTRB(p.dx, p.dy, p.dx, p.dy));
+  }
+
+  for (final l in OverlayGeometry.lines(o.kind, o.params, size)) {
+    add(l.a);
+    add(l.b);
+  }
+  if (o.kind == 'golden_spiral') {
+    final sp = OverlayGeometry.spiral(o.params, size);
+    for (final l in sp.divisions) {
+      add(l.a);
+      add(l.b);
+    }
+    for (final p in sp.polyline) {
+      add(p);
+    }
+    if (!sp.rect.isEmpty) {
+      add(sp.rect.topLeft);
+      add(sp.rect.bottomRight);
+    }
+  }
+  for (final h in OverlayGeometry.handles(o.kind, o.params)) {
+    add(Offset(h.dx * size.width, h.dy * size.height));
+  }
+  final b = box;
+  if (b == null) return full;
+  final padX = math.max(2.0, size.width * 0.01);
+  final padY = math.max(2.0, size.height * 0.01);
+  return Rect.fromLTRB(
+    b.left - padX,
+    b.top - padY,
+    b.right + padX,
+    b.bottom + padY,
+  ).intersect(full.inflate(math.max(padX, padY)));
+}
+
+/// One row of the stack: an image layer or a guide.
+@immutable
+class StackEntry {
+  const StackEntry.layer(Layer this.layer) : guide = null;
+  const StackEntry.guide(OverlaySpec this.guide) : layer = null;
+
+  final Layer? layer;
+  final OverlaySpec? guide;
+
+  String get id => layer?.id ?? guide!.id;
+}
+
+/// Images and guides in one stack, back to front. A guide sits just beneath
+/// the image it names in `under`, or on top of everything when it names none
+/// (or an image that is gone).
+List<StackEntry> stackOf(List<Layer> layers, List<OverlaySpec> overlays) {
+  final ids = {for (final l in layers) l.id};
+  final below = <String, List<OverlaySpec>>{};
+  final top = <OverlaySpec>[];
+  for (final o in overlays) {
+    final u = o.under;
+    if (u != null && ids.contains(u)) {
+      (below[u] ??= []).add(o);
+    } else {
+      top.add(o);
+    }
+  }
+  return [
+    for (final l in layers) ...[
+      for (final o in below[l.id] ?? const <OverlaySpec>[]) StackEntry.guide(o),
+      StackEntry.layer(l),
+    ],
+    for (final o in top) StackEntry.guide(o),
+  ];
+}
+
+/// The layers and guides after the stack is put in [order] (ids, back to
+/// front). Null unless [order] names every layer and guide exactly once.
+({List<Layer> layers, List<OverlaySpec> overlays})? restack(
+  List<Layer> layers,
+  List<OverlaySpec> overlays,
+  List<String> order,
+) {
+  final byLayer = {for (final l in layers) l.id: l};
+  final byGuide = {for (final o in overlays) o.id: o};
+  if (order.length != byLayer.length + byGuide.length ||
+      order.toSet().length != order.length) {
+    return null;
+  }
+  for (final id in order) {
+    if (!byLayer.containsKey(id) && !byGuide.containsKey(id)) return null;
+  }
+  final nextLayers = <Layer>[];
+  final nextGuides = <OverlaySpec>[];
+  // Walk front to back, so each guide knows the image just above it.
+  String? above;
+  for (final id in order.reversed) {
+    final l = byLayer[id];
+    if (l != null) {
+      nextLayers.insert(0, l);
+      above = id;
+    } else {
+      final g = byGuide[id]!;
+      nextGuides.insert(
+        0,
+        above == null ? g.copyWith(clearUnder: true) : g.copyWith(under: above),
+      );
+    }
+  }
+  return (layers: nextLayers, overlays: nextGuides);
+}
+
+/// The shown images that cover guide [o]: the one it sits beneath and all
+/// above it. Empty for a guide on top.
+List<Layer> layersOver(List<Layer> layers, OverlaySpec o) {
+  final u = o.under;
+  if (u == null) return const [];
+  final at = layers.indexWhere((l) => l.id == u);
+  if (at < 0) return const [];
+  return [
+    for (var i = at; i < layers.length; i++)
+      if (layers[i].visible && layers[i].sized) layers[i],
+  ];
+}
+
+/// Whether guide [o] is hidden by an image at the canvas point [p].
+bool guideCoveredAt(List<Layer> layers, OverlaySpec o, Offset p) {
+  final over = layersOver(layers, o);
+  return over.isNotEmpty && hitLayer(over, p) != null;
 }

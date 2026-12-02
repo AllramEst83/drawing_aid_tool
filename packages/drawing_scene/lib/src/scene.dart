@@ -329,6 +329,7 @@ class OverlaySpec {
     this.space = OverlaySpace.image,
     this.params = const {},
     this.layerId,
+    this.under,
     this.placement = GuidePlacement.identity,
     this.locked = false,
     this.visible = true,
@@ -339,6 +340,10 @@ class OverlaySpec {
   final OverlaySpace space;
   final Map<String, dynamic> params;
   final String? layerId;
+
+  /// The image layer this guide sits directly beneath in the stack, so that
+  /// layer and every one above it cover the guide. Null: above every image.
+  final String? under;
   final GuidePlacement placement;
   final bool locked;
   final bool visible;
@@ -361,6 +366,9 @@ class OverlaySpec {
       layerId: m['layerId'] is String && (m['layerId'] as String).isNotEmpty
           ? m['layerId'] as String
           : null,
+      under: m['under'] is String && (m['under'] as String).isNotEmpty
+          ? m['under'] as String
+          : null,
       placement: GuidePlacement.tryParse(m['xf']) ?? GuidePlacement.identity,
       locked: m['locked'] == true,
       visible: m['visible'] != false,
@@ -373,6 +381,7 @@ class OverlaySpec {
     'space': space.name,
     'params': params,
     if (layerId != null) 'layerId': layerId,
+    if (under != null) 'under': under,
     if (!placement.isIdentity) 'xf': placement.toJson(),
     if (locked) 'locked': true,
     if (!visible) 'visible': false,
@@ -384,6 +393,8 @@ class OverlaySpec {
     OverlaySpace? space,
     Map<String, dynamic>? params,
     String? layerId,
+    String? under,
+    bool clearUnder = false,
     GuidePlacement? placement,
     bool? locked,
     bool? visible,
@@ -393,6 +404,7 @@ class OverlaySpec {
     space: space ?? this.space,
     params: params ?? this.params,
     layerId: layerId ?? this.layerId,
+    under: clearUnder ? null : (under ?? this.under),
     placement: placement ?? this.placement,
     locked: locked ?? this.locked,
     visible: visible ?? this.visible,
@@ -405,6 +417,7 @@ class OverlaySpec {
       other.kind == kind &&
       other.space == space &&
       other.layerId == layerId &&
+      other.under == under &&
       other.placement == placement &&
       other.locked == locked &&
       other.visible == visible &&
@@ -417,6 +430,7 @@ class OverlaySpec {
     space,
     _deepHash(params),
     layerId,
+    under,
     placement,
     locked,
     visible,

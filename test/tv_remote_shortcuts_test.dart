@@ -311,6 +311,8 @@ void main() {
     expect(scene.current.overlays, isEmpty);
     expect(find.byKey(const ValueKey('shortcut-label')), findsNothing);
 
+    await t.tap(find.text('Settings'));
+    await t.pump();
     await t.tap(find.text('Remote shortcuts'));
     await t.pump();
     expect(find.byKey(const ValueKey('remote-shortcuts')), findsOneWidget);

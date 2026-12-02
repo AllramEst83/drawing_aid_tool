@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'crop_math.dart';
 import 'filtered_image.dart';
 import 'guide_frame.dart';
+import 'layer_gesture.dart';
+import 'layers.dart';
 import 'scene.dart';
 import 'view_math.dart';
 
@@ -275,7 +277,14 @@ class _OverlayPainter extends CustomPainter {
         final c = gf == null
             ? ctx.withDim(!dimmed)
             : ctx.inFrame(gf.size, gf.toScreen(m)).withDim(!dimmed);
+        final cover = _coverPath(o, v, size);
+        if (cover != null) {
+          canvas
+            ..save()
+            ..clipPath(cover);
+        }
         registry[o.kind]?.paint(c, o);
+        if (cover != null) canvas.restore();
         if (o.kind == 'grid' && o.params['paper'] is Map) dimmed = true;
       } catch (e, st) {
         if (_reported.add(o.id)) {
@@ -290,6 +299,36 @@ class _OverlayPainter extends CustomPainter {
         }
       }
     }
+  }
+
+  /// Everything on the screen except what the images above guide [o] cover,
+  /// or null for a guide that is on top.
+  Path? _coverPath(OverlaySpec o, ViewState v, Size size) {
+    final over = layersOver(scene.layers, o);
+    final frame = sceneFrame(scene.layers, scene.canvas);
+    if (over.isEmpty || frame == null || !(frame.width > 0)) return null;
+    Path? covered;
+    for (final l in over) {
+      final poly = Path()
+        ..addPolygon([
+          for (final p in layerCorners(l))
+            canvasToScreen(
+              view: v,
+              frame: frame,
+              crop: scene.crop,
+              screen: size,
+              c: p,
+            ),
+        ], true);
+      covered = covered == null
+          ? poly
+          : Path.combine(PathOperation.union, covered, poly);
+    }
+    return Path.combine(
+      PathOperation.difference,
+      Path()..addRect(Offset.zero & size),
+      covered!,
+    );
   }
 
   @override

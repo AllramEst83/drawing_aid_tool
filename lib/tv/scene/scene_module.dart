@@ -246,6 +246,7 @@ class SceneModule implements HubModule {
     'layer.set': HubHandlerSpec(handler: _layerSet),
     'layer.remove': HubHandlerSpec(handler: _layerRemove),
     'layer.reorder': HubHandlerSpec(handler: _layerReorder),
+    'stack.set': HubHandlerSpec(handler: _stackSet),
     'layer.live': HubHandlerSpec(hot: true, handler: _layerLive),
     'view.live': HubHandlerSpec(hot: true, handler: _live),
     'view.set': HubHandlerSpec(handler: _set),
@@ -1586,6 +1587,7 @@ class SceneModule implements HubModule {
     Map<String, Object?> extra = const {},
     Rect? newCanvas,
     bool dropCanvas = false,
+    List<OverlaySpec>? stacked,
   }) {
     final canvas = dropCanvas ? null : (newCanvas ?? _scene.canvas);
     final before = sceneFrame(_scene.layers, _scene.canvas);
@@ -1593,7 +1595,7 @@ class SceneModule implements HubModule {
     final frameChanged = before != after;
     final crop = frameChanged ? Crop.full : _scene.crop;
     final placed = canvas == null ? next : clampLayers(next, canvas);
-    final guides = _guidesStaying(placed);
+    final guides = stacked ?? _guidesStaying(placed);
     final startsOver = newCanvas != null || dropCanvas;
     final nextView = startsOver ? ViewState.fit : _scene.view;
     _layerClaims.clear();
@@ -1612,7 +1614,7 @@ class SceneModule implements HubModule {
       data: {
         'layers': [for (final l in placed) l.toJson()],
         'crop': crop.toJson(),
-        if (guides.length != _scene.overlays.length)
+        if (!listEquals(guides, _scene.overlays))
           'overlays': [for (final o in guides) o.toJson()],
         // A key with null says the board is gone.
         if (canvas != null || dropCanvas)
@@ -1632,7 +1634,10 @@ class SceneModule implements HubModule {
       for (final o in _scene.overlays)
         if (overlayOwner(_scene.layers, o) case final owner?
             when ids.contains(owner.id))
-          o,
+          // A guide that sat under an image that is gone goes back on top.
+          o.under != null && !ids.contains(o.under)
+              ? o.copyWith(clearUnder: true)
+              : o,
     ];
   }
 
@@ -1770,6 +1775,32 @@ class SceneModule implements HubModule {
     ]..insert(to, layer);
     if (listEquals(list, _scene.layers)) return {'rev': _scene.rev};
     return _commitLayers(list, by: call.device.id, label: 'Order changed');
+  }
+
+  /// Puts images and guides in one order, back to front: `order` names every
+  /// layer and guide once. Images take the order they appear in; each guide
+  /// sits just beneath the next image above it (or on top of all).
+  Future<Object?> _stackSet(HubCall call) async {
+    final raw = call.args['order'];
+    if (raw is! List || raw.any((e) => e is! String)) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid order');
+    }
+    final next = restack(_scene.layers, _scene.overlays, [
+      for (final e in raw) e as String,
+    ]);
+    if (next == null) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid order');
+    }
+    if (listEquals(next.layers, _scene.layers) &&
+        listEquals(next.overlays, _scene.overlays)) {
+      return {'rev': _scene.rev};
+    }
+    return _commitLayers(
+      next.layers,
+      by: call.device.id,
+      label: 'Order changed',
+      stacked: next.overlays,
+    );
   }
 
   /// Hot path for a dragged layer: no `await`, no database, relay first. The

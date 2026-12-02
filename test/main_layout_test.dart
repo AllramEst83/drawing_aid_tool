@@ -559,20 +559,38 @@ void main() {
       expect(find.byKey(const ValueKey('layers-drawer')), findsNothing);
     });
 
-    testWidgets('images top first, each with its guides beneath it', (t) async {
+    testWidgets('one stack, front first: guides above images by default', (
+      t,
+    ) async {
       await pump(t, composite(t));
       await t.tap(find.byKey(const ValueKey('layers-open')));
       await t.pumpAndSettle();
       double y(String k) => t.getTopLeft(find.byKey(ValueKey(k))).dy;
-      // Image 2 is on top of image 1, as on the canvas.
-      expect(y('drawer-image-L2'), lessThan(y('drawer-image-L1')));
-      // A guide sits under its own image, not another.
-      expect(y('drawer-guide-b1'), greaterThan(y('drawer-image-L2')));
-      expect(y('drawer-guide-b1'), lessThan(y('drawer-image-L1')));
-      expect(y('drawer-guide-a1'), greaterThan(y('drawer-image-L1')));
-      expect(y('drawer-guide-a2'), greaterThan(y('drawer-image-L1')));
-      // Front guide first within an image.
+      // Guides start on top of every image; image 2 is above image 1.
+      expect(y('drawer-guide-b1'), lessThan(y('drawer-guide-a2')));
       expect(y('drawer-guide-a2'), lessThan(y('drawer-guide-a1')));
+      expect(y('drawer-guide-a1'), lessThan(y('drawer-image-L2')));
+      expect(y('drawer-image-L2'), lessThan(y('drawer-image-L1')));
+    });
+
+    testWidgets('a guide that sits under an image is listed under it', (
+      t,
+    ) async {
+      final c = composite(t);
+      c.scene = c.scene.copyWith(
+        overlays: [
+          c.scene.overlays.first.copyWith(under: 'L2'),
+          ...c.scene.overlays.skip(1),
+        ],
+      );
+      c.liveOverlays.value = c.scene.overlays;
+      await pump(t, c);
+      await t.tap(find.byKey(const ValueKey('layers-open')));
+      await t.pumpAndSettle();
+      double y(String k) => t.getTopLeft(find.byKey(ValueKey(k))).dy;
+      // a1 sits just beneath image 2, above image 1.
+      expect(y('drawer-guide-a1'), greaterThan(y('drawer-image-L2')));
+      expect(y('drawer-guide-a1'), lessThan(y('drawer-image-L1')));
     });
 
     testWidgets('every row is at least 48dp and shows a drawn preview', (
@@ -652,37 +670,61 @@ void main() {
       expect(t.widget<GuideThumb>(thumb).dimmed, isTrue);
     });
 
-    testWidgets('dragging a guide up the list reorders it on its image', (
+    testWidgets('dragging a guide below an image puts it under that image', (
       t,
     ) async {
       final c = composite(t);
       await pump(t, c);
       await t.tap(find.byKey(const ValueKey('layers-open')));
       await t.pumpAndSettle();
-      // a2 is first in the list (front); drag a1 above it.
+      // Front first: b1, a2, a1, image 2, image 1. Drag a1 below image 2.
       final handle = find.descendant(
         of: find.byKey(const ValueKey('drawer-guide-a1')),
-        matching: find.byKey(const ValueKey('drawer-guide-handle')),
+        matching: find.byKey(const ValueKey('drawer-handle')),
       );
       await t.timedDrag(
         handle,
-        const Offset(0, -80),
+        const Offset(0, 60),
         const Duration(milliseconds: 400),
       );
       await t.pumpAndSettle();
-      final r = requests.lastWhere((r) => r['t'] == 'overlay.reorder');
-      expect(r['id'], 'a1');
-      expect(r['to'], 1, reason: 'now the front guide of its image');
+      final r = requests.lastWhere((r) => r['t'] == 'stack.set');
+      final order = (r['order'] as List).cast<String>();
+      expect(order.length, 5);
+      // Back first: a1 is now below image 2 (L2) and above image 1.
+      expect(order.indexOf('a1'), lessThan(order.indexOf('L2')));
+      expect(order.indexOf('a1'), greaterThan(order.indexOf('L1')));
     });
 
-    testWidgets('image rows reorder and hide', (t) async {
+    testWidgets('dragging an image above a guide moves it past the guide', (
+      t,
+    ) async {
       final c = composite(t);
       await pump(t, c);
       await t.tap(find.byKey(const ValueKey('layers-open')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('drawer-image-up-L1')));
-      await t.pump();
-      expect(requests.lastWhere((r) => r['t'] == 'layer.reorder')['to'], 1);
+      final handle = find.descendant(
+        of: find.byKey(const ValueKey('drawer-image-L2')),
+        matching: find.byKey(const ValueKey('drawer-handle')),
+      );
+      await t.timedDrag(
+        handle,
+        const Offset(0, -90),
+        const Duration(milliseconds: 400),
+      );
+      await t.pumpAndSettle();
+      final order =
+          (requests.lastWhere((r) => r['t'] == 'stack.set')['order'] as List)
+              .cast<String>();
+      // L2 is now above a1.
+      expect(order.indexOf('L2'), greaterThan(order.indexOf('a1')));
+    });
+
+    testWidgets('the eye hides an image', (t) async {
+      final c = composite(t);
+      await pump(t, c);
+      await t.tap(find.byKey(const ValueKey('layers-open')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('drawer-image-visible-L2')));
       await t.pump();
       expect(

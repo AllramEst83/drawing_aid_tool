@@ -14,7 +14,12 @@ import 'remote_shortcuts_panel.dart';
 import 'settings_panel.dart';
 import 'tv_widgets.dart';
 
-enum _Panel { phones, images, settings, shortcuts, updates, about }
+/// The drawer keeps three things: Settings, About and Exit. Everything else
+/// lives on the Settings screen, in these groups.
+enum _Panel { settings, about }
+
+/// What the Settings screen shows on its right.
+enum _Cat { phones, images, settings, shortcuts, updates }
 
 /// Left-side drawer over the dimmed viewer. Opening and closing (Back, Menu)
 /// is owned by the caller; focus starts on the first item.
@@ -54,6 +59,8 @@ class TvDrawer extends StatefulWidget {
 
 class TvDrawerState extends State<TvDrawer> {
   _Panel? _panel;
+  _Cat _cat = _Cat.settings;
+  final _railFocus = FocusNode(debugLabel: 'settings-rail');
   final _settingsItemFocus = FocusNode(debugLabel: 'drawer-settings');
   final _firstItemFocus = FocusNode(debugLabel: 'drawer-first');
 
@@ -72,16 +79,26 @@ class TvDrawerState extends State<TvDrawer> {
   void dispose() {
     _settingsItemFocus.dispose();
     _firstItemFocus.dispose();
+    _railFocus.dispose();
     super.dispose();
   }
 
-  /// Back inside the Settings panel leaves the panel (focus returns to the
+  /// Back on the Settings screen returns to the drawer (focus returns to the
   /// "Settings" item). Returns false when there is nothing to leave.
   bool handleBack() {
     if (_panel != _Panel.settings) return false;
     setState(() => _panel = null);
-    _settingsItemFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _settingsItemFocus.requestFocus();
+    });
     return true;
+  }
+
+  void _openSettings() {
+    setState(() => _panel = _Panel.settings);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _railFocus.requestFocus();
+    });
   }
 
   Future<void> _exit() async {
@@ -94,31 +111,29 @@ class TvDrawerState extends State<TvDrawer> {
     if (ok) await widget.onExit();
   }
 
-  Widget _panelWidget(_Panel p) => switch (p) {
-    _Panel.phones => ConnectedPhonesPanel(server: widget.server),
-    _Panel.images => ImagesPanel(
-      images: widget.images,
-      storage: widget.storage,
-    ),
-    _Panel.settings => SettingsPanel(
+  Widget _catWidget(_Cat c) => switch (c) {
+    _Cat.phones => ConnectedPhonesPanel(server: widget.server),
+    _Cat.images => ImagesPanel(images: widget.images, storage: widget.storage),
+    _Cat.settings => SettingsPanel(
       settings: widget.settings,
       server: widget.server,
       images: widget.images,
       storage: widget.storage,
-      onOpenUpdates: () => setState(() => _panel = _Panel.updates),
+      onOpenUpdates: () => setState(() => _cat = _Cat.updates),
     ),
-    _Panel.shortcuts => const RemoteShortcutsPanel(),
-    _Panel.updates => CheckUpdatesPanel(
+    _Cat.shortcuts => const RemoteShortcutsPanel(),
+    _Cat.updates => CheckUpdatesPanel(
       updater: widget.updater,
       version: widget.version,
     ),
-    _Panel.about => AboutPanel(
-      server: widget.server,
-      images: widget.images,
-      version: widget.version,
-      lanResolver: widget.lanResolver,
-    ),
   };
+
+  Widget _aboutWidget() => AboutPanel(
+    server: widget.server,
+    images: widget.images,
+    version: widget.version,
+    lanResolver: widget.lanResolver,
+  );
 
   Widget _item(
     String label,
@@ -135,8 +150,8 @@ class TvDrawerState extends State<TvDrawer> {
     onTap: onTap,
     focusedColor: TvColors.focusFill,
     child: Container(
-      height: 72,
-      padding: const EdgeInsets.only(right: 16),
+      height: 56,
+      padding: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         color: selected ? TvColors.rowActive : null,
         borderRadius: BorderRadius.circular(TvGap.rowRadius),
@@ -144,16 +159,16 @@ class TvDrawerState extends State<TvDrawer> {
       child: Row(
         children: [
           Container(
-            width: 6,
-            height: 40,
+            width: 5,
+            height: 28,
             margin: const EdgeInsets.only(right: 10),
             decoration: BoxDecoration(
               color: selected ? TvColors.accent : Colors.transparent,
               borderRadius: BorderRadius.circular(3),
             ),
           ),
-          Icon(icon, size: 32, color: danger ? TvColors.danger : null),
-          const SizedBox(width: 14),
+          Icon(icon, size: 24, color: danger ? TvColors.danger : null),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               label,
@@ -165,8 +180,8 @@ class TvDrawerState extends State<TvDrawer> {
           if (badge)
             Container(
               key: const ValueKey('update-badge'),
-              width: 14,
-              height: 14,
+              width: 12,
+              height: 12,
               decoration: const BoxDecoration(
                 color: TvColors.warn,
                 shape: BoxShape.circle,
@@ -180,6 +195,7 @@ class TvDrawerState extends State<TvDrawer> {
   @override
   Widget build(BuildContext context) {
     final panel = _panel;
+    if (panel == _Panel.settings) return _settingsScreen();
     return Stack(
       key: const ValueKey('tv-drawer'),
       children: [
@@ -200,7 +216,7 @@ class TvDrawerState extends State<TvDrawer> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 320,
+                      width: 280,
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Center(
@@ -209,49 +225,16 @@ class TvDrawerState extends State<TvDrawer> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                _item(
-                                  'Pair a phone',
-                                  Icons.qr_code_2,
-                                  widget.onPair,
-                                  autofocus: true,
-                                  focusNode: _firstItemFocus,
-                                ),
-                                _item(
-                                  'Connected phones',
-                                  Icons.devices,
-                                  () => setState(() => _panel = _Panel.phones),
-                                  selected: panel == _Panel.phones,
-                                ),
-                                _item(
-                                  'Images',
-                                  Icons.photo_library_outlined,
-                                  () => setState(() => _panel = _Panel.images),
-                                  selected: panel == _Panel.images,
-                                ),
-                                _item(
-                                  'Settings',
-                                  Icons.settings,
-                                  () =>
-                                      setState(() => _panel = _Panel.settings),
-                                  selected: panel == _Panel.settings,
-                                  focusNode: _settingsItemFocus,
-                                ),
-                                _item(
-                                  'Remote shortcuts',
-                                  Icons.settings_remote,
-                                  () =>
-                                      setState(() => _panel = _Panel.shortcuts),
-                                  selected: panel == _Panel.shortcuts,
-                                ),
                                 ValueListenableBuilder<UpdateState>(
                                   valueListenable: widget.updater.state,
                                   builder: (context, s, _) => _item(
-                                    'Check for updates',
-                                    Icons.system_update,
-                                    () =>
-                                        setState(() => _panel = _Panel.updates),
+                                    'Settings',
+                                    Icons.settings,
+                                    _openSettings,
+                                    autofocus: true,
+                                    focusNode: _firstItemFocus,
+                                    // An update waiting is told here too.
                                     badge: s.phase == UpdatePhase.available,
-                                    selected: panel == _Panel.updates,
                                   ),
                                 ),
                                 _item(
@@ -275,12 +258,7 @@ class TvDrawerState extends State<TvDrawer> {
                     if (panel != null)
                       Container(
                         key: ValueKey('panel-${panel.name}'),
-                        width: panel == _Panel.images
-                            ? (MediaQuery.sizeOf(context).width - 320).clamp(
-                                600.0,
-                                1100.0,
-                              )
-                            : 600,
+                        width: 600,
                         height: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: const BoxDecoration(
@@ -288,8 +266,175 @@ class TvDrawerState extends State<TvDrawer> {
                             left: BorderSide(color: TvColors.hairline),
                           ),
                         ),
-                        child: _panelWidget(panel),
+                        child: _aboutWidget(),
                       ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _railItem(
+    String label,
+    IconData icon,
+    VoidCallback onTap, {
+    bool selected = false,
+    bool badge = false,
+    FocusNode? focusNode,
+  }) => TvFocusable(
+    focusNode: focusNode,
+    onTap: onTap,
+    focusedColor: TvColors.focusFill,
+    child: Container(
+      height: 40,
+      padding: const EdgeInsets.only(right: 10),
+      decoration: BoxDecoration(
+        color: selected ? TvColors.rowActive : null,
+        borderRadius: BorderRadius.circular(TvGap.rowRadius),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 24,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: selected ? TvColors.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          Icon(icon, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TvText.body.copyWith(color: TvColors.text),
+            ),
+          ),
+          if (badge)
+            Container(
+              key: const ValueKey('update-badge'),
+              width: 12,
+              height: 12,
+              decoration: const BoxDecoration(
+                color: TvColors.warn,
+                shape: BoxShape.circle,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _railGroup(String title) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 8, 0, 2),
+    child: Text(
+      title.toUpperCase(),
+      style: TvText.caption.copyWith(
+        color: TvColors.textMid,
+        letterSpacing: 1,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  /// The Settings screen: its groups on the left, the chosen one on the right.
+  /// It fills the screen, so nothing is cut off at the bottom.
+  Widget _settingsScreen() {
+    Widget cat(String label, IconData icon, _Cat c, {bool badge = false}) =>
+        _railItem(
+          label,
+          icon,
+          () => setState(() => _cat = c),
+          selected: _cat == c,
+          badge: badge,
+          focusNode: c == _Cat.settings ? _railFocus : null,
+        );
+    return Stack(
+      key: const ValueKey('tv-drawer'),
+      children: [
+        Positioned.fill(
+          child: Material(
+            key: const ValueKey('settings-screen'),
+            color: TvColors.drawer,
+            child: FocusTraversalGroup(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  TvGap.m,
+                  TvGap.s,
+                  TvGap.m,
+                  TvGap.s,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 280,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 4, 0, 4),
+                              child: Text(
+                                'Settings',
+                                key: const ValueKey('settings-title'),
+                                style: TvText.title,
+                              ),
+                            ),
+                            _railGroup('Phones'),
+                            _railItem(
+                              'Pair a phone',
+                              Icons.qr_code_2,
+                              widget.onPair,
+                            ),
+                            cat('Connected phones', Icons.devices, _Cat.phones),
+                            _railGroup('Library'),
+                            cat(
+                              'Images',
+                              Icons.photo_library_outlined,
+                              _Cat.images,
+                            ),
+                            _railGroup('This TV'),
+                            cat('Preferences', Icons.tune, _Cat.settings),
+                            cat(
+                              'Remote shortcuts',
+                              Icons.settings_remote,
+                              _Cat.shortcuts,
+                            ),
+                            _railGroup('System'),
+                            ValueListenableBuilder<UpdateState>(
+                              valueListenable: widget.updater.state,
+                              builder: (context, s, _) => cat(
+                                'Check for updates',
+                                Icons.system_update,
+                                _Cat.updates,
+                                badge: s.phase == UpdatePhase.available,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Container(
+                        key: ValueKey('panel-${_cat.name}'),
+                        height: double.infinity,
+                        padding: const EdgeInsets.only(left: TvGap.m),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            left: BorderSide(color: TvColors.hairline),
+                          ),
+                        ),
+                        child: _catWidget(_cat),
+                      ),
+                    ),
                   ],
                 ),
               ),

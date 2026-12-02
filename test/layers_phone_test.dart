@@ -220,15 +220,20 @@ void main() {
       await t.tap(find.byKey(const ValueKey('layer-rotate-L2')));
       await t.pump();
       expect(requests.last['rot'], 90);
-      // L2 is on top, so it can go down but not up.
-      expect(
-        t
-            .widget<IconButton>(find.byKey(const ValueKey('layer-up-L2')))
-            .onPressed,
-        isNull,
+      // The old arrows are gone: every row has a drag handle instead.
+      expect(find.byKey(const ValueKey('layer-up-L2')), findsNothing);
+      expect(find.byKey(const ValueKey('layer-down-L2')), findsNothing);
+      expect(find.byKey(const ValueKey('layer-handle')), findsNWidgets(2));
+      // Drag the top image (L2) below the other one.
+      await t.timedDrag(
+        find.descendant(
+          of: find.byKey(const ValueKey('layer-row-L2')),
+          matching: find.byKey(const ValueKey('layer-handle')),
+        ),
+        const Offset(0, 120),
+        const Duration(milliseconds: 400),
       );
-      await t.tap(find.byKey(const ValueKey('layer-down-L2')));
-      await t.pump();
+      await t.pumpAndSettle();
       expect(requests.last, {'t': 'layer.reorder', 'id': 'L2', 'to': 0});
       await t.tap(find.byKey(const ValueKey('layer-remove-L1')));
       await t.pump();

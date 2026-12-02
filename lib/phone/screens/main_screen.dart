@@ -97,6 +97,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Timer? _bannerTimer;
   bool _bannerLate = false;
 
+  /// The state whose card the user closed; it stays closed until the state
+  /// changes (or the TV connects).
+  HubConnectionPhase? _bannerClosedFor;
+
   /// One key for the preview, so turning the phone moves it between the
   /// portrait and landscape layouts without rebuilding its decoded picture.
   final GlobalKey _previewKey = GlobalKey(debugLabel: 'scene-preview');
@@ -197,6 +201,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
     return _bannerLate;
   }
+
+  void _closeBanner() =>
+      setState(() => _bannerClosedFor = _client.state.value.phase);
 
   @override
   void dispose() {
@@ -337,7 +344,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         unawaited(_refreshLabel());
       }
       final online = _online(st);
-      final showBanner = _bannerShows(st.phase);
+      if (st.phase == HubConnectionPhase.connected) _bannerClosedFor = null;
+      final showBanner = _bannerShows(st.phase) && _bannerClosedFor != st.phase;
       if (_locked) {
         return LockScreen(
           controller: _c,
@@ -424,7 +432,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                                 alignment: Alignment.bottomCenter,
                                 child: DimLayer(
                                   percent: s.interfaceDimming,
-                                  child: _OfflineBanner(client: _client),
+                                  child: _OfflineBanner(
+                                    client: _client,
+                                    onDismiss: _closeBanner,
+                                  ),
                                 ),
                               ),
                           ],
@@ -498,7 +509,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           alignment: Alignment.bottomCenter,
           child: DimLayer(
             percent: s.interfaceDimming,
-            child: _OfflineBanner(client: _client),
+            child: _OfflineBanner(client: _client, onDismiss: _closeBanner),
           ),
         ),
     ],
@@ -1204,60 +1215,152 @@ class _PreviewUnavailable extends StatelessWidget {
 /// What the phone says when the TV is not connected: its icon, colour and
 /// copy, and the next step when there is one. A reconnect needs no decision.
 class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner({required this.client});
+  const _OfflineBanner({required this.client, required this.onDismiss});
 
   final HubClient client;
+
+  /// Closes the card until the connection state changes.
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final st = client.state.value;
-    final String text;
-    var showActions = true;
+    final String title;
+    final String body;
+    var reconnecting = false;
     switch (st.phase) {
       case HubConnectionPhase.appNotOpen:
-        text = HubMessages.appNotOpen;
+        title = 'The TV app is closed';
+        body = HubMessages.appNotOpen;
       case HubConnectionPhase.offline:
-        text = HubMessages.tvNotFound;
+        title = HubMessages.tvNotFound;
+        body = 'Check that this phone and the TV are on the same Wi-Fi.';
       default:
-        text = 'Reconnecting to ${st.hubName ?? 'the TV'}...';
-        showActions = false;
+        reconnecting = true;
+        title = 'Reconnecting to ${st.hubName ?? 'the TV'}...';
+        body = 'The controls come back as soon as the TV answers.';
     }
     final color = ConnectionIcon.colorOf(context, st.phase);
-    return Container(
-      key: const ValueKey('connection-state'),
-      margin: const EdgeInsets.fromLTRB(Gap.m, 0, Gap.m, Gap.s),
-      padding: const EdgeInsets.all(Gap.m),
-      decoration: BoxDecoration(
-        color: Neutral.i150,
-        border: Border.all(color: color.withValues(alpha: 0.6)),
-        borderRadius: BorderRadius.circular(Radii.m),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ConnectionIcon(phase: st.phase),
-              const SizedBox(width: Gap.s),
-              Expanded(child: Text(text, style: DarkroomText.body)),
-            ],
-          ),
-          if (showActions)
-            Wrap(
-              spacing: Gap.s,
-              children: [
-                FilledButton.tonal(
-                  onPressed: client.retryNow,
-                  child: const Text('Try again'),
-                ),
-                TextButton(
-                  onPressed: client.disconnect,
-                  child: const Text('Scan QR code'),
-                ),
-              ],
+    final theme = Theme.of(context);
+    final card = Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        key: const ValueKey('connection-state'),
+        margin: const EdgeInsets.fromLTRB(Gap.s, 0, Gap.s, Gap.s),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Neutral.i150,
+          border: Border.all(color: color.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(Radii.l),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 16,
+              offset: Offset(0, 4),
             ),
-        ],
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (st.phase == HubConnectionPhase.reconnecting ||
+                st.phase == HubConnectionPhase.connecting)
+              LinearProgressIndicator(
+                minHeight: 3,
+                color: color,
+                backgroundColor: Neutral.i250,
+              ),
+            Padding(
+              padding: const EdgeInsets.all(Gap.m),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: color.withValues(alpha: 0.16),
+                        ),
+                        child: ConnectionIcon(phase: st.phase),
+                      ),
+                      const SizedBox(width: Gap.s),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: DarkroomText.heading),
+                            const SizedBox(height: 2),
+                            Text(
+                              body,
+                              style: DarkroomText.body.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('connection-dismiss'),
+                        tooltip: 'Hide',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints.tightFor(
+                          width: kTapTarget,
+                          height: kTapTarget,
+                        ),
+                        onPressed: onDismiss,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  if (!reconnecting) ...[
+                    const SizedBox(height: Gap.s),
+                    Wrap(
+                      spacing: Gap.xs,
+                      runSpacing: Gap.xs,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: client.retryNow,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Try again'),
+                        ),
+                        TextButton.icon(
+                          onPressed: client.disconnect,
+                          icon: const Icon(Icons.qr_code_scanner),
+                          label: const Text('Scan QR code'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+    // It rises into place, unless the phone asks for less motion.
+    if (MediaQuery.disableAnimationsOf(context)) return card;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: card,
     );
   }
 }

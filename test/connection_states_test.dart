@@ -197,6 +197,37 @@ void main() {
       expect(find.byKey(const ValueKey('preview-unavailable')), findsNothing);
     });
 
+    testWidgets('the card can be hidden; it returns when the state changes', (
+      t,
+    ) async {
+      final client = await pumpMain(t, HubConnectionPhase.offline);
+      expect(find.byKey(const ValueKey('connection-state')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('connection-dismiss')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('connection-state')), findsNothing);
+      // The status pill still says so, and a repeat of the same state keeps
+      // the card closed.
+      expect(find.byKey(const ValueKey('status-state')), findsOneWidget);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byKey(const ValueKey('connection-state')), findsNothing);
+      // A different state brings it back.
+      client.state.value = client.state.value.copyWith(
+        phase: HubConnectionPhase.appNotOpen,
+      );
+      await t.pump();
+      expect(find.byKey(const ValueKey('connection-state')), findsOneWidget);
+      // Connecting clears the memory: offline later shows it again.
+      client.state.value = client.state.value.copyWith(
+        phase: HubConnectionPhase.connected,
+      );
+      await t.pump();
+      client.state.value = client.state.value.copyWith(
+        phase: HubConnectionPhase.offline,
+      );
+      await t.pump();
+      expect(find.byKey(const ValueKey('connection-state')), findsOneWidget);
+    });
+
     testWidgets('app closed: neutral grey, own copy, preview unavailable', (
       t,
     ) async {

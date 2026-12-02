@@ -460,7 +460,7 @@ class _ScenePreviewState extends State<ScenePreview> {
 
   /// A tap on the composite: select the layer under the finger, or none.
   void _selectAt(Offset at) {
-    // Guides sit above the images: a guide under the finger wins. Tapping the
+    // A guide under the finger wins unless an image above it covers the spot. Tapping the
     // same place again moves on to the next guide there.
     final guides = _guidesAt(at);
     if (guides.isNotEmpty) {
@@ -699,9 +699,14 @@ class _ScenePreviewState extends State<ScenePreview> {
     final m = viewMatrix(_c.view.value, _framePx, _canvas);
     final hits = <(double, int, OverlaySpec)>[];
     final list = _c.liveOverlays.value;
+    final onCanvas = _toCanvas(at);
     for (var i = list.length - 1; i >= 0; i--) {
       final o = list[i];
       if (!o.visible || o.locked) continue;
+      // An image above the guide hides it there: the tap is the image's.
+      if (onCanvas != null && guideCoveredAt(_c.scene.layers, o, onCanvas)) {
+        continue;
+      }
       final d = guideHitDistance(
         scene: _c.scene,
         o: o,
@@ -1060,9 +1065,14 @@ class _GuideOutlinePainter extends CustomPainter {
         .storage;
     Offset at(double x, double y) =>
         Offset(m[0] * x + m[4] * y + m[12], m[1] * x + m[5] * y + m[13]);
-    final w = gf.size.width;
-    final h = gf.size.height;
-    final pts = [at(0, 0), at(w, 0), at(w, h), at(0, h)];
+    // The box the guide really draws in, not the whole picture it sits on.
+    final box = guideBounds(o, gf.size);
+    final pts = [
+      at(box.left, box.top),
+      at(box.right, box.top),
+      at(box.right, box.bottom),
+      at(box.left, box.bottom),
+    ];
     final path = Path()..addPolygon(pts, true);
     canvas
       ..drawPath(

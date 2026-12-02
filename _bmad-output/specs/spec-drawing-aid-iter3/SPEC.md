@@ -53,7 +53,7 @@ IDs continue the product sequence.
 - **Overrides iter2's "No protocol change".** Guide transforms, guides owned by images, per-image setups, canvas bounds and the 2-minute session hold change the hub protocol, the scene schema and TV storage.
 - **The TV is the authority.** It stores setups, enforces the bounds rule and owns undo. The phone clamps locally only to match what the TV will accept.
 - **Every guide belongs to exactly one image.** There are no free-floating guides. This supersedes the earlier "optional attach to image" idea.
-- **Guides always stack above images.** Reordering happens within images and, for each image, within its guides.
+- **Images and guides share one stack.** A guide starts on top, and the user can drag any row above or below any other in the layers drawer. A guide keeps its owner image for setups, and a guide sits just beneath the image it was placed under, so images above it cover it.
 - **Global, not per image:** background colour, the timer, and the "Hide all guides" switch.
 - **No background or foreground service** and no persistent notification. Resume is handled on return to the app.
 - **No phone-only zoom.** The phone preview always shows exactly what the TV shows.
@@ -65,7 +65,7 @@ IDs continue the product sequence.
 ## Non-goals
 
 - Keeping the link alive while the app is in the background.
-- Guides that belong to no image, and a free stack where guides sit under images.
+- Guides that belong to no image.
 - Closing a sheet by tapping outside it.
 - Zooming the phone preview independently of the TV.
 - A shared or template setup applied to new images automatically (new images open clean).
@@ -87,6 +87,7 @@ IDs continue the product sequence.
 ## Confirmed by Kay after the build
 
 - The 12-guide limit is **per image**.
+- Changed after device testing: guides can be ordered freely among images (one stack), and the selection frame fits the guide's own lines, not the whole picture.
 - The TV remote's guide shortcut **toggles all guides** (Hide all guides); the remote is unchanged.
 
 ## Known gaps in the build

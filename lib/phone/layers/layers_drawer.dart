@@ -9,9 +9,9 @@ import '../tools/guide_editors.dart' show guideLabel;
 import '../tools/guides_panel.dart' show guideKindIcon;
 import 'guide_thumb.dart';
 
-/// Everything on the canvas, as a list you can read: each image with its
-/// guides beneath it. Tap a row to pick it, the eye hides it, the padlock keeps
-/// it from moving, and guides drag to reorder within their image.
+/// Everything on the canvas, as one stack you can read, front first: images
+/// and guides alike. Tap a row to pick it, the eye hides it, the padlock keeps
+/// a guide from moving, and the handle drags any row above or below any other.
 ///
 /// It is a side panel over the canvas, not a modal: the picture behind keeps
 /// taking touches.
@@ -34,6 +34,52 @@ class LayersDrawer extends StatelessWidget {
   final double width;
 
   PhoneAppController get _c => controller;
+
+  /// One list of images and guides, front first. Dragging a row anywhere puts
+  /// it there in the stack; the TV works out which image each guide sits under.
+  Widget _stack(List<Layer> layers, List<OverlaySpec> guides) {
+    final rows = stackOf(layers, guides).reversed.toList();
+    return ReorderableListView.builder(
+      key: const ValueKey('layers-list'),
+      shrinkWrap: true,
+      buildDefaultDragHandles: false,
+      padding: const EdgeInsets.only(bottom: Gap.s),
+      itemCount: rows.length,
+      onReorderItem: (from, to) {
+        final ids = [for (final r in rows) r.id];
+        final moved = ids.removeAt(from);
+        ids.insert(to, moved);
+        // The list is front first; the TV takes back first.
+        _c.reorderStack(ids.reversed.toList());
+      },
+      itemBuilder: (context, row) {
+        final e = rows[row];
+        final layer = e.layer;
+        if (layer != null) {
+          return _ImageRow(
+            key: ValueKey('drawer-row-${layer.id}'),
+            controller: _c,
+            layer: layer,
+            number: layers.indexWhere((l) => l.id == layer.id) + 1,
+            row: row,
+            online: online,
+          );
+        }
+        final g = e.guide!;
+        final owner = overlayOwner(layers, g);
+        return _GuideRow(
+          key: ValueKey('drawer-guide-${g.id}'),
+          controller: _c,
+          guide: g,
+          owner: owner == null
+              ? null
+              : layers.indexWhere((l) => l.id == owner.id) + 1,
+          row: row,
+          online: online,
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Material(
@@ -88,24 +134,7 @@ class LayersDrawer extends StatelessWidget {
                         padding: EdgeInsets.all(Gap.m),
                         child: Text('Show an image on the TV first.'),
                       )
-                    : ListView(
-                        key: const ValueKey('layers-list'),
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.only(bottom: Gap.s),
-                        children: [
-                          // Top of the stack first, as it looks on the canvas.
-                          for (var i = layers.length - 1; i >= 0; i--)
-                            _ImageGroup(
-                              controller: _c,
-                              layer: layers[i],
-                              index: i,
-                              count: layers.length,
-                              number: i + 1,
-                              guides: guidesOf(layers, guides, layers[i].id),
-                              online: online,
-                            ),
-                        ],
-                      ),
+                    : _stack(layers, guides),
               ),
               _PickedFooter(
                 controller: _c,
@@ -186,23 +215,20 @@ class _PickedFooter extends StatelessWidget {
   }
 }
 
-class _ImageGroup extends StatelessWidget {
-  const _ImageGroup({
+class _ImageRow extends StatelessWidget {
+  const _ImageRow({
+    super.key,
     required this.controller,
     required this.layer,
-    required this.index,
-    required this.count,
     required this.number,
-    required this.guides,
+    required this.row,
     required this.online,
   });
 
   final PhoneAppController controller;
   final Layer layer;
-  final int index;
-  final int count;
   final int number;
-  final List<OverlaySpec> guides;
+  final int row;
   final bool online;
 
   @override
@@ -210,118 +236,88 @@ class _ImageGroup extends StatelessWidget {
     final c = controller;
     final picked = c.selectedLayer.value == layer.id;
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Material(
-          color: picked
-              ? theme.colorScheme.primaryContainer
-              : Colors.transparent,
-          child: InkWell(
-            key: ValueKey('drawer-image-${layer.id}'),
-            onTap: () {
-              c.selectedGuide.value = null;
-              c.selectedLayer.value = picked ? null : layer.id;
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Gap.s,
-                  vertical: Gap.xs,
+    return Material(
+      color: picked ? theme.colorScheme.primaryContainer : Colors.transparent,
+      child: InkWell(
+        key: ValueKey('drawer-image-${layer.id}'),
+        onTap: () {
+          c.selectedGuide.value = null;
+          c.selectedLayer.value = picked ? null : layer.id;
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: Gap.s,
+              right: Gap.xs,
+              top: Gap.xs,
+              bottom: Gap.xs,
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 40,
+                  child: FutureBuilder<Uint8List?>(
+                    future: c.thumbs.get(layer.imageId),
+                    builder: (context, snap) {
+                      final bytes = snap.data;
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(Radii.s),
+                        child: Opacity(
+                          opacity: layer.visible ? 1 : 0.4,
+                          child: bytes == null
+                              ? const ColoredBox(color: Neutral.i200)
+                              : Image.memory(bytes, fit: BoxFit.cover),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 56,
-                      height: 40,
-                      child: FutureBuilder<Uint8List?>(
-                        future: c.thumbs.get(layer.imageId),
-                        builder: (context, snap) {
-                          final bytes = snap.data;
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(Radii.s),
-                            child: Opacity(
-                              opacity: layer.visible ? 1 : 0.4,
-                              child: bytes == null
-                                  ? const ColoredBox(color: Neutral.i200)
-                                  : Image.memory(bytes, fit: BoxFit.cover),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: Gap.s),
-                    Expanded(
-                      child: Text(
-                        'Image $number',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DarkroomText.label,
-                      ),
-                    ),
-                    _MiniButton(
-                      key: ValueKey('drawer-image-up-${layer.id}'),
-                      icon: Icons.arrow_upward,
-                      tip: 'Bring forward',
-                      onPressed: online && index < count - 1
-                          ? () => c.reorderLayer(layer.id, index + 1)
-                          : null,
-                    ),
-                    _MiniButton(
-                      key: ValueKey('drawer-image-down-${layer.id}'),
-                      icon: Icons.arrow_downward,
-                      tip: 'Send back',
-                      onPressed: online && index > 0
-                          ? () => c.reorderLayer(layer.id, index - 1)
-                          : null,
-                    ),
-                    _MiniButton(
-                      key: ValueKey('drawer-image-visible-${layer.id}'),
-                      icon: layer.visible
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                      tip: layer.visible ? 'Hide image' : 'Show image',
-                      onPressed: online
-                          ? () => c.setLayer(layer.id, {
-                              'visible': !layer.visible,
-                            })
-                          : null,
-                    ),
-                  ],
+                const SizedBox(width: Gap.s),
+                Expanded(
+                  child: Text(
+                    'Image $number',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DarkroomText.label,
+                  ),
                 ),
-              ),
+                _MiniButton(
+                  key: ValueKey('drawer-image-visible-${layer.id}'),
+                  icon: layer.visible ? Icons.visibility : Icons.visibility_off,
+                  tip: layer.visible ? 'Hide image' : 'Show image',
+                  onPressed: online
+                      ? () => c.setLayer(layer.id, {'visible': !layer.visible})
+                      : null,
+                ),
+                // Images have no padlock; the space keeps the rows in line.
+                const SizedBox(width: 44),
+                _DragHandle(row: row),
+              ],
             ),
           ),
         ),
-        if (guides.isNotEmpty)
-          // The guides of this image, front first; drag a handle to reorder.
-          ReorderableListView.builder(
-            key: ValueKey('drawer-guides-${layer.id}'),
-            shrinkWrap: true,
-            primary: false,
-            buildDefaultDragHandles: false,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: guides.length,
-            onReorderItem: (from, to) {
-              final id = guides[guides.length - 1 - from].id;
-              // The list shows the front first: flip to a back-first index.
-              c.reorderGuide(id, guides.length - 1 - to);
-            },
-            itemBuilder: (context, row) {
-              final g = guides[guides.length - 1 - row];
-              return _GuideRow(
-                key: ValueKey('drawer-guide-${g.id}'),
-                controller: c,
-                guide: g,
-                row: row,
-                online: online,
-              );
-            },
-          ),
-      ],
+      ),
     );
   }
+}
+
+class _DragHandle extends StatelessWidget {
+  const _DragHandle({required this.row});
+
+  final int row;
+
+  @override
+  Widget build(BuildContext context) => ReorderableDragStartListener(
+    index: row,
+    child: const SizedBox(
+      key: ValueKey('drawer-handle'),
+      width: 32,
+      height: kTapTarget,
+      child: Icon(Icons.drag_handle, size: 20),
+    ),
+  );
 }
 
 class _GuideRow extends StatelessWidget {
@@ -329,12 +325,16 @@ class _GuideRow extends StatelessWidget {
     super.key,
     required this.controller,
     required this.guide,
+    required this.owner,
     required this.row,
     required this.online,
   });
 
   final PhoneAppController controller;
   final OverlaySpec guide;
+
+  /// The number of the image this guide belongs to.
+  final int? owner;
   final int row;
   final bool online;
 
@@ -354,7 +354,7 @@ class _GuideRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.only(
-              left: Gap.l,
+              left: Gap.s,
               right: Gap.xs,
               top: Gap.xs,
               bottom: Gap.xs,
@@ -369,11 +369,24 @@ class _GuideRow extends StatelessWidget {
                 ),
                 const SizedBox(width: Gap.s),
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: DarkroomText.label,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: DarkroomText.label,
+                      ),
+                      if (owner != null)
+                        Text(
+                          'On image $owner',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                    ],
                   ),
                 ),
                 _MiniButton(
@@ -392,15 +405,7 @@ class _GuideRow extends StatelessWidget {
                       ? () => c.placeGuide(guide.id, locked: !guide.locked)
                       : null,
                 ),
-                ReorderableDragStartListener(
-                  index: row,
-                  child: const SizedBox(
-                    key: ValueKey('drawer-guide-handle'),
-                    width: 32,
-                    height: kTapTarget,
-                    child: Icon(Icons.drag_handle, size: 20),
-                  ),
-                ),
+                _DragHandle(row: row),
               ],
             ),
           ),

@@ -67,6 +67,8 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pump();
+      await tester.tap(find.text('Settings'));
+      await tester.pump();
       expect(find.text('Pair a phone'), findsOneWidget);
       await tester.tap(find.text('Pair a phone'));
       await tester.pump();

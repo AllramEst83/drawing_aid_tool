@@ -1291,6 +1291,19 @@ class PhoneAppController extends ChangeNotifier {
     return false;
   }
 
+  /// Puts images and guides in [order] (ids, back to front) as one stack.
+  Future<bool> reorderStack(List<String> order) async {
+    try {
+      await _request('stack.set', {'order': order});
+      return true;
+    } on HubError catch (e) {
+      _say(e.message ?? "Couldn't change the order");
+    } catch (_) {
+      _say("Couldn't reach the TV");
+    }
+    return false;
+  }
+
   Future<bool> removeGuide(String id) async {
     _draggingGuides.remove(id);
     _pendingGuideLive.remove(id);

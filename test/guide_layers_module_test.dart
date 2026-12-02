@@ -312,8 +312,9 @@ void reorderTests() {
   late TestHubRig rig;
   late TestPhone a;
   late TestPhone b;
-
   Scene scene() => rig.scene!.current;
+  OverlaySpec guide(String id) =>
+      scene().overlays.firstWhere((o) => o.id == id);
 
   Future<String> add(String kind, String layerId) async {
     final r = await a.request('overlay.add', {
@@ -380,5 +381,54 @@ void reorderTests() {
     expect(scene().overlays.first.id, a2);
     await a.request('scene.undo');
     expect(scene().overlays.first.id, a1);
+  });
+
+  test(
+    'stack.set puts a guide between images and an image past a guide',
+    () async {
+      final a1 = await add('thirds', 'L1');
+      final b1 = await add('centre', 'L2');
+      // Back first: L1, a1 under L2, L2, then b1 on top.
+      var r = await a.request('stack.set', {
+        'order': ['L1', a1, 'L2', b1],
+      });
+      expect(r['t'], HubMsg.ok);
+      expect(guide(a1).under, 'L2');
+      expect(guide(b1).under, isNull);
+      // Image 2 goes below image 1: the guide under it follows it down.
+      r = await a.request('stack.set', {
+        'order': [a1, 'L2', 'L1', b1],
+      });
+      expect(r['t'], HubMsg.ok);
+      expect(scene().layers.map((l) => l.id), ['L2', 'L1']);
+      expect(guide(a1).under, 'L2');
+      // One undo step.
+      await a.request('scene.undo');
+      expect(scene().layers.map((l) => l.id), ['L1', 'L2']);
+    },
+  );
+
+  test('stack.set refuses an order that misses something', () async {
+    final a1 = await add('thirds', 'L1');
+    expect(
+      (await a.request('stack.set', {
+        'order': ['L1', a1],
+      }))['t'],
+      HubMsg.err,
+    );
+    expect((await a.request('stack.set', {'order': 'x'}))['t'], HubMsg.err);
+  });
+
+  test('removing the image a guide sits under puts it back on top', () async {
+    final b1 = await add('centre', 'L2');
+    final a1 = await add('thirds', 'L1');
+    await a.request('stack.set', {
+      'order': ['L1', a1, 'L2', b1],
+    });
+    expect(guide(a1).under, 'L2');
+    await a.request('layer.remove', {'id': 'L2'});
+    // b1 left with its image; a1 is on top of the one image left.
+    expect(scene().overlays.map((o) => o.id), [a1]);
+    expect(guide(a1).under, isNull);
   });
 }

@@ -109,23 +109,38 @@ class LayersSection extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            // Top layer first, like a stack of papers. One image alone needs
-            // no list.
-            for (
-              var i = layers.length > 1 ? layers.length - 1 : -1;
-              i >= 0;
-              i--
-            )
-              _LayerRow(
-                key: ValueKey('layer-row-${layers[i].id}'),
-                controller: _c,
-                layer: layers[i],
-                index: i,
-                count: layers.length,
-                selected: layers[i].id == selected,
-                enabled: enabled,
-                onChange: (action) => _change(context, action),
-              ),
+            // Top layer first, like a stack of papers; drag the handle to put an
+            // image anywhere in the stack. One image alone needs no list.
+            ReorderableListView.builder(
+              key: const ValueKey('layer-list'),
+              shrinkWrap: true,
+              primary: false,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: layers.length > 1 ? layers.length : 0,
+              onReorderItem: (from, to) {
+                // The list is top first; the TV counts from the back.
+                final id = layers[layers.length - 1 - from].id;
+                _change(
+                  context,
+                  () => _c.reorderLayer(id, layers.length - 1 - to),
+                );
+              },
+              itemBuilder: (context, row) {
+                final i = layers.length - 1 - row;
+                return _LayerRow(
+                  key: ValueKey('layer-row-${layers[i].id}'),
+                  controller: _c,
+                  layer: layers[i],
+                  index: i,
+                  row: row,
+                  count: layers.length,
+                  selected: layers[i].id == selected,
+                  enabled: enabled,
+                  onChange: (action) => _change(context, action),
+                );
+              },
+            ),
           ],
         ),
       );
@@ -139,6 +154,7 @@ class _LayerRow extends StatelessWidget {
     required this.controller,
     required this.layer,
     required this.index,
+    required this.row,
     required this.count,
     required this.selected,
     required this.enabled,
@@ -148,6 +164,9 @@ class _LayerRow extends StatelessWidget {
   final PhoneAppController controller;
   final Layer layer;
   final int index;
+
+  /// Where this row sits in the list (top first), for its drag handle.
+  final int row;
   final int count;
   final bool selected;
   final bool enabled;
@@ -263,26 +282,6 @@ class _LayerRow extends StatelessWidget {
                       ],
                     ),
                     _icon(
-                      'layer-up',
-                      Icons.arrow_upward,
-                      'Bring forward',
-                      index < count - 1
-                          ? () => onChange(
-                              () => controller.reorderLayer(_id, index + 1),
-                            )
-                          : null,
-                    ),
-                    _icon(
-                      'layer-down',
-                      Icons.arrow_downward,
-                      'Send back',
-                      index > 0
-                          ? () => onChange(
-                              () => controller.reorderLayer(_id, index - 1),
-                            )
-                          : null,
-                    ),
-                    _icon(
                       'layer-inside',
                       Icons.filter_center_focus,
                       'Bring inside',
@@ -300,6 +299,15 @@ class _LayerRow extends StatelessWidget {
                           : null,
                     ),
                   ],
+                ),
+              ),
+              ReorderableDragStartListener(
+                index: row,
+                child: const SizedBox(
+                  key: ValueKey('layer-handle'),
+                  width: 40,
+                  height: kTapTarget,
+                  child: Icon(Icons.drag_handle),
                 ),
               ),
             ],
