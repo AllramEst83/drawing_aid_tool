@@ -283,6 +283,15 @@ class _LayerRow extends StatelessWidget {
                           : null,
                     ),
                     _icon(
+                      'layer-inside',
+                      Icons.filter_center_focus,
+                      'Bring inside',
+                      controller.layerHangsOver(_id)
+                          ? () =>
+                                onChange(() => controller.bringLayerInside(_id))
+                          : null,
+                    ),
+                    _icon(
                       'layer-remove',
                       Icons.delete_outline,
                       'Remove from canvas',

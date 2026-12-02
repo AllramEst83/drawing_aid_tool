@@ -1,6 +1,8 @@
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/foundation.dart';
+
+import 'layers.dart';
 
 /// Scene model, serialized as in connection spec section 8.
 ///
@@ -243,8 +245,82 @@ enum OverlaySpace {
   }
 }
 
+/// Where a guide sits on the image that owns it, and how it is shown.
+///
+/// [tx], [ty] shift the guide by that fraction of the image's width and
+/// height; [ts] scales it and [tr] turns it (degrees clockwise), both about the
+/// middle of the image. Identity is "as drawn": the guide fills its image.
+@immutable
+class GuidePlacement {
+  const GuidePlacement({this.tx = 0, this.ty = 0, this.ts = 1, this.tr = 0});
+
+  static const GuidePlacement identity = GuidePlacement();
+
+  /// Scale limits, so a guide can neither vanish nor swallow the screen.
+  static const double minScale = 0.05;
+  static const double maxScale = 20;
+
+  final double tx;
+  final double ty;
+  final double ts;
+  final double tr;
+
+  bool get isIdentity => tx == 0 && ty == 0 && ts == 1 && tr == 0;
+
+  GuidePlacement copyWith({double? tx, double? ty, double? ts, double? tr}) =>
+      GuidePlacement(
+        tx: tx ?? this.tx,
+        ty: ty ?? this.ty,
+        ts: ts ?? this.ts,
+        tr: tr ?? this.tr,
+      );
+
+  /// This placement with the numbers held to sane limits.
+  GuidePlacement get clamped => GuidePlacement(
+    tx: tx.clamp(-10.0, 10.0).toDouble(),
+    ty: ty.clamp(-10.0, 10.0).toDouble(),
+    ts: ts.clamp(minScale, maxScale).toDouble(),
+    tr: tr,
+  );
+
+  Map<String, double> toJson() => {'tx': tx, 'ty': ty, 's': ts, 'r': tr};
+
+  /// A placement from `{tx, ty, s, r}`; null when a number is not finite.
+  static GuidePlacement? tryParse(Object? v) {
+    if (v is! Map) return null;
+    double? n(String k, double d) {
+      final x = v[k];
+      if (x == null) return d;
+      return x is num && x.isFinite ? x.toDouble() : null;
+    }
+
+    final tx = n('tx', 0);
+    final ty = n('ty', 0);
+    final ts = n('s', 1);
+    final tr = n('r', 0);
+    if (tx == null || ty == null || ts == null || tr == null) return null;
+    return GuidePlacement(tx: tx, ty: ty, ts: ts, tr: tr).clamped;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GuidePlacement &&
+      other.tx == tx &&
+      other.ty == ty &&
+      other.ts == ts &&
+      other.tr == tr;
+
+  @override
+  int get hashCode => Object.hash(tx, ty, ts, tr);
+}
+
 /// One overlay. `kind` selects a renderer from the registry; `params` are
 /// kind-specific and kept as JSON-like data.
+///
+/// A guide belongs to one image: [layerId] names that image's layer (null: the
+/// first one, as for guides saved before guides had owners). [placement] moves,
+/// scales and turns it on its image, [locked] keeps it from being picked up by
+/// accident, and [visible] hides just this guide.
 @immutable
 class OverlaySpec {
   const OverlaySpec({
@@ -252,12 +328,20 @@ class OverlaySpec {
     required this.kind,
     this.space = OverlaySpace.image,
     this.params = const {},
+    this.layerId,
+    this.placement = GuidePlacement.identity,
+    this.locked = false,
+    this.visible = true,
   });
 
   final String id;
   final String kind;
   final OverlaySpace space;
   final Map<String, dynamic> params;
+  final String? layerId;
+  final GuidePlacement placement;
+  final bool locked;
+  final bool visible;
 
   factory OverlaySpec.fromJson(Object? json, [int? index]) {
     final path = index == null ? 'overlays.' : 'overlays[$index].';
@@ -274,6 +358,12 @@ class OverlaySpec {
           ? OverlaySpace.image
           : OverlaySpace.parse(m['space'], '${path}space'),
       params: rawParams == null ? const {} : _map(rawParams, '${path}params'),
+      layerId: m['layerId'] is String && (m['layerId'] as String).isNotEmpty
+          ? m['layerId'] as String
+          : null,
+      placement: GuidePlacement.tryParse(m['xf']) ?? GuidePlacement.identity,
+      locked: m['locked'] == true,
+      visible: m['visible'] != false,
     );
   }
 
@@ -282,6 +372,10 @@ class OverlaySpec {
     'kind': kind,
     'space': space.name,
     'params': params,
+    if (layerId != null) 'layerId': layerId,
+    if (!placement.isIdentity) 'xf': placement.toJson(),
+    if (locked) 'locked': true,
+    if (!visible) 'visible': false,
   };
 
   OverlaySpec copyWith({
@@ -289,11 +383,19 @@ class OverlaySpec {
     String? kind,
     OverlaySpace? space,
     Map<String, dynamic>? params,
+    String? layerId,
+    GuidePlacement? placement,
+    bool? locked,
+    bool? visible,
   }) => OverlaySpec(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     space: space ?? this.space,
     params: params ?? this.params,
+    layerId: layerId ?? this.layerId,
+    placement: placement ?? this.placement,
+    locked: locked ?? this.locked,
+    visible: visible ?? this.visible,
   );
 
   @override
@@ -302,10 +404,23 @@ class OverlaySpec {
       other.id == id &&
       other.kind == kind &&
       other.space == space &&
+      other.layerId == layerId &&
+      other.placement == placement &&
+      other.locked == locked &&
+      other.visible == visible &&
       deepEquals(other.params, params);
 
   @override
-  int get hashCode => Object.hash(id, kind, space, _deepHash(params));
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    space,
+    _deepHash(params),
+    layerId,
+    placement,
+    locked,
+    visible,
+  );
 
   @override
   String toString() => 'OverlaySpec(${toJson()})';
@@ -1103,6 +1218,35 @@ class Layer {
   String toString() => 'Layer(${toJson()})';
 }
 
+/// `{x, y, w, h}` for a canvas rectangle.
+Map<String, double> rectToJson(Rect r) => {
+  'x': r.left,
+  'y': r.top,
+  'w': r.width,
+  'h': r.height,
+};
+
+/// A rectangle from `{x, y, w, h}`; null when it is absent or not a positive
+/// finite rectangle.
+Rect? _rectOrNull(Object? v) {
+  if (v is! Map) return null;
+  double? n(String k) {
+    final x = v[k];
+    return x is num && x.isFinite ? x.toDouble() : null;
+  }
+
+  final x = n('x');
+  final y = n('y');
+  final w = n('w');
+  final h = n('h');
+  if (x == null || y == null || w == null || h == null) return null;
+  if (!(w > 0 && h > 0)) return null;
+  return Rect.fromLTWH(x, y, w, h);
+}
+
+/// Parses a canvas rectangle from event data; null when it is not one.
+Rect? rectFromJson(Object? v) => _rectOrNull(v);
+
 // ------------------------------------------------------------------ Scene --
 
 /// Everything the TV is showing. The TV owns it; phones keep a copy.
@@ -1115,6 +1259,7 @@ class Scene {
     List<Layer>? layers,
     this.view = ViewState.fit,
     this.crop = Crop.full,
+    this.canvas,
     this.overlays = const [],
     this.filters = Filters.off,
     this.timer = TimerState.off,
@@ -1139,6 +1284,11 @@ class Scene {
 
   final ViewState view;
   final Crop crop;
+
+  /// The fixed 16:9 board of a composite, in canvas units. Null for a plain
+  /// single image, whose frame is the image itself. Once set, images cannot
+  /// leave it (their centres stay on it) and the view never refits to them.
+  final Rect? canvas;
   final List<OverlaySpec> overlays;
   final Filters filters;
   final TimerState timer;
@@ -1180,10 +1330,25 @@ class Scene {
     } else {
       _bad('layers', 'a list', rawLayers);
     }
+    var view = m['view'] == null
+        ? ViewState.fit
+        : ViewState.fromJson(m['view']);
+    var crop = m['crop'] == null ? Crop.full : Crop.fromJson(m['crop']);
+    var canvas = _rectOrNull(m['canvas']);
+    final sizedCount = layers.where((l) => l.sized).length;
+    if (canvas == null && sizedCount >= 2) {
+      // A composite saved before the fixed canvas: the canvas is the 16:9
+      // board around the images, and the view starts again from fit.
+      canvas = canvasAround(compositeFrame(layers)!);
+      view = ViewState.fit;
+      crop = Crop.full;
+    }
+    final placed = canvas == null ? layers : clampLayers(layers, canvas);
     return Scene(
-      layers: layers,
-      view: m['view'] == null ? ViewState.fit : ViewState.fromJson(m['view']),
-      crop: m['crop'] == null ? Crop.full : Crop.fromJson(m['crop']),
+      layers: placed,
+      view: view,
+      crop: crop,
+      canvas: canvas,
       overlays: overlays,
       filters: m['filters'] == null
           ? Filters.off
@@ -1204,6 +1369,7 @@ class Scene {
     'layers': [for (final l in layers) l.toJson()],
     'view': view.toJson(),
     'crop': crop.toJson(),
+    if (canvas != null) 'canvas': rectToJson(canvas!),
     'overlays': [for (final o in overlays) o.toJson()],
     'filters': filters.toJson(),
     'timer': timer.toJson(),
@@ -1220,6 +1386,8 @@ class Scene {
     bool clearImage = false,
     ViewState? view,
     Crop? crop,
+    Rect? canvas,
+    bool clearCanvas = false,
     List<OverlaySpec>? overlays,
     Filters? filters,
     TimerState? timer,
@@ -1232,6 +1400,7 @@ class Scene {
         : (layers ?? (imageId == null ? this.layers : [Layer.base(imageId)])),
     view: view ?? this.view,
     crop: crop ?? this.crop,
+    canvas: clearCanvas || clearImage ? null : (canvas ?? this.canvas),
     overlays: overlays ?? this.overlays,
     filters: filters ?? this.filters,
     timer: timer ?? this.timer,
@@ -1246,6 +1415,7 @@ class Scene {
       listEquals(other.layers, layers) &&
       other.view == view &&
       other.crop == crop &&
+      other.canvas == canvas &&
       listEquals(other.overlays, overlays) &&
       other.filters == filters &&
       other.timer == timer &&
@@ -1258,6 +1428,7 @@ class Scene {
     Object.hashAll(layers),
     view,
     crop,
+    canvas,
     Object.hashAll(overlays),
     filters,
     timer,

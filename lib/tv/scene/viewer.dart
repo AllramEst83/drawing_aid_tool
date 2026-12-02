@@ -206,6 +206,7 @@ class _TvViewerState extends State<TvViewer> {
       crop: scene.crop,
       view: widget.module.view.value,
       screenPx: _screenPx,
+      canvas: scene.canvas,
     );
   }
 
@@ -368,14 +369,15 @@ class _TvViewerState extends State<TvViewer> {
   void _rebuild() {
     if (_disposed) return;
     final layers = widget.module.layersLive.value;
-    final dragging = !listEquals(layers, widget.module.sceneState.value.layers);
+    final scene = widget.module.sceneState.value;
+    final dragging = !listEquals(layers, scene.layers);
     _renderer.update(
       layers: layers,
       images: _layerImages,
       maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
-      frame: dragging
-          ? compositeFrame(widget.module.sceneState.value.layers)
-          : null,
+      // A composite draws its fixed canvas, so nothing refits as images move;
+      // without one, only a drag pins the old frame.
+      frame: scene.canvas ?? (dragging ? compositeFrame(scene.layers) : null),
     );
     final next = _renderer.image;
     if (identical(next, _image)) return;

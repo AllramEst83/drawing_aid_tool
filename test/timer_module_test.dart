@@ -293,24 +293,32 @@ void main() {
       expect(scene().current.imageId, 'i2');
     });
 
-    test('view, filters and guides carry over from pose to pose', () async {
-      await a.request('timer.start', gesture(breakSeconds: 0));
-      await settle();
-      await a.request('filters.set', {'greyscale': true});
-      await a.request('overlay.add', {
-        'kind': 'thirds',
-        'space': 'screen',
-        'params': <String, Object?>{},
-      });
-      await a.request('view.set', {
-        'v': const ViewState(scale: 2, rot: 90).toJson(),
-      });
-      await advance(30);
-      expect(scene().current.imageId, 'i2');
-      expect(scene().current.filters.greyscale, isTrue);
-      expect(scene().current.overlays, hasLength(1));
-      expect(scene().current.view, ViewState.fit, reason: 'view is reset');
-    });
+    test(
+      'each pose shows its own setup; an unprepared pose opens clean',
+      () async {
+        await a.request('timer.start', gesture(breakSeconds: 0));
+        await settle();
+        await a.request('filters.set', {'greyscale': true});
+        await a.request('overlay.add', {
+          'kind': 'thirds',
+          'space': 'screen',
+          'params': <String, Object?>{},
+        });
+        final prepared = const ViewState(scale: 2, rot: 90);
+        await a.request('view.set', {'v': prepared.toJson()});
+        await advance(30);
+        // The next pose was never prepared: nothing carries over to it.
+        expect(scene().current.imageId, 'i2');
+        expect(scene().current.filters.greyscale, isFalse);
+        expect(scene().current.overlays, isEmpty);
+        expect(scene().current.view, ViewState.fit);
+        // The first pose kept what it was given, and shows it again.
+        await a.request('image.select', {'imageId': 'i1'});
+        expect(scene().current.filters.greyscale, isTrue);
+        expect(scene().current.overlays, hasLength(1));
+        expect(scene().current.view, prepared);
+      },
+    );
   });
 
   group('stopwatch', () {

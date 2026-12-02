@@ -41,6 +41,74 @@ Rect? compositeFrame(List<Layer> layers) {
   return frame;
 }
 
+/// The canvas is a 16:9 board, the shape of the TV screen.
+const double kCanvasAspect = 16 / 9;
+
+/// The smallest 16:9 canvas that holds [frame], with the same centre.
+Rect canvasAround(Rect frame) {
+  var w = frame.width;
+  var h = w / kCanvasAspect;
+  if (h < frame.height) {
+    h = frame.height;
+    w = h * kCanvasAspect;
+  }
+  return Rect.fromCenter(center: frame.center, width: w, height: h);
+}
+
+/// The frame the view, crop and guides refer to: the fixed [canvas] once a
+/// composite has one, else the bounds of the shown layers.
+Rect? sceneFrame(List<Layer> layers, Rect? canvas) =>
+    canvas ?? compositeFrame(layers);
+
+/// [l] with its centre pulled back onto [canvas]: at most half of it can hang
+/// off an edge, and in a corner at least a quarter stays in view.
+Layer clampLayer(Layer l, Rect canvas) {
+  if (!l.sized) return l;
+  final x = l.x.clamp(canvas.left, canvas.right).toDouble();
+  final y = l.y.clamp(canvas.top, canvas.bottom).toDouble();
+  return x == l.x && y == l.y ? l : l.copyWith(x: x, y: y);
+}
+
+/// [layers] each held to [canvas] (see [clampLayer]).
+List<Layer> clampLayers(List<Layer> layers, Rect canvas) => [
+  for (final l in layers) clampLayer(l, canvas),
+];
+
+/// Whether [l]'s centre is on [canvas].
+bool centreOnCanvas(Layer l, Rect canvas) =>
+    !l.sized ||
+    (l.x >= canvas.left &&
+        l.x <= canvas.right &&
+        l.y >= canvas.top &&
+        l.y <= canvas.bottom);
+
+/// [l] moved, and shrunk when it is bigger than the canvas, until all of it is
+/// on [canvas].
+Layer bringInside(Layer l, Rect canvas) {
+  if (!l.sized) return l;
+  var layer = l;
+  var b = layerBounds(layer);
+  if (!(b.width > 0 && b.height > 0)) return l;
+  final fit = math.min(canvas.width / b.width, canvas.height / b.height);
+  if (fit < 1) {
+    layer = layer.copyWith(scale: layer.scale * fit);
+    b = layerBounds(layer);
+  }
+  var dx = 0.0;
+  var dy = 0.0;
+  if (b.left < canvas.left) {
+    dx = canvas.left - b.left;
+  } else if (b.right > canvas.right) {
+    dx = canvas.right - b.right;
+  }
+  if (b.top < canvas.top) {
+    dy = canvas.top - b.top;
+  } else if (b.bottom > canvas.bottom) {
+    dy = canvas.bottom - b.bottom;
+  }
+  return layer.copyWith(x: layer.x + dx, y: layer.y + dy);
+}
+
 /// Scale and centre of a new layer of [iw] x [ih] pixels placed on a composite
 /// whose frame is [frame]: it fits in half the frame, offset by [index] steps
 /// so it does not hide the layer below. Returns `(x, y, scale)`.

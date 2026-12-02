@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size;
 
 import 'package:drawing_scene/drawing_scene.dart';
 
@@ -39,9 +39,10 @@ Map<String, int> planDecodeEdges({
   required Crop crop,
   required ViewState view,
   required Size screenPx,
+  Rect? canvas,
   int budgetBytes = kDecodeBudgetBytes,
 }) {
-  final frame = compositeFrame(layers);
+  final frame = sceneFrame(layers, canvas);
   var unit = 0.0; // screen pixels per canvas unit
   if (frame != null &&
       frame.width > 0 &&

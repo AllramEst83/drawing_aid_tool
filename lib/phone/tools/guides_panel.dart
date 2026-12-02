@@ -1,6 +1,7 @@
 import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 
+import '../layers/guide_thumb.dart';
 import '../phone_controller.dart';
 import '../settings/phone_settings.dart';
 import '../theme/phone_theme.dart';
@@ -31,9 +32,11 @@ class GuidesPanel extends StatefulWidget {
 }
 
 class _GuidesPanelState extends State<GuidesPanel> {
-  String? _selected;
-
   PhoneAppController get _c => widget.tools.controller;
+
+  /// The guide whose editor is open: the one picked on the canvas or in the
+  /// layers drawer, so all three always agree.
+  String? get _selected => _c.selectedGuide.value;
 
   Map<String, String> get _defaultPaper {
     final s = widget.tools.settings?.value;
@@ -51,7 +54,8 @@ class _GuidesPanelState extends State<GuidesPanel> {
     final id = await _c.addGuide(tile.kind, params: params);
     if (!mounted) return;
     if (id == null) return;
-    setState(() => _selected = id);
+    // A new guide lands picked, ready to move.
+    _c.selectedGuide.value = id;
     if (tile.kind == 'pins') {
       // Pins start empty: the next taps on the preview place them.
       _c.startEditingGuide(id, place: true);
@@ -122,19 +126,30 @@ class _GuidesPanelState extends State<GuidesPanel> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_c.selectedGuide, _c.selectedLayer]),
+    builder: (context, _) => _body(context),
+  );
+
+  Widget _body(BuildContext context) {
     final tools = widget.tools;
     final c = tools.controller;
-    final atLimit = c.scene.overlays.length >= kMaxGuides;
+    // The limit is per image: a new guide goes on the picked image, else the
+    // first one.
+    final layers = c.scene.layers;
+    final owner = layers.any((l) => l.id == c.selectedLayer.value)
+        ? c.selectedLayer.value
+        : (layers.isEmpty ? null : layers.first.id);
+    final mine = owner == null
+        ? c.scene.overlays.length
+        : guidesOf(layers, c.scene.overlays, owner).length;
+    final atLimit = mine >= kMaxGuides;
     final on = tools.online && c.scene.imageId != null && !atLimit;
     final theme = Theme.of(context);
     final overlays = [
       for (final o in c.scene.overlays)
         if (kGuideKinds.contains(o.kind)) o,
     ];
-    if (_selected != null && !overlays.any((o) => o.id == _selected)) {
-      _selected = null;
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -150,7 +165,9 @@ class _GuidesPanelState extends State<GuidesPanel> {
         ),
         if (overlays.isNotEmpty) ...[
           Text(
-            'Your guides · ${overlays.length} of $kMaxGuides',
+            layers.length > 1
+                ? 'On this image · $mine of $kMaxGuides'
+                : 'Your guides · $mine of $kMaxGuides',
             key: const ValueKey('guides-count'),
             style: theme.textTheme.titleMedium,
           ),
@@ -158,14 +175,25 @@ class _GuidesPanelState extends State<GuidesPanel> {
             ListTile(
               key: ValueKey('guide-item-${o.id}'),
               contentPadding: EdgeInsets.zero,
+              minTileHeight: 56,
               selected: o.id == _selected,
-              leading: Icon(_iconFor(o.kind)),
-              title: Text(guideLabel(o, frame: c.frameSize)),
+              selectedTileColor: theme.colorScheme.primaryContainer,
+              leading: GuideThumb(
+                guide: o,
+                icon: _iconFor(o.kind),
+                dimmed: !o.visible,
+              ),
+              title: Text(guideLabel(o, frame: c.guideFrameSize(o))),
+              subtitle: layers.length > 1
+                  ? Text(
+                      'Image ${(layers.indexWhere((l) => l.id == overlayOwner(layers, o)?.id) + 1).clamp(1, layers.length)}',
+                    )
+                  : null,
               onTap: () =>
-                  setState(() => _selected = _selected == o.id ? null : o.id),
+                  c.selectedGuide.value = _selected == o.id ? null : o.id,
               trailing: IconButton(
                 key: ValueKey('guide-remove-${o.id}'),
-                tooltip: 'Remove ${guideLabel(o, frame: c.frameSize)}',
+                tooltip: 'Remove ${guideLabel(o, frame: c.guideFrameSize(o))}',
                 icon: const Icon(Icons.close),
                 onPressed: tools.online ? () => c.removeGuide(o.id) : null,
               ),
@@ -205,10 +233,13 @@ class _GuidesPanelState extends State<GuidesPanel> {
     );
   }
 
-  static IconData _iconFor(String kind) {
-    for (final t in [...kGuideTiles, ...kMeasureTiles]) {
-      if (t.kind == kind) return t.icon;
-    }
-    return Icons.grid_on;
+  static IconData _iconFor(String kind) => guideKindIcon(kind);
+}
+
+/// The icon of guide [kind] (its tile's icon).
+IconData guideKindIcon(String kind) {
+  for (final t in [...kGuideTiles, ...kMeasureTiles]) {
+    if (t.kind == kind) return t.icon;
   }
+  return Icons.grid_on;
 }

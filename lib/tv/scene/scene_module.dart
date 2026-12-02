@@ -258,6 +258,9 @@ class SceneModule implements HubModule {
     'overlay.remove': HubHandlerSpec(handler: _overlayRemove),
     'overlay.clear': HubHandlerSpec(handler: _overlayClear),
     'overlay.live': HubHandlerSpec(hot: true, handler: _overlayLive),
+    'overlay.place': HubHandlerSpec(handler: _overlayPlace),
+    'overlay.reorder': HubHandlerSpec(handler: _overlayReorder),
+    'overlay.xlive': HubHandlerSpec(hot: true, handler: _overlayPlaceLive),
     'guides.set': HubHandlerSpec(handler: _guidesSet),
     'filters.set': HubHandlerSpec(handler: _filtersSet),
     'filters.peek': HubHandlerSpec(hot: true, handler: _peekHandler),
@@ -332,6 +335,7 @@ class SceneModule implements HubModule {
   Future<void> restore() async {
     var restored = _emptyScene();
     _imageRev = 0;
+    await _loadSetups();
     try {
       final raw = settings?.value.restoreLastScene == false
           ? null
@@ -352,6 +356,18 @@ class SceneModule implements HubModule {
         }
         if (sized.isNotEmpty && anyImage) {
           restored = scene.copyWith(layers: sized);
+          if (restored.canvas == null &&
+              sized.where((l) => l.sized).length > 1) {
+            // A composite saved before the fixed canvas: its board is the
+            // 16:9 area around the images, and the view starts from fit.
+            final board = canvasAround(compositeFrame(sized)!);
+            restored = restored.copyWith(
+              layers: clampLayers(sized, board),
+              canvas: board,
+              view: ViewState.fit,
+              crop: Crop.full,
+            );
+          }
           _imageRev = scene.rev;
         }
       }
@@ -375,8 +391,14 @@ class SceneModule implements HubModule {
   static List<OverlaySpec> cleanOverlays(List<OverlaySpec> list) {
     final out = <OverlaySpec>[];
     final ids = <String>{};
+    final perImage = <String, int>{};
     for (final o in list) {
-      if (out.length >= kMaxGuides || !ids.add(o.id)) continue;
+      // The limit is per image (the owner's layer); guides with no owner count
+      // together. Six images can carry six times as many in all.
+      final owner = o.layerId ?? '';
+      if (out.length >= kMaxGuides * kMaxLayers || !ids.add(o.id)) continue;
+      if ((perImage[owner] ?? 0) >= kMaxGuides) continue;
+      perImage[owner] = (perImage[owner] ?? 0) + 1;
       if (!kGuideKinds.contains(o.kind)) {
         out.add(o);
         continue;
@@ -399,6 +421,56 @@ class SceneModule implements HubModule {
     return run;
   }
 
+  /// What each image looks like when shown: its guides, values, view, crop and
+  /// (for a composite) its layers, keyed by the image the composition started
+  /// from. Autosaved with the scene; an image with no entry opens clean.
+  final Map<String, SceneSnapshot> _setups = {};
+  bool _setupsDirty = false;
+
+  /// Whether [snap] is what a freshly shown [imageId] looks like: nothing to
+  /// remember.
+  static bool _isClean(SceneSnapshot snap) =>
+      snap.layers.length == 1 &&
+      snap.layers.single.isIdentity &&
+      snap.view == ViewState.fit &&
+      snap.crop == Crop.full &&
+      snap.canvas == null &&
+      snap.overlays.isEmpty &&
+      snap.filters == Filters.off;
+
+  /// Keeps the image on screen's setup, so showing it again brings it back.
+  void _rememberCurrent() {
+    final id = _scene.imageId;
+    if (id == null) return;
+    final snap = SceneSnapshot.of(_scene);
+    if (_isClean(snap)) {
+      if (_setups.remove(id) != null) _setupsDirty = true;
+    } else if (_setups[id] != snap) {
+      _setups[id] = snap;
+      _setupsDirty = true;
+    }
+  }
+
+  /// The setups on disk; damaged entries are skipped.
+  Future<void> _loadSetups() async {
+    _setups.clear();
+    try {
+      final raw = await db.loadSetupsJson();
+      if (raw == null) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      for (final e in decoded.entries) {
+        try {
+          _setups[e.key as String] = SceneSnapshot.fromJson(e.value);
+        } catch (_) {
+          // One damaged entry must not lose the others.
+        }
+      }
+    } catch (_) {
+      // Unreadable: every image opens clean.
+    }
+  }
+
   Future<void> _saveOnce() async {
     if (!_dirty) return;
     _dirty = false;
@@ -407,9 +479,19 @@ class SceneModule implements HubModule {
         jsonEncode(_scene.copyWith(timer: TimerState.off).toJson()),
         now().millisecondsSinceEpoch,
       );
+      if (_setupsDirty) {
+        _setupsDirty = false;
+        await db.saveSetupsJson(
+          jsonEncode({
+            for (final e in _setups.entries) e.key: e.value.toJson(),
+          }),
+          now().millisecondsSinceEpoch,
+        );
+      }
     } catch (_) {
       // Keep the change and try again, unless the app is shutting down.
       _dirty = true;
+      _setupsDirty = true;
       if (!_disposed) {
         _saveTimer?.cancel();
         _saveTimer = Timer(saveDebounce, () => unawaited(flush()));
@@ -418,6 +500,7 @@ class SceneModule implements HubModule {
   }
 
   void _scheduleSave() {
+    _rememberCurrent();
     _dirty = true;
     _saveTimer?.cancel();
     _saveTimer = Timer(saveDebounce, () => unawaited(flush()));
@@ -515,18 +598,38 @@ class SceneModule implements HubModule {
     }
     // A timer pose that is no longer the current one must not show.
     if (stillWanted != null && !stillWanted()) return {'skipped': true};
-    final next = _scene.copyWith(
-      layers: [Layer.fit('L1', image.id, image.w, image.h)],
-      view: ViewState.fit,
-      crop: Crop.full,
-    );
+    // Leaving an image keeps how it was set up; arriving brings its own
+    // setup back, or opens it clean (no guides, default values).
+    _rememberCurrent();
+    final saved = _setups[image.id];
+    final Scene next;
+    if (saved != null && saved.imageId == image.id) {
+      next = saved
+          .applyTo(_scene, rev: _scene.rev)
+          .copyWith(
+            background: _scene.background,
+            crop: _safeCrop(saved.crop),
+            overlays: cleanOverlays(saved.overlays),
+          );
+    } else {
+      next = _scene.copyWith(
+        layers: [Layer.fit('L1', image.id, image.w, image.h)],
+        view: ViewState.fit,
+        crop: Crop.full,
+        clearCanvas: true,
+        overlays: const [],
+        filters: Filters.off,
+      );
+    }
     final data = <String, Object?>{
       'imageId': image.id,
       'layers': [for (final l in next.layers) l.toJson()],
       'w': image.w,
       'h': image.h,
-      'v': ViewState.fit.toJson(),
-      'crop': Crop.full.toJson(),
+      'v': next.view.toJson(),
+      'crop': next.crop.toJson(),
+      // The whole setup, so phones show the same guides and values.
+      'scene': next.toJson(),
     };
     if (history) {
       commit(
@@ -559,6 +662,7 @@ class SceneModule implements HubModule {
     _deletedIds.add(imageId);
     // A pose whose image is gone is skipped at once.
     _timer.imageUnavailable(imageId);
+    if (_setups.remove(imageId) != null) _setupsDirty = true;
     final purged = _history.purgeImage(imageId);
     final shown = _scene.layers.any((l) => l.imageId == imageId);
     final remaining = [
@@ -567,9 +671,11 @@ class SceneModule implements HubModule {
     ];
     if (shown && remaining.isNotEmpty) {
       // Other images stay: only this layer goes.
+      final stay = _guidesStaying(remaining);
       _scene = _scene.copyWith(
         layers: remaining,
         crop: Crop.full,
+        overlays: stay,
         rev: _scene.rev + 1,
       );
       _committed = SceneSnapshot.of(_scene);
@@ -582,6 +688,7 @@ class SceneModule implements HubModule {
           data: {
             'layers': [for (final l in remaining) l.toJson()],
             'crop': Crop.full.toJson(),
+            'overlays': [for (final o in stay) o.toJson()],
             'rev': _scene.rev,
             'by': DeviceInfo.tv.id,
             'history': _counts,
@@ -592,6 +699,7 @@ class SceneModule implements HubModule {
       return;
     }
     if (!shown) {
+      if (_setupsDirty) _scheduleSave();
       if (purged) {
         _emit(
           HubOutboundEvent.broadcast(
@@ -843,7 +951,21 @@ class SceneModule implements HubModule {
         'space must be image or screen',
       );
     }
-    if (_scene.overlays.length >= kMaxGuides) {
+    // A guide belongs to one image: the one named, else the first.
+    final ownerArg = call.args['layerId'];
+    String? owner;
+    if (ownerArg != null) {
+      if (ownerArg is! String || !_scene.layers.any((l) => l.id == ownerArg)) {
+        throw const HubError(HubErrorCode.invalid, 'Unknown image');
+      }
+      owner = ownerArg;
+    } else if (_scene.layers.isNotEmpty) {
+      owner = _scene.layers.first.id;
+    }
+    final mine = owner == null
+        ? _scene.overlays.length
+        : guidesOf(_scene.layers, _scene.overlays, owner).length;
+    if (mine >= kMaxGuides) {
       throw const HubError(HubErrorCode.invalid, 'Too many guides');
     }
     final given = OverlayGeometry.normalize(
@@ -883,6 +1005,7 @@ class SceneModule implements HubModule {
       kind: kind,
       space: space,
       params: _validParams(kind, params),
+      layerId: owner,
     );
     commit(
       _scene.copyWith(overlays: [..._scene.overlays, spec]),
@@ -928,6 +1051,151 @@ class SceneModule implements HubModule {
       label: 'Guide changed',
       kind: 'overlay.updated',
       data: {'id': old.id, 'params': merged},
+    );
+    return {'rev': _scene.rev};
+  }
+
+  /// Reads `tx`, `ty`, `s`, `r` from [args] onto [from]; null when one is not
+  /// a finite number.
+  static GuidePlacement? _placementArgs(
+    GuidePlacement from,
+    Map<String, Object?> args,
+  ) {
+    double? pick(String key, double current) {
+      if (!args.containsKey(key)) return current;
+      final v = args[key];
+      return v is num && v.isFinite ? v.toDouble() : null;
+    }
+
+    final tx = pick('tx', from.tx);
+    final ty = pick('ty', from.ty);
+    final ts = pick('s', from.ts);
+    final tr = pick('r', from.tr);
+    if (tx == null || ty == null || ts == null || tr == null) return null;
+    return GuidePlacement(tx: tx, ty: ty, ts: ts, tr: tr).clamped;
+  }
+
+  /// Moves, scales or turns a guide on its image, locks or hides it: one
+  /// undoable step. Measuring tools carry the move into their points.
+  Future<Object?> _overlayPlace(HubCall call) async {
+    final old = _findOverlay(call.args['id']);
+    final placement = _placementArgs(old.placement, call.args);
+    if (placement == null) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid placement');
+    }
+    final lockedArg = call.args['locked'];
+    final visibleArg = call.args['visible'];
+    if ((lockedArg != null && lockedArg is! bool) ||
+        (visibleArg != null && visibleArg is! bool)) {
+      throw const HubError(
+        HubErrorCode.invalid,
+        'locked and visible are bools',
+      );
+    }
+    var next = old.copyWith(
+      placement: placement,
+      locked: lockedArg as bool?,
+      visible: visibleArg as bool?,
+    );
+    final baked = bakedParams(next, guideLocalSize(_scene, next));
+    if (baked != null && !placement.isIdentity) {
+      next = next.copyWith(params: baked, placement: GuidePlacement.identity);
+    }
+    _releaseGuides([old.id]);
+    if (next == old) return {'rev': _scene.rev};
+    commit(
+      _scene.copyWith(
+        overlays: [for (final o in _scene.overlays) o.id == old.id ? next : o],
+      ),
+      by: call.device.id,
+      label: 'Guide placed',
+      kind: 'overlay.placed',
+      data: {'overlay': next.toJson()},
+    );
+    return {'rev': _scene.rev};
+  }
+
+  /// Hot path for a guide being moved: the placement only, relayed first, no
+  /// database. The closing `overlay.place` records the one history step.
+  Future<Object?> _overlayPlaceLive(HubCall call) async {
+    if (_disposed) return null;
+    final deviceId = call.device.id;
+    final seq = call.args['seq'];
+    if (seq is! int || seq < 0 || seq > _maxSeq) return null;
+    final known = _overlaySeq[deviceId];
+    final last = known != null && known.$1 == call.connectionId
+        ? known.$2
+        : null;
+    if (last != null && seq <= last) return null;
+    final overlayId = call.args['id'];
+    if (overlayId is! String) return null;
+    final shown = overlays.value;
+    final index = shown.indexWhere((o) => o.id == overlayId);
+    if (index < 0 || shown[index].locked) return null;
+    final placement = _placementArgs(shown[index].placement, call.args);
+    if (placement == null) return null;
+    _overlaySeq[deviceId] = (call.connectionId, seq);
+
+    final at = now();
+    final claim = _overlayClaims[overlayId];
+    if (claim != null && claim.device != deviceId) {
+      final age = at.difference(claim.at);
+      if (!age.isNegative && age < claimWindow) return null;
+    }
+    _overlayClaims[overlayId] = (device: deviceId, at: at);
+    _armLiveTimer();
+
+    _events.add(
+      HubOutboundEvent.unrevisioned(
+        module: id,
+        rawFrameType: 'overlay.xlive',
+        data: {
+          'by': deviceId,
+          'id': overlayId,
+          'seq': seq,
+          'xf': placement.toJson(),
+        },
+        excludeConnectionId: call.connectionId,
+      ),
+    );
+    overlays.value = [
+      for (var i = 0; i < shown.length; i++)
+        i == index ? shown[i].copyWith(placement: placement) : shown[i],
+    ];
+    return null;
+  }
+
+  /// Moves a guide to position `to` among its image's guides (0 is the back).
+  /// The other images' guides keep their places.
+  Future<Object?> _overlayReorder(HubCall call) async {
+    final old = _findOverlay(call.args['id']);
+    final to = call.args['to'];
+    final owner = overlayOwner(_scene.layers, old)?.id;
+    final mine = [
+      for (final o in _scene.overlays)
+        if (overlayOwner(_scene.layers, o)?.id == owner) o,
+    ];
+    if (to is! int || to < 0 || to >= mine.length) {
+      throw const HubError(HubErrorCode.invalid, 'Invalid position');
+    }
+    final order = [
+      for (final o in mine)
+        if (o.id != old.id) o,
+    ]..insert(to, old);
+    var k = 0;
+    final list = [
+      for (final o in _scene.overlays)
+        if (overlayOwner(_scene.layers, o)?.id == owner) order[k++] else o,
+    ];
+    if (listEquals(list, _scene.overlays)) return {'rev': _scene.rev};
+    commit(
+      _scene.copyWith(overlays: list),
+      by: call.device.id,
+      label: 'Guide order changed',
+      kind: 'overlay.reordered',
+      data: {
+        'overlays': [for (final o in list) o.toJson()],
+      },
     );
     return {'rev': _scene.rev};
   }
@@ -1308,30 +1576,64 @@ class SceneModule implements HubModule {
   }
 
   /// Applies a changed layer list as one undoable step. A crop of the whole
-  /// composite no longer fits when the frame changed, so it resets.
+  /// composite no longer fits when the frame changed, so it resets. With a
+  /// canvas, every layer keeps its centre on it, and a [newCanvas] (the first
+  /// time a second image joins) starts the view again from fit.
   Object? _commitLayers(
     List<Layer> next, {
     required String by,
     required String label,
     Map<String, Object?> extra = const {},
+    Rect? newCanvas,
+    bool dropCanvas = false,
   }) {
-    final before = compositeFrame(_scene.layers);
-    final after = compositeFrame(next);
+    final canvas = dropCanvas ? null : (newCanvas ?? _scene.canvas);
+    final before = sceneFrame(_scene.layers, _scene.canvas);
+    final after = sceneFrame(next, canvas);
     final frameChanged = before != after;
     final crop = frameChanged ? Crop.full : _scene.crop;
+    final placed = canvas == null ? next : clampLayers(next, canvas);
+    final guides = _guidesStaying(placed);
+    final startsOver = newCanvas != null || dropCanvas;
+    final nextView = startsOver ? ViewState.fit : _scene.view;
     _layerClaims.clear();
     commit(
-      _scene.copyWith(layers: next, crop: crop),
+      _scene.copyWith(
+        layers: placed,
+        crop: crop,
+        canvas: canvas,
+        clearCanvas: canvas == null,
+        view: nextView,
+        overlays: guides,
+      ),
       by: by,
       label: label,
       kind: 'scene.layers',
       data: {
-        'layers': [for (final l in next) l.toJson()],
+        'layers': [for (final l in placed) l.toJson()],
         'crop': crop.toJson(),
+        if (guides.length != _scene.overlays.length)
+          'overlays': [for (final o in guides) o.toJson()],
+        // A key with null says the board is gone.
+        if (canvas != null || dropCanvas)
+          'canvas': canvas == null ? null : rectToJson(canvas),
+        if (startsOver) 'v': ViewState.fit.toJson(),
         ...extra,
       },
     );
     return {'rev': _scene.rev, ...extra};
+  }
+
+  /// The guides that stay when the layers become [next]: those whose image is
+  /// still there. A guide goes with its image.
+  List<OverlaySpec> _guidesStaying(List<Layer> next) {
+    final ids = {for (final l in next) l.id};
+    return [
+      for (final o in _scene.overlays)
+        if (overlayOwner(_scene.layers, o) case final owner?
+            when ids.contains(owner.id))
+          o,
+    ];
   }
 
   Layer _layerById(String id) {
@@ -1380,10 +1682,13 @@ class SceneModule implements HubModule {
         'A composite holds up to 6 images',
       );
     }
-    final frame =
+    final baseFrame =
         compositeFrame(base) ??
         Rect.fromLTWH(0, 0, image.w.toDouble(), image.h.toDouble());
-    final (x, y, scale) = placeNewLayer(frame, image.w, image.h, base.length);
+    // The first time a second image joins, the board is fixed: the 16:9 area
+    // around what is there. From then on it never moves or resizes.
+    final board = _scene.canvas ?? canvasAround(baseFrame);
+    final (x, y, scale) = placeNewLayer(board, image.w, image.h, base.length);
     final layer = Layer(
       id: nextLayerId(base),
       imageId: image.id,
@@ -1398,6 +1703,7 @@ class SceneModule implements HubModule {
       by: call.device.id,
       label: 'Image added',
       extra: {'id': layer.id},
+      newCanvas: _scene.canvas == null ? board : null,
     );
     try {
       await db.touchImage(image.id, now().millisecondsSinceEpoch);
@@ -1408,10 +1714,12 @@ class SceneModule implements HubModule {
   Future<Object?> _layerSet(HubCall call) async {
     final id = _layerIdArg(call);
     final old = _layerById(id);
-    final next = _withFields(old, call.args, false);
+    var next = _withFields(old, call.args, false);
     if (next == null) {
       throw const HubError(HubErrorCode.invalid, 'Invalid layer');
     }
+    final board = _scene.canvas;
+    if (board != null) next = clampLayer(next, board);
     if (next == old) {
       _layerClaims.remove(id);
       layersLive.value = _scene.layers;
@@ -1440,7 +1748,13 @@ class SceneModule implements HubModule {
         'The last image cannot be removed',
       );
     }
-    return _commitLayers(next, by: call.device.id, label: 'Image removed');
+    return _commitLayers(
+      next,
+      by: call.device.id,
+      label: 'Image removed',
+      // One image left is a plain image again: no board, the view refits.
+      dropCanvas: next.length == 1 && _scene.canvas != null,
+    );
   }
 
   Future<Object?> _layerReorder(HubCall call) async {
@@ -1475,8 +1789,10 @@ class SceneModule implements HubModule {
     final shown = layersLive.value;
     final index = shown.indexWhere((l) => l.id == layerId);
     if (index < 0) return null;
-    final next = _withFields(shown[index], call.args, true);
+    var next = _withFields(shown[index], call.args, true);
     if (next == null) return null;
+    final board = _scene.canvas;
+    if (board != null) next = clampLayer(next, board);
     _layerSeq[deviceId] = (call.connectionId, seq);
 
     final at = now();
@@ -1885,6 +2201,7 @@ class SceneModule implements HubModule {
       layers: sizedLayers,
       view: snap.view,
       crop: snap.crop,
+      canvas: snap.canvas,
       overlays: snap.overlays,
       filters: snap.filters,
       background: snap.background,

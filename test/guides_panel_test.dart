@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drawing_aid_tool/lan/hub_client.dart';
 import 'package:drawing_aid_tool/lan/hub_scanner.dart';
 import 'package:drawing_aid_tool/lan/token_store.dart';
+import 'package:drawing_aid_tool/phone/layers/guide_thumb.dart';
 import 'package:drawing_aid_tool/phone/phone_controller.dart';
 import 'package:drawing_aid_tool/phone/scene/scene_preview.dart';
 import 'package:drawing_aid_tool/phone/settings/phone_settings.dart';
@@ -120,6 +121,77 @@ void main() {
     await t.tap(find.byKey(const ValueKey('guide-add-grid')));
     await t.pump();
     expect((requests.last['params'] as Map)['cols'], 4);
+  });
+
+  testWidgets('a new guide lands picked, ready to move', (t) async {
+    await pumpPanel(t);
+    expect(c.selectedGuide.value, isNull);
+    await t.tap(find.byKey(const ValueKey('guide-add-thirds')));
+    await t.pump();
+    expect(c.selectedGuide.value, 'new1');
+  });
+
+  testWidgets('a new guide is added to the picked image', (t) async {
+    c.scene = Scene(
+      layers: [Layer.fit('L1', 'a', 400, 300), Layer.fit('L2', 'b', 200, 200)],
+      canvas: const Rect.fromLTWH(0, 0, 640, 360),
+      overlays: const [_grid],
+    );
+    c.selectedLayer.value = 'L2';
+    await pumpPanel(t);
+    await t.tap(find.byKey(const ValueKey('guide-add-thirds')));
+    await t.pump();
+    expect(requests.last['layerId'], 'L2');
+  });
+
+  testWidgets('the limit of 12 is per image', (t) async {
+    final many = [
+      for (var i = 0; i < kMaxGuides; i++)
+        OverlaySpec(id: 'a$i', kind: 'thirds', layerId: 'L1'),
+    ];
+    c.scene = Scene(
+      layers: [Layer.fit('L1', 'a', 400, 300), Layer.fit('L2', 'b', 200, 200)],
+      canvas: const Rect.fromLTWH(0, 0, 640, 360),
+      overlays: many,
+    );
+    c.liveOverlays.value = many;
+    await pumpPanel(t);
+    // Nothing picked: the new guide would go on image 1, which is full.
+    expect(find.byKey(const ValueKey('guides-limit')), findsOneWidget);
+    await t.ensureVisible(find.byKey(const ValueKey('guide-add-thirds')));
+    await t.pump();
+    await t.tap(
+      find.byKey(const ValueKey('guide-add-thirds')),
+      warnIfMissed: false,
+    );
+    await t.pump();
+    expect(requests, isEmpty);
+    // Pick the other image: it has room.
+    c.selectedLayer.value = 'L2';
+    await t.pump();
+    expect(find.byKey(const ValueKey('guides-limit')), findsNothing);
+    await t.ensureVisible(find.byKey(const ValueKey('guide-add-thirds')));
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('guide-add-thirds')));
+    await t.pump();
+    expect(requests.last['layerId'], 'L2');
+  });
+
+  testWidgets('the list shows each guide drawn, not just named', (t) async {
+    await pumpPanel(t);
+    expect(find.byType(GuideThumb), findsOneWidget);
+  });
+
+  testWidgets('picking a guide on the canvas opens its editor here', (t) async {
+    await pumpPanel(t);
+    expect(find.byKey(const ValueKey('guide-editor-g1')), findsNothing);
+    c.selectedGuide.value = 'g1';
+    await t.pump();
+    expect(find.byKey(const ValueKey('guide-editor-g1')), findsOneWidget);
+    // And tapping its row lets go of it.
+    await t.tap(find.byKey(const ValueKey('guide-item-g1')));
+    await t.pump();
+    expect(c.selectedGuide.value, isNull);
   });
 
   testWidgets('offline: tiles are disabled', (t) async {

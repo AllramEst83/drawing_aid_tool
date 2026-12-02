@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'crop_math.dart';
 import 'filtered_image.dart';
+import 'guide_frame.dart';
 import 'scene.dart';
 import 'view_math.dart';
 
@@ -31,6 +32,18 @@ class OverlayRenderContext {
           imageToScreen: imageToScreen,
           dimPaper: dim,
         );
+
+  /// This context for a guide drawn in its own frame: [imageSize] is that
+  /// frame's pixels and [imageToScreen] maps them to the screen.
+  OverlayRenderContext inFrame(Size imageSize, Matrix4 imageToScreen) =>
+      OverlayRenderContext(
+        canvas: canvas,
+        screenSize: screenSize,
+        imageSize: imageSize,
+        view: view,
+        imageToScreen: imageToScreen,
+        dimPaper: dimPaper,
+      );
 
   final Canvas canvas;
   final Size screenSize;
@@ -193,6 +206,8 @@ class SceneCanvas extends StatelessWidget {
                       registry: reg,
                       view: view,
                       imageSize: cropped,
+                      scene: scene,
+                      fullImage: imageSize,
                     ),
                   ),
                 ),
@@ -211,9 +226,17 @@ class _OverlayPainter extends CustomPainter {
     required this.registry,
     required this.view,
     required this.imageSize,
+    required this.scene,
+    required this.fullImage,
     this.live,
     this.hidden = false,
   }) : super(repaint: live == null ? view : Listenable.merge([view, live]));
+
+  /// The scene, for the layers and canvas that guides sit on.
+  final Scene scene;
+
+  /// The picture's size in pixels before the crop.
+  final Size fullImage;
 
   final List<OverlaySpec> overlays;
   final ValueListenable<List<OverlaySpec>>? live;
@@ -239,8 +262,20 @@ class _OverlayPainter extends CustomPainter {
     );
     var dimmed = false;
     for (final o in list) {
+      if (!o.visible) continue;
       try {
-        registry[o.kind]?.paint(ctx.withDim(!dimmed), o);
+        // A guide on a canvas, or one that was moved, is drawn in its own
+        // frame; any other is drawn over the whole picture as always.
+        final gf = guideFrame(
+          scene: scene,
+          o: o,
+          fullImage: fullImage,
+          cropped: imageSize,
+        );
+        final c = gf == null
+            ? ctx.withDim(!dimmed)
+            : ctx.inFrame(gf.size, gf.toScreen(m)).withDim(!dimmed);
+        registry[o.kind]?.paint(c, o);
         if (o.kind == 'grid' && o.params['paper'] is Map) dimmed = true;
       } catch (e, st) {
         if (_reported.add(o.id)) {
@@ -264,5 +299,9 @@ class _OverlayPainter extends CustomPainter {
       old.hidden != hidden ||
       old.registry != registry ||
       old.imageSize != imageSize ||
+      old.fullImage != fullImage ||
+      old.scene.canvas != scene.canvas ||
+      old.scene.crop != scene.crop ||
+      !listEquals(old.scene.layers, scene.layers) ||
       old.view != view;
 }

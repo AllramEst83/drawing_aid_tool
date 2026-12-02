@@ -24,6 +24,7 @@ import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_phone_harness.dart';
+import 'support/portrait.dart';
 
 class _NoScan extends HubScanner {
   @override
@@ -70,6 +71,7 @@ void tall(WidgetTester t) {
 }
 
 void main() {
+  startInPortrait();
   setUpAll(() => HttpOverrides.global = null);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -489,7 +491,7 @@ void main() {
                     find.descendant(of: w, matching: find.byType(InkWell)),
                   )
                   .onTap
-            : t.widget<ButtonStyleButton>(w).onPressed;
+            : t.widget<LabeledIconButton>(w).onPressed;
         expect(onTap, isNull, reason: key);
       }
     });
