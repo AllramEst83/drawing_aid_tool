@@ -93,10 +93,10 @@ abstract final class TvText {
     weight: 700,
     family: kSpaceGrotesk,
   );
-  static final dialog = darkroomStyle(size: 28, height: 38, weight: 500);
-  static final item = darkroomStyle(size: 26, height: 32, weight: 500);
-  static final body = darkroomStyle(size: 22, height: 30, weight: 400);
-  static final caption = darkroomStyle(size: 20, height: 26, weight: 500);
+  static final dialog = darkroomStyle(size: 24, height: 32, weight: 500);
+  static final item = darkroomStyle(size: 22, height: 28, weight: 500);
+  static final body = darkroomStyle(size: 20, height: 26, weight: 400);
+  static final caption = darkroomStyle(size: 20, height: 24, weight: 500);
 
   /// Values in rows: Space Grotesk 22.
   static final value = darkroomStyle(

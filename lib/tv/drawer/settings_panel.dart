@@ -110,7 +110,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 22))),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 20))),
             Flexible(
               child: Text(
                 value,
@@ -118,7 +118,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 textAlign: TextAlign.end,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   color: valueColor ?? TvColors.accent,
                 ),
               ),

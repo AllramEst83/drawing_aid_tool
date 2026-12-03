@@ -103,8 +103,13 @@ void main() {
 
   Future<void> openPanel(WidgetTester t, String item) async {
     await openDrawer(t);
-    // The drawer scrolls: with Images in it the last items sit below a 540 px
-    // screen until the D-pad reaches them.
+    // The drawer keeps Settings, About and Exit; the rest is on the Settings
+    // screen.
+    if (!const ['Settings', 'About', 'Exit app'].contains(item)) {
+      await t.tap(find.text('Settings'));
+      await t.pump();
+      await t.pump();
+    }
     await t.ensureVisible(find.text(item));
     await t.pump();
     await t.tap(find.text(item));
@@ -118,22 +123,18 @@ void main() {
     expect(find.byKey(const ValueKey('tv-drawer')), findsNothing);
     await openDrawer(t);
     expect(find.byKey(const ValueKey('tv-drawer')), findsOneWidget);
-    for (final label in [
-      'Pair a phone',
-      'Connected phones',
-      'Images',
-      'Settings',
-      'Check for updates',
-      'About',
-      'Exit app',
-    ]) {
+    for (final label in ['Settings', 'About', 'Exit app']) {
       expect(find.text(label), findsOneWidget);
+    }
+    // The rest moved to the Settings screen.
+    for (final label in ['Pair a phone', 'Connected phones', 'Images']) {
+      expect(find.text(label), findsNothing);
     }
     final focus = FocusManager.instance.primaryFocus!.context!;
     expect(
       find.descendant(
         of: find.byElementPredicate((e) => e == focus),
-        matching: find.text('Pair a phone'),
+        matching: find.text('Settings'),
       ),
       findsOneWidget,
     );
@@ -156,10 +157,42 @@ void main() {
     expect(
       find.descendant(
         of: find.byElementPredicate((e) => e == focus),
-        matching: find.text('Connected phones'),
+        matching: find.text('About'),
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('nothing is cut off at the bottom: drawer and Settings fit', (
+    t,
+  ) async {
+    await pumpApp(t);
+    await openDrawer(t);
+    // 1920x1080 at a ratio of 2 is 960x540 logical.
+    expect(t.getBottomLeft(find.text('Exit app')).dy, lessThan(540));
+    await t.tap(find.text('Settings'));
+    await t.pump();
+    await t.pump();
+    expect(find.byKey(const ValueKey('settings-screen')), findsOneWidget);
+    for (final label in [
+      'Pair a phone',
+      'Connected phones',
+      'Images',
+      'Preferences',
+      'Remote shortcuts',
+      'Check for updates',
+    ]) {
+      expect(
+        t.getBottomLeft(find.text(label)).dy,
+        lessThan(540),
+        reason: label,
+      );
+    }
+    // Back returns to the drawer.
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect(find.byKey(const ValueKey('settings-screen')), findsNothing);
+    expect(find.text('Exit app'), findsOneWidget);
   });
 
   testWidgets('Settings opens the settings panel', (t) async {

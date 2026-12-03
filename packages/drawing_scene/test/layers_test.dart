@@ -34,6 +34,7 @@ void main() {
             visible: false,
           ),
         ],
+        canvas: const Rect.fromLTWH(-60, 0, 520, 292.5),
       );
       expect(Scene.fromJson(s.toJson()), s);
       final legacy = Scene.fromJson({'imageId': 'old'});

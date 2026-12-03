@@ -183,12 +183,21 @@ class _UploadRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(item.name, overflow: TextOverflow.ellipsis),
         subtitle: item.status == UploadStatus.failed
-            ? Text(
-                item.error ?? ImageUploader.failedMessage,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const UploadBar(status: UploadStatus.failed, value: 1),
+                  const SizedBox(height: Gap.xs),
+                  Text(
+                    item.error ?? ImageUploader.failedMessage,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
               )
-            : LinearProgressIndicator(
-                minHeight: 3,
+            : UploadBar(
+                status: item.status,
                 value: item.status == UploadStatus.uploading
                     ? item.progress
                     : (item.status == UploadStatus.done ? 1 : null),
@@ -196,5 +205,42 @@ class _UploadRow extends StatelessWidget {
         trailing: trailing,
       );
     },
+  );
+}
+
+/// An upload's progress bar: 6dp with rounded ends. The track is the same grey
+/// as the storage bar; the fill is the progress accent, green when done and the
+/// error colour when failed. A null [value] is the moving bar for waiting and
+/// preparing.
+class UploadBar extends StatelessWidget {
+  const UploadBar({super.key, required this.status, required this.value});
+
+  /// Height of the bar.
+  static const double height = 6;
+
+  final UploadStatus status;
+  final double? value;
+
+  /// The fill colour for [status].
+  static Color fillFor(BuildContext context, UploadStatus status) =>
+      switch (status) {
+        UploadStatus.done =>
+          Theme.of(context).extension<DarkroomColors>()?.ok ??
+              DarkroomColors.dark.ok,
+        UploadStatus.failed => Theme.of(context).colorScheme.error,
+        _ => kProgressFill,
+      };
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(height / 2),
+    child: LinearProgressIndicator(
+      key: const ValueKey('upload-bar'),
+      minHeight: height,
+      value: value,
+      backgroundColor: Neutral.i300,
+      color: fillFor(context, status),
+      borderRadius: BorderRadius.circular(height / 2),
+    ),
   );
 }

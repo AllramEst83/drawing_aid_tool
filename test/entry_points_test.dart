@@ -16,6 +16,8 @@ import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/portrait.dart';
+
 class _NoScan extends HubScanner {
   @override
   Stream<HubEndpoint> scan() => const Stream.empty();
@@ -32,6 +34,7 @@ HubClient _client() => HubClient(
 );
 
 void main() {
+  startInPortrait();
   testWidgets(
     'tv entry point: dark theme, Back opens the drawer, "Pair a phone" opens '
     'QR + PIN dialog',
@@ -63,6 +66,8 @@ void main() {
       expect(find.text('Pair a phone'), findsNothing);
 
       await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.tap(find.text('Settings'));
       await tester.pump();
       expect(find.text('Pair a phone'), findsOneWidget);
       await tester.tap(find.text('Pair a phone'));

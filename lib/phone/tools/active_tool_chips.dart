@@ -115,7 +115,7 @@ List<ActiveToolChip> guideChips(PhoneAppController c) => [
     if (kGuideKinds.contains(o.kind))
       ActiveToolChip(
         id: 'guide-${o.id}',
-        label: guideLabel(o, frame: c.frameSize),
+        label: guideLabel(o, frame: c.guideFrameSize(o)),
         onClear: () => c.removeGuide(o.id),
       ),
   if (c.scene.guidesHidden && c.scene.overlays.isNotEmpty)

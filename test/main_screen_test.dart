@@ -10,9 +10,12 @@ import 'package:drawing_aid_tool/phone/images/uploader.dart';
 import 'package:drawing_aid_tool/phone/phone_controller.dart';
 import 'package:drawing_aid_tool/phone/tools/register_tools.dart';
 import 'package:drawing_aid_tool/phone/screens/main_screen.dart';
+import 'package:drawing_aid_tool/phone/theme/phone_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
+
+import 'support/portrait.dart';
 
 class _NoScan extends HubScanner {
   @override
@@ -87,6 +90,7 @@ class _ReleaseSpy extends UploadSource {
 }
 
 void main() {
+  startInPortrait();
   // The widget binding blocks real HTTP and WebSocket traffic by default.
   setUpAll(() => HttpOverrides.global = null);
 
@@ -212,7 +216,9 @@ void main() {
       await t.pump();
       expect(find.byKey(const ValueKey('scene-preview')), findsOneWidget);
       expect(
-        t.widget<OutlinedButton>(find.byKey(const ValueKey('fit'))).onPressed,
+        t
+            .widget<LabeledIconButton>(find.byKey(const ValueKey('fit')))
+            .onPressed,
         isNull,
       );
     });

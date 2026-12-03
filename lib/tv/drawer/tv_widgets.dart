@@ -32,9 +32,9 @@ class TvButton extends StatelessWidget {
     onTap: onTap,
     focusedColor: TvColors.focusFill,
     child: Container(
-      constraints: const BoxConstraints(minHeight: 64),
+      constraints: const BoxConstraints(minHeight: 52),
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
         color: onTap == null
             ? TvColors.row
@@ -48,7 +48,7 @@ class TvButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 24),
+            Icon(icon, size: 22),
             const SizedBox(width: 10),
           ],
           Text(

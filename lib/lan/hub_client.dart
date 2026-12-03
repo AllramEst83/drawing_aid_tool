@@ -129,6 +129,7 @@ class HubClient {
     this.mdnsTimeout = const Duration(seconds: 6),
     this.pingInterval = const Duration(seconds: 5),
     this.deadAfter = const Duration(seconds: 15),
+    this.resumeGrace = const Duration(seconds: 2),
     this.reconnectBackoff = const [
       Duration(seconds: 1),
       Duration(seconds: 2),
@@ -149,6 +150,14 @@ class HubClient {
 
   /// No frame for this long means the TV vanished without closing the socket.
   final Duration deadAfter;
+
+  /// After the app comes back to the front, how long a live-looking socket gets
+  /// to answer a ping before it is treated as dead.
+  final Duration resumeGrace;
+
+  /// A phone that returns within this time is the same session: the TV holds
+  /// its place, and the UI keeps what the user had open.
+  static const Duration sessionWindow = Duration(minutes: 2);
   final List<Duration> reconnectBackoff;
 
   final ValueNotifier<HubClientState> state = ValueNotifier(
@@ -187,6 +196,65 @@ class HubClient {
   int _generation = 0;
   bool _sentToken = false;
   DateTime _lastFrameAt = DateTime.now();
+  bool _inBackground = false;
+  DateTime? _backgroundedAt;
+  Timer? _resumeProbe;
+
+  /// How long the app was away the last time it came back (zero before then).
+  Duration lastAway = Duration.zero;
+
+  /// Whether the app is in the background (the heartbeat is not judged then).
+  bool get inBackground => _inBackground;
+
+  /// The app left the front. Android freezes it, so silence from here on says
+  /// nothing about the TV: the heartbeat stops judging until [appResumed].
+  void appPaused() {
+    if (_inBackground) return;
+    _inBackground = true;
+    _backgroundedAt = _now();
+    _resumeProbe?.cancel();
+  }
+
+  /// The app is back. A socket that still looks open gets one ping and
+  /// [resumeGrace] to answer; a dead link goes straight to a reconnect to the
+  /// last address, with no wait for the backoff.
+  void appResumed() {
+    if (!_inBackground) return;
+    _inBackground = false;
+    final left = _backgroundedAt;
+    _backgroundedAt = null;
+    lastAway = left == null ? Duration.zero : _now().difference(left);
+    if (_manualDisconnect || _terminal) return;
+    switch (state.value.phase) {
+      case HubConnectionPhase.connected:
+        final ws = _socket;
+        if (ws == null) {
+          _declareDead();
+          return;
+        }
+        final probedAt = _now();
+        _lastFrameAt = probedAt;
+        sendFireAndForget(HubMsg.ping, {'ts': probedAt.millisecondsSinceEpoch});
+        _resumeProbe?.cancel();
+        _resumeProbe = Timer(resumeGrace, () {
+          if (_inBackground || !identical(ws, _socket)) return;
+          if (state.value.phase != HubConnectionPhase.connected) return;
+          // Nothing came back since the ping: the link did not survive.
+          if (!_lastFrameAt.isAfter(probedAt)) _declareDead();
+        });
+      case HubConnectionPhase.reconnecting:
+      case HubConnectionPhase.offline:
+      case HubConnectionPhase.appNotOpen:
+        unawaited(retryNow());
+      default:
+        break;
+    }
+  }
+
+  void _declareDead() {
+    _onSocketClosed();
+    unawaited(_closeSocket());
+  }
 
   /// Estimated TV epoch milliseconds, compensating for phone/TV clock skew.
   int get estimatedTvNowMs => _now().millisecondsSinceEpoch + _clock.offsetMs;
@@ -507,6 +575,7 @@ class HubClient {
     _manualDisconnect = true;
     _generation++;
     _reconnectTimer?.cancel();
+    _resumeProbe?.cancel();
     await _closeSocket();
     state.value = const HubClientState(phase: HubConnectionPhase.disconnected);
   }
@@ -841,6 +910,8 @@ class HubClient {
     ping(); // An early sample gives a good clock offset right away.
     _lastFrameAt = _now();
     _pingTimer = Timer.periodic(pingInterval, (_) {
+      // Frozen in the background, silence means nothing: judge after resume.
+      if (_inBackground) return;
       if (_now().difference(_lastFrameAt) > deadAfter) {
         // The TV vanished without closing the socket: treat it as closed.
         _onSocketClosed();

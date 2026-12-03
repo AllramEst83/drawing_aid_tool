@@ -1,0 +1,70 @@
+- id: "1"
+  title: Readable upload progress bar
+  description: >-
+    Make the Image tab's upload bar 6dp with rounded ends, a Neutral.i300 track and a brighter accent fill, with green done and
+    error failed states (CAP-35; phone-layout.md §Upload bar).
+  invoke_dev_with: >-
+    Add the fill colour as a named token next to the other Darkroom tokens; no colour literal in the widget. Check the 3:1 contrast
+    against the track in a test.
+- id: "2"
+  title: Easy-to-close tool sheets
+  description: >-
+    Add a 48dp close button, make the whole header the drag handle, close on a firm downward fling from any snap, and hand scroll-top
+    content drags to the sheet (CAP-34; phone-layout.md §Sheets).
+  invoke_dev_with: >-
+    Canvas taps must keep going to the canvas and never close the sheet. Reduced motion fades instead of sliding.
+- id: "3"
+  title: Quiet reconnect after returning to the app
+  description: >-
+    Handle phone background and resume with a ping grace instead of counting sleep as silence, keep the UI in place with dimmed
+    controls while reconnecting, show the banner only as an overlay after about 8 s, and hold a dropped phone's session on the TV
+    for 2 minutes (CAP-33; connection-resume.md).
+  invoke_dev_with: >-
+    No background or foreground service and no new Android permissions. Keep iter2's four connection states and copy word for word.
+- id: "4"
+  title: Bigger phone preview in portrait and landscape
+  description: >-
+    Cut the preview's side padding to a 2-4dp margin and add a landscape layout with the canvas at full screen height and only
+    Undo, Fit, layer Done and a status dot (CAP-31; phone-layout.md §Canvas size).
+  invoke_dev_with: >-
+    Rotation must keep the open sheet, selection and view. Gesture mapping must come from the live layout size. Left-handed mirrors
+    the landscape controls.
+- id: "5"
+  title: Fixed canvas with bounded image movement
+  description: >-
+    Replace the computed bounding-box frame with a fixed 16:9 canvas, keep every image's centre on it, crop what hangs off on phone
+    and TV, add Bring inside, and clamp saved compositions on load (CAP-37; layers-and-setups.md §Fixed canvas).
+  done_checkpoint: false
+  invoke_dev_with: >-
+    The TV is authoritative and clamps incoming transforms; the phone clamps locally to match. Everything that used the old frame
+    (view, guides, crop, measuring, placeNewLayer) moves to canvas or image coordinates.
+- id: "6"
+  title: Per-image setups saved on the TV
+  description: >-
+    Give each image its own values, guides, transform and crop, autosave them on the TV, and load them on lock-mode step, library
+    pick, Recent tap and timer poses, with clean defaults for new images and migration of old scenes (CAP-36;
+    layers-and-setups.md §Per-image setups).
+  invoke_dev_with: >-
+    Background, timer and Hide all guides stay global. An image switch is one undo step. Deleting an image deletes its setup.
+- id: "7"
+  title: Guides as image-owned layers
+  description: >-
+    Make every guide and measuring tool a layer owned by one image with its own transform, visibility and lock, following the image
+    when it moves, drawn above all images (CAP-32 model; layers-and-setups.md §Layers).
+  invoke_dev_with: >-
+    The 12-guide limit is per image. Scaling ruler, angle, plumb and pins moves their points and keeps measured values correct.
+- id: "8"
+  title: Layers drawer, canvas selection and context bar
+  description: >-
+    Add the visual layers drawer, tap-to-select on the canvas with fingertip hit tolerance, drag-anywhere transform of the selected
+    layer, the context bar, and newly added guides landing selected (CAP-32 phone; layers-and-setups.md §Layers drawer,
+    §Selection, §Context bar).
+  invoke_dev_with: >-
+    The drawer sits on the left when left-handed is on. Pin placement and the colour picker take taps first while active.
+- id: "9"
+  title: Control polish on the phone main screen
+  description: >-
+    Unify the quick row buttons, add the toolbar's selected-tab indicator, trim the top bar to 56dp, put the active-tool chips in one
+    scrolling row and apply 48dp targets and Gap spacing (CAP-38; phone-layout.md §Control polish).
+  invoke_dev_with: >-
+    No feature or label from iter2 may disappear. Use iter2 tokens only.

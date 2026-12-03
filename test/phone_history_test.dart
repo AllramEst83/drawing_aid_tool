@@ -15,6 +15,8 @@ import 'package:drawing_scene/drawing_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/portrait.dart';
+
 class _NoScan extends HubScanner {
   @override
   Stream<HubEndpoint> scan() => const Stream.empty();
@@ -117,6 +119,7 @@ bool _enabled(WidgetTester t, String key) =>
     null;
 
 void main() {
+  startInPortrait();
   group('top bar undo and redo', () {
     Future<void> pumpMain(WidgetTester t, PhoneAppController c) async {
       await t.pumpWidget(

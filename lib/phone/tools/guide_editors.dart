@@ -507,7 +507,7 @@ class GuideEditor extends StatelessWidget {
           ),
         ]);
       case 'angle':
-        final frame = controller.frameSize;
+        final frame = controller.guideFrameSize(o);
         final horizontal = p['mode'] == 'horizontal';
         kindOptions.addAll([
           Padding(
@@ -585,7 +585,7 @@ class GuideEditor extends StatelessWidget {
           editOnPreview(),
         ]);
       case 'ruler':
-        final frame = controller.frameSize;
+        final frame = controller.guideFrameSize(o);
         final labels = frame == null
             ? List.filled(
                 OverlayGeometry.rulerSegments(p, const Size(1, 1)).length,

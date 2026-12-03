@@ -39,6 +39,17 @@ class PhoneAppController extends ChangeNotifier {
            sendRequest ??
            ((t, a) => client.request(t, a, const Duration(seconds: 30))) {
     client.state.addListener(_onClientState);
+    // A picked image and a picked guide exclude each other.
+    selectedLayer.addListener(() {
+      if (selectedLayer.value != null && selectedGuide.value != null) {
+        selectedGuide.value = null;
+      }
+    });
+    selectedGuide.addListener(() {
+      if (selectedGuide.value != null && selectedLayer.value != null) {
+        selectedLayer.value = null;
+      }
+    });
     _setCounts(const {'undo': 0, 'redo': 0});
     _snapSub = client.snapshots.listen(_onSnapshot);
     _evSub = client.events.listen(_onEvent);
@@ -135,6 +146,11 @@ class PhoneAppController extends ChangeNotifier {
   set scene(Scene next) {
     final layersChanged = !listEquals(_scene.layers, next.layers);
     _scene = next;
+    // A picked guide that is gone is no longer picked.
+    final pickedGuide = selectedGuide.value;
+    if (pickedGuide != null && !next.overlays.any((o) => o.id == pickedGuide)) {
+      selectedGuide.value = null;
+    }
     // New layers from the TV replace whatever was being dragged.
     if (layersChanged) {
       liveLayers.value = next.layers;
@@ -163,6 +179,10 @@ class PhoneAppController extends ChangeNotifier {
   /// The layer the gestures move (phone only; the TV never sees it), or null
   /// when gestures move the whole view.
   final ValueNotifier<String?> selectedLayer = ValueNotifier(null);
+
+  /// The guide picked on the canvas or in the layers drawer, if any. Picking a
+  /// guide leaves no image picked, and the other way round.
+  final ValueNotifier<String?> selectedGuide = ValueNotifier(null);
   int _layerSeq = 0;
 
   /// The guide whose editor is open (null when none). A custom-lines guide
@@ -290,6 +310,10 @@ class PhoneAppController extends ChangeNotifier {
       _applyRemoteGuide(frame['id'], frame['params']);
       return;
     }
+    if (type == 'overlay.xlive') {
+      _applyRemotePlacement(frame['id'], frame['xf']);
+      return;
+    }
     if (type == 'layer.live') {
       _applyRemoteLayer(frame);
       return;
@@ -308,6 +332,32 @@ class PhoneAppController extends ChangeNotifier {
             for (final o in scene.overlays)
               if (o.id != spec.id) o,
             spec,
+          ], rev: data['rev']);
+        } on FormatException {
+          return;
+        }
+        notifyListeners();
+      case ('scene', 'overlay.placed') when data is Map:
+        _toastFor(data['by'], 'the guides');
+        try {
+          final spec = OverlaySpec.fromJson(data['overlay']);
+          _draggingGuides.remove(spec.id);
+          _setOverlays([
+            for (final o in scene.overlays)
+              if (o.id == spec.id) spec else o,
+          ], rev: data['rev']);
+        } on FormatException {
+          return;
+        }
+        notifyListeners();
+      case ('scene', 'overlay.reordered') when data is Map:
+        _toastFor(data['by'], 'the guides');
+        final raw = data['overlays'];
+        if (raw is! List) return;
+        try {
+          _setOverlays([
+            for (var i = 0; i < raw.length; i++)
+              OverlaySpec.fromJson(raw[i], i),
           ], rev: data['rev']);
         } on FormatException {
           return;
@@ -397,12 +447,32 @@ class PhoneAppController extends ChangeNotifier {
             // Keep the crop we have.
           }
         }
+        // `canvas` present and null: the board is gone (one image left).
+        final board = data.containsKey('canvas')
+            ? rectFromJson(data['canvas'])
+            : scene.canvas;
         scene = scene.copyWith(
           layers: layers,
           crop: crop,
+          canvas: board,
+          clearCanvas: board == null,
           rev: _rev(data['rev']),
         );
         liveLayers.value = layers;
+        // Guides go with their image: the TV says which stay.
+        final stay = data['overlays'];
+        if (stay is List) {
+          try {
+            _setOverlays([
+              for (var i = 0; i < stay.length; i++)
+                OverlaySpec.fromJson(stay[i], i),
+            ], rev: data['rev']);
+          } on FormatException {
+            // Keep what we have; the next snapshot corrects it.
+          }
+        }
+        // The first time a second image joins, the TV starts the view again.
+        if (data.containsKey('v')) _applyRemoteView(data['v'], force: true);
         scenesRevision.value++;
         notifyListeners();
       case ('scene', 'scene.image') when data is Map:
@@ -429,10 +499,17 @@ class PhoneAppController extends ChangeNotifier {
         scene = scene.copyWith(
           layers: _parseLayers(data['layers']) ?? [Layer.base(id)],
           crop: Crop.full,
+          clearCanvas: true,
           rev: _rev(data['rev']),
         );
         liveLayers.value = scene.layers;
         _selecting = false;
+        // The image brings its own setup: its guides, values and canvas.
+        final full = data['scene'];
+        if (full is Map) {
+          _applyScene(full);
+          scene = scene.copyWith(rev: _rev(data['rev']));
+        }
         _applyRemoteView(data['v'], force: true);
         notifyListeners();
       case ('scene', 'timer.changed') when data is Map:
@@ -946,6 +1023,16 @@ class PhoneAppController extends ChangeNotifier {
     return full == null ? null : croppedSize(full, scene.crop);
   }
 
+  /// The size, in pixels, guide [o]'s readings (ruler lengths, paper grids) are
+  /// taken in: its own image on a canvas, else the cropped picture.
+  ui.Size? guideFrameSize(OverlaySpec o) {
+    if (scene.canvas != null) {
+      final size = guideLocalSize(scene, o);
+      return size.width > 1 ? size : frameSize;
+    }
+    return frameSize;
+  }
+
   /// A tap at normalized image point [p] while placing: angle (3 taps, or 2
   /// in horizontal mode), ruler (2 taps per segment) and pins (1 tap each).
   Future<void> placePoint(ui.Offset p) async {
@@ -1043,12 +1130,17 @@ class PhoneAppController extends ChangeNotifier {
     String kind, {
     Map<String, dynamic> params = const {},
     String space = 'image',
+    String? layerId,
   }) async {
+    // A new guide goes on the picked image, else the first.
+    final owner = layerId ?? selectedLayer.value;
     try {
       final r = await _request('overlay.add', {
         'kind': kind,
         'space': space,
         'params': params,
+        if (owner != null && scene.layers.any((l) => l.id == owner))
+          'layerId': owner,
       });
       final id = r['id'];
       return id is String ? id : null;
@@ -1095,6 +1187,119 @@ class PhoneAppController extends ChangeNotifier {
           if (o.id == id) old else o,
       ], rev: scene.rev);
       notifyListeners();
+    }
+    return false;
+  }
+
+  /// Another phone is moving guide [id]: show its placement now.
+  void _applyRemotePlacement(Object? id, Object? xf) {
+    if (id is! String || _draggingGuides.contains(id)) return;
+    final placement = GuidePlacement.tryParse(xf);
+    if (placement == null) return;
+    liveOverlays.value = [
+      for (final o in liveOverlays.value)
+        if (o.id == id) o.copyWith(placement: placement) else o,
+    ];
+  }
+
+  /// Shows [placement] on guide [id] now and sends at most one `overlay.xlive`
+  /// per display frame with the latest. Never a history step.
+  void liveGuidePlacement(String id, GuidePlacement placement) {
+    final p = placement.clamped;
+    _draggingGuides.add(id);
+    liveOverlays.value = [
+      for (final o in liveOverlays.value)
+        if (o.id == id) o.copyWith(placement: p) else o,
+    ];
+    _pendingPlacement[id] = p;
+    if (_placementFramePending) return;
+    _placementFramePending = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      _placementFramePending = false;
+      if (_disposed) return;
+      final pending = Map.of(_pendingPlacement);
+      _pendingPlacement.clear();
+      pending.forEach((gid, pl) {
+        _sendFrame('overlay.xlive', {
+          'id': gid,
+          'seq': ++_overlaySeq,
+          ...pl.toJson(),
+        });
+      });
+    });
+  }
+
+  final Map<String, GuidePlacement> _pendingPlacement = {};
+  bool _placementFramePending = false;
+
+  /// Commits a placement, lock or visibility change on guide [id] (one undo
+  /// step); shown at once. Measuring tools carry a move into their points, so
+  /// the TV's answer may differ from what was shown: it wins.
+  Future<bool> placeGuide(
+    String id, {
+    GuidePlacement? placement,
+    bool? locked,
+    bool? visible,
+  }) async {
+    final old = guideById(id);
+    if (old == null) return false;
+    final next = old.copyWith(
+      placement: placement?.clamped,
+      locked: locked,
+      visible: visible,
+    );
+    _setOverlays([
+      for (final o in scene.overlays)
+        if (o.id == id) next else o,
+    ], rev: scene.rev);
+    notifyListeners();
+    _draggingGuides.remove(id);
+    _pendingPlacement.remove(id);
+    try {
+      await _request('overlay.place', {
+        'id': id,
+        if (placement != null) ...placement.clamped.toJson(),
+        'locked': ?locked,
+        'visible': ?visible,
+      });
+      return true;
+    } on HubError catch (e) {
+      _say(e.message ?? "Couldn't move the guide");
+    } catch (_) {
+      _say("Couldn't reach the TV");
+    }
+    if (!_disposed && guideById(id) == next) {
+      _setOverlays([
+        for (final o in scene.overlays)
+          if (o.id == id) old else o,
+      ], rev: scene.rev);
+      notifyListeners();
+    }
+    return false;
+  }
+
+  /// Moves guide [id] to position [to] among its image's guides.
+  Future<bool> reorderGuide(String id, int to) async {
+    try {
+      await _request('overlay.reorder', {'id': id, 'to': to});
+      return true;
+    } on HubError catch (e) {
+      _say(e.message ?? "Couldn't change the order");
+    } catch (_) {
+      _say("Couldn't reach the TV");
+    }
+    return false;
+  }
+
+  /// Puts images and guides in [order] (ids, back to front) as one stack.
+  Future<bool> reorderStack(List<String> order) async {
+    try {
+      await _request('stack.set', {'order': order});
+      return true;
+    } on HubError catch (e) {
+      _say(e.message ?? "Couldn't change the order");
+    } catch (_) {
+      _say("Couldn't reach the TV");
     }
     return false;
   }
@@ -1355,6 +1560,28 @@ class PhoneAppController extends ChangeNotifier {
       selectedLayer.value = added.last.id;
     }
     return null;
+  }
+
+  /// Moves layer [id] fully onto the canvas (shrinking it when it is bigger
+  /// than the canvas): one undoable step. Null on success, else why not.
+  Future<String?> bringLayerInside(String id) {
+    final board = scene.canvas;
+    final i = scene.layers.indexWhere((l) => l.id == id);
+    if (board == null || i < 0) return Future.value(null);
+    final inside = bringInside(scene.layers[i], board);
+    return setLayer(id, {'x': inside.x, 'y': inside.y, 'scale': inside.scale});
+  }
+
+  /// Whether layer [id] hangs over the canvas edge (offers Bring inside).
+  bool layerHangsOver(String id) {
+    final board = scene.canvas;
+    final i = scene.layers.indexWhere((l) => l.id == id);
+    if (board == null || i < 0) return false;
+    final b = layerBounds(scene.layers[i]);
+    return b.left < board.left - 0.5 ||
+        b.top < board.top - 0.5 ||
+        b.right > board.right + 0.5 ||
+        b.bottom > board.bottom + 0.5;
   }
 
   /// Sets fields of layer [id] on the TV (one undoable step).
@@ -1708,6 +1935,7 @@ class PhoneAppController extends ChangeNotifier {
     liveOverlays.dispose();
     liveLayers.dispose();
     selectedLayer.dispose();
+    selectedGuide.dispose();
     editingGuide.dispose();
     placing.dispose();
     pendingPoints.dispose();

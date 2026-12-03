@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
 import 'support/fake_phone_harness.dart';
+import 'support/portrait.dart';
 
 class _NoScan extends HubScanner {
   @override
@@ -66,6 +67,7 @@ Future<int> _rawUpload(int port, String token, Uint8List body) async {
 }
 
 void main() {
+  startInPortrait();
   setUpAll(() => HttpOverrides.global = null);
 
   group('ThumbCache and view rollback', () {

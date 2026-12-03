@@ -41,6 +41,7 @@ class HubServer {
     this.preferredPort = kDefaultHubPort,
     this.maxClients = 8,
     this.idleTimeout = const Duration(seconds: 20),
+    this.sessionHold = const Duration(minutes: 2),
     this.pairingTimeout = const Duration(seconds: 120),
     Random? random,
     DateTime Function()? now,
@@ -55,6 +56,11 @@ class HubServer {
   final int preferredPort;
   final int maxClients;
   final Duration idleTimeout;
+
+  /// How long a dropped phone's place is kept for it. A phone that comes back
+  /// inside this time (same token) never meets "too many phones", even if
+  /// other phones have connected since.
+  final Duration sessionHold;
   final Duration pairingTimeout;
   final Random _random;
   final DateTime Function() _now;
@@ -118,6 +124,22 @@ class HubServer {
   String get hubId => _hubId;
   int get rev => _rev;
   int get readyClientCount => _connections.where((c) => c.ready).length;
+
+  /// Token hash -> when the place held for a dropped phone is released.
+  final Map<String, DateTime> _held = {};
+
+  /// Places held for phones that dropped lately, not counting [except] (the
+  /// phone asking in).
+  int heldSlots({String? except}) {
+    final now = _now();
+    _held.removeWhere((_, until) => !until.isAfter(now));
+    return _held.keys.where((k) => k != except).length;
+  }
+
+  /// Whether one more phone fits: [tokenHash] is the phone asking in, whose own
+  /// held place does not count against it.
+  bool _hasRoom({String? tokenHash}) =>
+      readyClientCount + heldSlots(except: tokenHash) < maxClients;
   DateTime get currentTime => _now();
 
   Set<String> get onlineDeviceIds => {
@@ -388,7 +410,12 @@ class HubServer {
   Future<void> _drop(_HubConnection c) async {
     c.idle?.cancel();
     final wasReady = c.ready;
-    _connections.remove(c);
+    final wasLive = _connections.remove(c);
+    final hash = c.tokenHash;
+    if (wasReady && wasLive && hash != null) {
+      // Keep this phone's place for it while it is away (app in background).
+      _held[hash] = _now().add(sessionHold);
+    }
     _updatePairingVisibility();
     if (wasReady) {
       await _notifyPresence();
@@ -625,7 +652,7 @@ class HubServer {
   Future<void> _issueTokenAndProceed(_HubConnection c) {
     final done = _issueLock.then((_) async {
       // Capacity first: a refused phone must not leave a device or token.
-      if (readyClientCount >= maxClients) {
+      if (!_hasRoom()) {
         _send(c, HubMsg.err, {
           'code': HubErrorCode.conflict,
           'msg': 'Too many phones are connected ($maxClients)',
@@ -685,8 +712,8 @@ class HubServer {
       } catch (_) {}
     }
 
-    // Cap on simultaneously ready phones.
-    if (readyClientCount >= maxClients) {
+    // Cap on simultaneously ready phones; this phone's own held place is its.
+    if (!_hasRoom(tokenHash: c.tokenHash)) {
       _send(c, HubMsg.err, {
         'code': HubErrorCode.conflict,
         'msg': 'Too many phones are connected ($maxClients)',
@@ -697,6 +724,8 @@ class HubServer {
 
     c.device = device;
     c.ready = true;
+    final hash = c.tokenHash;
+    if (hash != null) _held.remove(hash);
     _watchIdle(c, idleTimeout);
 
     _send(c, HubMsg.ready, {

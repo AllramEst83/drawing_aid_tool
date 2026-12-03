@@ -143,7 +143,8 @@ void main() {
       }
       expect(rig.counter.writes, writes); // Not yet: debounced.
       await settle();
-      expect(rig.counter.writes, writes + 1);
+      // The scene, and the image's setup (its own row): two writes, once.
+      expect(rig.counter.writes, writes + 2);
       final saved = Scene.fromJson(jsonDecode((await rig.db.loadSceneJson())!));
       expect(saved.view, v);
       expect(saved.imageId, 'img_a');

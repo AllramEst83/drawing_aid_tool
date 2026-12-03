@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../phone_controller.dart';
+import '../theme/phone_theme.dart' show kFocus;
 
 /// Downloads and decodes the preview of an image.
 typedef PreviewLoader = Future<ui.Image?> Function(String imageId);
@@ -136,15 +137,53 @@ class _ScenePreviewState extends State<ScenePreview> {
           );
   }
 
-  Offset _toScreen(OverlaySpec o, double x, double y) =>
-      o.space == OverlaySpace.screen
-      ? Offset(x * _canvas.width, y * _canvas.height)
-      : imageToScreen(_c.view.value, _framePx, _canvas, Offset(x, y));
+  /// The picture's pixels before the scene crop.
+  Size get _fullPx {
+    final image = _image;
+    return image == null
+        ? const Size(1280, 720)
+        : Size(image.width.toDouble(), image.height.toDouble());
+  }
+
+  /// The frame guide [o] is drawn in when that is not the whole picture: its
+  /// own image on a canvas, or wherever it was moved to. Null: the picture.
+  GuideFrame? _frameFor(OverlaySpec o) =>
+      guideFrame(scene: _c.scene, o: o, fullImage: _fullPx, cropped: _framePx);
+
+  Offset _toScreen(OverlaySpec o, double x, double y) {
+    if (o.space == OverlaySpace.screen) {
+      return Offset(x * _canvas.width, y * _canvas.height);
+    }
+    final gf = _frameFor(o);
+    if (gf == null) {
+      return imageToScreen(_c.view.value, _framePx, _canvas, Offset(x, y));
+    }
+    final cropped = gf.map(Offset(x * gf.size.width, y * gf.size.height));
+    final m = viewMatrix(_c.view.value, _framePx, _canvas).storage;
+    return Offset(
+      m[0] * cropped.dx + m[4] * cropped.dy + m[12],
+      m[1] * cropped.dx + m[5] * cropped.dy + m[13],
+    );
+  }
 
   Offset _fromScreen(OverlaySpec o, Offset p) {
-    final n = o.space == OverlaySpace.screen
-        ? Offset(p.dx / _canvas.width, p.dy / _canvas.height)
-        : screenToImage(_c.view.value, _framePx, _canvas, p);
+    final Offset n;
+    final gf = o.space == OverlaySpace.screen ? null : _frameFor(o);
+    if (o.space == OverlaySpace.screen) {
+      n = Offset(p.dx / _canvas.width, p.dy / _canvas.height);
+    } else if (gf == null) {
+      n = screenToImage(_c.view.value, _framePx, _canvas, p);
+    } else {
+      final toScreen = viewMatrix(_c.view.value, _framePx, _canvas);
+      final back = Matrix4.tryInvert(gf.toScreen(toScreen));
+      if (back == null) return const Offset(0.5, 0.5);
+      final b = back.storage;
+      final local = Offset(
+        b[0] * p.dx + b[4] * p.dy + b[12],
+        b[1] * p.dx + b[5] * p.dy + b[13],
+      );
+      n = Offset(local.dx / gf.size.width, local.dy / gf.size.height);
+    }
     return Offset(n.dx.clamp(-1.0, 2.0), n.dy.clamp(-1.0, 2.0));
   }
 
@@ -319,7 +358,11 @@ class _ScenePreviewState extends State<ScenePreview> {
       layers: layers,
       images: _layerImages,
       maxEdge: dragging ? kCompositeLiveEdge : kCompositeMaxEdge,
-      frame: dragging ? compositeFrame(_c.scene.layers) : null,
+      // A composite draws its fixed canvas, so nothing refits as images move;
+      // without one, only a drag pins the old frame.
+      frame:
+          _c.scene.canvas ??
+          (dragging ? compositeFrame(_c.scene.layers) : null),
     );
     final next = _renderer.image;
     if (identical(next, _image)) return;
@@ -382,10 +425,17 @@ class _ScenePreviewState extends State<ScenePreview> {
       _startLayer = _liveLayer(id) ?? _startLayer;
       _startCanvasPoints = [for (final p in _pointers.values) ?_toCanvas(p)];
     }
+    if (_guideMode) {
+      final g = _liveOverlay(_startGuide?.id) ?? _startGuide;
+      _startGuide = g;
+      _startGuidePts = g == null
+          ? const []
+          : [for (final p in _pointers.values) ?_toOwnerLocal(g, p)];
+    }
   }
 
   /// The composite frame of the layers the TV has committed.
-  Rect? get _frameNow => compositeFrame(_c.scene.layers);
+  Rect? get _frameNow => sceneFrame(_c.scene.layers, _c.scene.canvas);
 
   /// The canvas-unit point under the screen point [p].
   Offset? _toCanvas(Offset p) {
@@ -410,9 +460,27 @@ class _ScenePreviewState extends State<ScenePreview> {
 
   /// A tap on the composite: select the layer under the finger, or none.
   void _selectAt(Offset at) {
+    // A guide under the finger wins unless an image above it covers the spot. Tapping the
+    // same place again moves on to the next guide there.
+    final guides = _guidesAt(at);
+    if (guides.isNotEmpty) {
+      final now = _c.selectedGuide.value;
+      var pick = guides.first;
+      final at0 = guides.indexWhere((g) => g.id == now);
+      if (at0 >= 0 && guides.length > 1) {
+        pick = guides[(at0 + 1) % guides.length];
+      }
+      if (pick.id != now) {
+        _c.selectedGuide.value = pick.id;
+        if (widget.haptics) unawaited(HapticFeedback.selectionClick());
+      }
+      return;
+    }
     final c = _toCanvas(at);
-    if (c == null) return;
-    final hit = hitLayer(_c.scene.layers, c);
+    final hit = c == null || _c.scene.layers.length < 2
+        ? null
+        : hitLayer(_c.scene.layers, c);
+    if (_c.selectedGuide.value != null) _c.selectedGuide.value = null;
     if (hit?.id != _c.selectedLayer.value) {
       _c.selectedLayer.value = hit?.id;
       if (hit != null && widget.haptics) {
@@ -454,7 +522,13 @@ class _ScenePreviewState extends State<ScenePreview> {
       _atRight = _isRight(_gestureOrigin);
       _startLayer = _liveLayer(_c.selectedLayer.value);
       _layerMode = _startLayer != null && !_c.placing.value;
-      final canSelect = _c.scene.layers.length > 1 && !_c.placing.value;
+      final picked = _liveOverlay(_c.selectedGuide.value);
+      _startGuide = picked != null && !picked.locked ? picked : null;
+      _guideMode = _startGuide != null && !_c.placing.value && !_layerMode;
+      _liveGuide = null;
+      final canSelect =
+          (_c.scene.layers.length > 1 || _c.liveOverlays.value.isNotEmpty) &&
+          !_c.placing.value;
       _selPointer = canSelect ? e.pointer : null;
       _selDown = e.localPosition;
     } else {
@@ -508,11 +582,51 @@ class _ScenePreviewState extends State<ScenePreview> {
     _latestDirty = false;
     final image = _image;
     if (image == null || _canvas.isEmpty) return _c.view.value;
+    if (_guideMode) {
+      final g = _startGuide;
+      if (g != null) {
+        final of = ownerGuideFrame(
+          scene: _c.scene,
+          o: g,
+          fullImage: _fullPx,
+          cropped: _framePx,
+        );
+        final now = [for (final p in _pointers.values) ?_toOwnerLocal(g, p)];
+        final placement = placementFromGesture(
+          g.placement,
+          of.size,
+          _startGuidePts,
+          now,
+        );
+        _liveGuide = placement;
+        if (live) {
+          _c.liveGuidePlacement(g.id, placement);
+        } else {
+          _c.liveOverlays.value = [
+            for (final o in _c.liveOverlays.value)
+              if (o.id == g.id) o.copyWith(placement: placement) else o,
+          ];
+        }
+      }
+      return _c.view.value;
+    }
     if (_layerMode) {
       final start = _startLayer;
       if (start != null) {
         final now = [for (final p in _pointers.values) ?_toCanvas(p)];
-        final moved = layerFromGesture(start, _startCanvasPoints, now);
+        var moved = layerFromGesture(start, _startCanvasPoints, now);
+        final board = _c.scene.canvas;
+        if (board != null) {
+          // The centre stays on the canvas: the layer slides along an edge
+          // instead of leaving. One tick as it reaches the limit.
+          final held = clampLayer(moved, board);
+          final atEdge = held != moved;
+          if (atEdge && !_atEdge && widget.haptics) {
+            unawaited(HapticFeedback.selectionClick());
+          }
+          _atEdge = atEdge;
+          moved = held;
+        }
         if (live) {
           _c.sendLayerLive(moved);
         } else {
@@ -537,6 +651,77 @@ class _ScenePreviewState extends State<ScenePreview> {
     _tick(next);
     if (live) _c.sendLive(next);
     return next;
+  }
+
+  bool _atEdge = false;
+
+  // Guide gesture: the selected guide follows the fingers.
+  bool _guideMode = false;
+  OverlaySpec? _startGuide;
+  List<Offset> _startGuidePts = const [];
+  GuidePlacement? _liveGuide;
+
+  /// A finger this close (dp) to a guide's lines picks it: thin lines are hard
+  /// to hit, so the target is a fingertip.
+  static const double kGuideHitSlop = 24;
+
+  OverlaySpec? _liveOverlay(String? id) {
+    if (id == null) return null;
+    for (final o in _c.liveOverlays.value) {
+      if (o.id == id) return o;
+    }
+    return null;
+  }
+
+  /// [p] (screen) in the pixels of guide [o]'s owner image, before the guide's
+  /// own placement; null when the view cannot be inverted.
+  Offset? _toOwnerLocal(OverlaySpec o, Offset p) {
+    final of = ownerGuideFrame(
+      scene: _c.scene,
+      o: o,
+      fullImage: _fullPx,
+      cropped: _framePx,
+    );
+    final m = of.toScreen(viewMatrix(_c.view.value, _framePx, _canvas));
+    final inv = Matrix4.tryInvert(m);
+    if (inv == null) return null;
+    final b = inv.storage;
+    return Offset(
+      b[0] * p.dx + b[4] * p.dy + b[12],
+      b[1] * p.dx + b[5] * p.dy + b[13],
+    );
+  }
+
+  /// The guides under a finger at [at], nearest first (topmost wins a tie):
+  /// shown, unlocked, drawn in the picture, within a fingertip.
+  List<OverlaySpec> _guidesAt(Offset at) {
+    if (_c.scene.guidesHidden || _canvas.isEmpty) return const [];
+    final m = viewMatrix(_c.view.value, _framePx, _canvas);
+    final hits = <(double, int, OverlaySpec)>[];
+    final list = _c.liveOverlays.value;
+    final onCanvas = _toCanvas(at);
+    for (var i = list.length - 1; i >= 0; i--) {
+      final o = list[i];
+      if (!o.visible || o.locked) continue;
+      // An image above the guide hides it there: the tap is the image's.
+      if (onCanvas != null && guideCoveredAt(_c.scene.layers, o, onCanvas)) {
+        continue;
+      }
+      final d = guideHitDistance(
+        scene: _c.scene,
+        o: o,
+        imageToScreen: m,
+        fullImage: _fullPx,
+        cropped: _framePx,
+        at: at,
+      );
+      if (d != null && d <= kGuideHitSlop) hits.add((d, -i, o));
+    }
+    hits.sort((a, b) {
+      final c = a.$1.compareTo(b.$1);
+      return c != 0 ? c : a.$2.compareTo(b.$2);
+    });
+    return [for (final h in hits) h.$3];
   }
 
   static bool _isFit(ViewState v) => (v.scale - 1).abs() <= 0.03;
@@ -585,8 +770,18 @@ class _ScenePreviewState extends State<ScenePreview> {
     _latestDirty = false;
     final layerMode = _layerMode;
     _layerMode = false;
+    final guideMode = _guideMode;
+    _guideMode = false;
     if (!_moved) return;
     _moved = false;
+    if (guideMode) {
+      final g = _startGuide;
+      final placement = _liveGuide;
+      if (g != null && placement != null) {
+        unawaited(_c.placeGuide(g.id, placement: placement));
+      }
+      return;
+    }
     if (layerMode) {
       _commitLayer();
       return;
@@ -612,7 +807,12 @@ class _ScenePreviewState extends State<ScenePreview> {
   /// A tap while placing: the point under the finger, when it is on the image.
   void _placeTap(Offset at) {
     if (_canvas.isEmpty || _image == null) return;
-    final n = screenToImage(_c.view.value, _framePx, _canvas, at);
+    // The point goes in the frame of the guide being placed.
+    final id = _c.editingGuide.value;
+    final o = id == null ? null : _c.guideById(id);
+    final n = o == null
+        ? screenToImage(_c.view.value, _framePx, _canvas, at)
+        : _fromScreen(o, at);
     unawaited(_c.placePoint(n));
   }
 
@@ -632,7 +832,14 @@ class _ScenePreviewState extends State<ScenePreview> {
     _selPointer = null;
     final layerMode = _layerMode;
     _layerMode = false;
-    if (_moved && layerMode) {
+    final guideMode = _guideMode;
+    _guideMode = false;
+    if (_moved && guideMode) {
+      // Back to where the guide was, here and on the TV.
+      _moved = false;
+      final g = _startGuide;
+      if (g != null) _c.liveGuidePlacement(g.id, g.placement);
+    } else if (_moved && layerMode) {
       // Back to where the layer was, here and on the TV.
       _moved = false;
       final start = _startLayer;
@@ -656,13 +863,17 @@ class _ScenePreviewState extends State<ScenePreview> {
         Positioned(
           left: 8,
           top: 8,
-          child: ValueListenableBuilder<String?>(
-            valueListenable: _c.selectedLayer,
-            builder: (context, id, _) => id == null
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_c.selectedLayer, _c.selectedGuide]),
+            builder: (context, _) =>
+                _c.selectedLayer.value == null && _c.selectedGuide.value == null
                 ? const SizedBox.shrink()
                 : FilledButton.tonalIcon(
                     key: const ValueKey('layer-done'),
-                    onPressed: () => _c.selectedLayer.value = null,
+                    onPressed: () {
+                      _c.selectedLayer.value = null;
+                      _c.selectedGuide.value = null;
+                    },
                     icon: const Icon(Icons.check),
                     label: const Text('Done'),
                   ),
@@ -721,6 +932,12 @@ class _ScenePreviewState extends State<ScenePreview> {
                       child: CustomPaint(
                         key: const ValueKey('layer-outline'),
                         painter: _LayerOutlinePainter(this),
+                      ),
+                    ),
+                    IgnorePointer(
+                      child: CustomPaint(
+                        key: const ValueKey('guide-outline'),
+                        painter: _GuideOutlinePainter(this),
                       ),
                     ),
                     Semantics(
@@ -811,6 +1028,74 @@ class _LayerOutlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LayerOutlinePainter old) => false;
+}
+
+/// The frame of the picked guide: its image's outline carried by the guide's
+/// own placement, so a turn or a scale shows.
+class _GuideOutlinePainter extends CustomPainter {
+  _GuideOutlinePainter(this.state)
+    : super(
+        repaint: Listenable.merge([
+          state._c.selectedGuide,
+          state._c.liveOverlays,
+          state._c.liveLayers,
+          state._c.view,
+        ]),
+      );
+
+  final _ScenePreviewState state;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = state._c;
+    final o = state._liveOverlay(c.selectedGuide.value);
+    if (o == null || !o.visible || size.isEmpty || state._image == null) {
+      return;
+    }
+    final gf =
+        guideFrame(
+          scene: c.scene,
+          o: o,
+          fullImage: state._fullPx,
+          cropped: state._framePx,
+        ) ??
+        GuideFrame(state._framePx, Matrix4.identity());
+    final m = gf
+        .toScreen(viewMatrix(c.view.value, state._framePx, size))
+        .storage;
+    Offset at(double x, double y) =>
+        Offset(m[0] * x + m[4] * y + m[12], m[1] * x + m[5] * y + m[13]);
+    // The box the guide really draws in, not the whole picture it sits on.
+    final box = guideBounds(o, gf.size);
+    final pts = [
+      at(box.left, box.top),
+      at(box.right, box.top),
+      at(box.right, box.bottom),
+      at(box.left, box.bottom),
+    ];
+    final path = Path()..addPolygon(pts, true);
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = const Color(0xFF000000),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = kFocus,
+      );
+    for (final p in pts) {
+      canvas.drawCircle(p, 5, Paint()..color = kFocus);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GuideOutlinePainter old) => false;
 }
 
 /// Round handles on the points of the guide being edited, and the points

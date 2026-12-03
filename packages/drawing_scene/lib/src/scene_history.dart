@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import 'package:flutter/foundation.dart';
 
 import 'scene.dart';
@@ -11,6 +13,7 @@ class SceneSnapshot {
     List<Layer>? layers,
     this.view = ViewState.fit,
     this.crop = Crop.full,
+    this.canvas,
     this.overlays = const [],
     this.filters = Filters.off,
     this.background = const Background(),
@@ -24,6 +27,7 @@ class SceneSnapshot {
     layers: List.unmodifiable(scene.layers),
     view: scene.view,
     crop: scene.crop,
+    canvas: scene.canvas,
     overlays: List.unmodifiable(scene.overlays),
     filters: scene.filters,
     background: scene.background,
@@ -48,6 +52,9 @@ class SceneSnapshot {
 
   final ViewState view;
   final Crop crop;
+
+  /// The composite's fixed board, null for a plain single image.
+  final Rect? canvas;
   final List<OverlaySpec> overlays;
   final Filters filters;
   final Background background;
@@ -57,6 +64,7 @@ class SceneSnapshot {
     'layers': [for (final l in layers) l.toJson()],
     'view': view.toJson(),
     'crop': crop.toJson(),
+    if (canvas != null) 'canvas': rectToJson(canvas!),
     'overlays': [for (final o in overlays) o.toJson()],
     'filters': filters.toJson(),
     'background': background.toJson(),
@@ -67,6 +75,7 @@ class SceneSnapshot {
     layers: layers,
     view: view,
     crop: crop,
+    canvas: canvas,
     overlays: overlays,
     filters: filters,
     timer: scene.timer,
@@ -81,6 +90,7 @@ class SceneSnapshot {
       listEquals(other.layers, layers) &&
       other.view == view &&
       other.crop == crop &&
+      other.canvas == canvas &&
       listEquals(other.overlays, overlays) &&
       other.filters == filters &&
       other.background == background;
@@ -90,6 +100,7 @@ class SceneSnapshot {
     Object.hashAll(layers),
     view,
     crop,
+    canvas,
     Object.hashAll(overlays),
     filters,
     background,

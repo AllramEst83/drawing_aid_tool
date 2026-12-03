@@ -95,6 +95,8 @@ void main() {
   Future<void> openImages(WidgetTester t) async {
     await t.binding.handlePopRoute();
     await t.pump();
+    await t.tap(find.text('Settings'));
+    await t.pump();
     await t.tap(find.text('Images'));
     await t.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),

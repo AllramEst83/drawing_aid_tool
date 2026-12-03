@@ -547,6 +547,8 @@ void main() {
       await pumpApp(t, initial: const TvSettings(allowPairing: false));
       await t.binding.handlePopRoute();
       await t.pump();
+      await t.tap(find.text('Settings'));
+      await t.pump();
       await t.tap(find.text('Pair a phone'));
       await t.pump();
       await t.pump();

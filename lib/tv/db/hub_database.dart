@@ -474,6 +474,25 @@ class HubDatabase extends _$HubDatabase {
         ),
       );
 
+  /// The per-image setups (guides, values, view, crop of each image), as one
+  /// JSON object keyed by image id; null when none were saved yet. Row 2 of
+  /// the scene table: row 1 is the scene on screen.
+  Future<String?> loadSetupsJson() async {
+    final row = await (select(
+      sceneStates,
+    )..where((t) => t.id.equals(2))).getSingleOrNull();
+    return row?.json;
+  }
+
+  Future<void> saveSetupsJson(String json, int nowMs) => into(sceneStates)
+      .insertOnConflictUpdate(
+        SceneStatesCompanion.insert(
+          id: const Value(2),
+          json: json,
+          updatedAt: nowMs,
+        ),
+      );
+
   // ---- Saved scenes ----
 
   /// Saved scenes, most recently updated first.

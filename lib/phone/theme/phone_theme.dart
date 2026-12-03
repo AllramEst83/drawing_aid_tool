@@ -55,6 +55,10 @@ abstract final class Neutral {
 const Color kFocus = Color(0xFF8FB4CC);
 const Color kOnFocus = Color(0xFF0C1A22);
 
+/// Progress fill: a lighter step of the accent so it reads on the dark track
+/// (3:1 or better against [Neutral.i300]).
+const Color kProgressFill = Color(0xFFA8CCE4);
+
 /// Colours Material has no slot for.
 @immutable
 class DarkroomColors extends ThemeExtension<DarkroomColors> {
@@ -377,7 +381,21 @@ class LabeledIconButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: color, size: 22),
+                // The icon sits in a pill when this one is on (the open tab, a
+                // switched-on tool): a shape as well as a colour.
+                Container(
+                  key: selected ? const ValueKey('selected-pill') : null,
+                  width: 48,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: selected
+                      ? BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                        )
+                      : null,
+                  child: Icon(icon, color: color, size: 22),
+                ),
                 Text(
                   label,
                   maxLines: 1,
